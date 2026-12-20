@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>哈气窗 · 在雾玻璃上写句话</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c1a33'/%3E%3Crect x='6' y='6' width='52' height='52' rx='9' fill='%23dbe8f6'/%3E%3Cpath d='M18 42c6-9 9-10 14-6s9 3 14-6' fill='none' stroke='%230c1a33' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='44' cy='19' r='5' fill='%23f6d78a'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --ink:#e8f0ff; --dim:#8fa6c9; --line:rgba(150,190,255,.16);
+    --night:#070d18; --warm:#ffd27a; --frame1:#22314f; --frame2:#121c30;
+  }
+  *{box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%; overflow:hidden;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+    background:radial-gradient(120% 80% at 50% 0%,#13203a 0%,var(--night) 62%,#04070e 100%);
+    color:var(--ink); display:flex; justify-content:center; user-select:none; -webkit-user-select:none;
+  }
+  .app{width:100%; max-width:560px; min-width:0; height:100vh; height:100dvh; display:flex; flex-direction:column; padding:10px 12px 14px; gap:10px;}
+  .bar{flex:none; display:flex; align-items:center; justify-content:space-between; padding:2px 4px;}
+  .brand{font-weight:800; font-size:16px; letter-spacing:.6px; display:flex; align-items:baseline; gap:6px;}
+  .brand em{font-style:normal; font-weight:500; font-size:12px; color:var(--dim); letter-spacing:0;}
+  .date{font-size:12px; color:#7f93b5; font-variant-numeric:tabular-nums; letter-spacing:.5px;}
+  #stage{flex:1; min-height:0; min-width:0; display:flex;}
+  #frame{
+    position:relative; flex:1; min-width:0; min-height:0; border-radius:22px; overflow:hidden;
+    border:9px solid #1a2740;
+    background:#0a1730;
+    box-shadow:0 22px 60px rgba(0,0,0,.65), 0 0 0 1px rgba(160,200,255,.12), inset 0 0 0 1px rgba(180,215,255,.10);
+  }
+  #frame:after{content:""; position:absolute; inset:0; pointer-events:none; border-radius:8px;
+    box-shadow:inset 0 0 70px rgba(0,0,0,.42), inset 0 0 14px rgba(0,0,0,.35);}
+  #cv{position:absolute; inset:0; display:block; width:100%; height:100%; touch-action:none; cursor:crosshair;}
+  #hint{
+    position:absolute; left:50%; top:16px; transform:translateX(-50%);
+    padding:9px 16px; border-radius:999px; white-space:nowrap;
+    background:rgba(8,18,38,.55); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+    color:#e2eeff; font-size:13px; letter-spacing:.3px; pointer-events:none;
+    box-shadow:inset 0 0 0 1px rgba(180,215,255,.22);
+    transition:opacity .45s ease, transform .45s ease;
+  }
+  #hint.off{opacity:0; transform:translateX(-50%) translateY(-8px);}
+  .tools{flex:none; display:flex; gap:10px;}
+  .btn{
+    flex:1; min-height:50px; padding:0 8px; border:none; border-radius:15px; cursor:pointer;
+    font-size:15px; font-weight:700; font-family:inherit; letter-spacing:.3px;
+    color:var(--ink); background:rgba(30,44,76,.85);
+    box-shadow:inset 0 0 0 1px var(--line), 0 8px 20px rgba(0,0,0,.35);
+    transition:transform .08s ease, filter .12s ease;
+  }
+  .btn:active{transform:scale(.96); filter:brightness(1.12);}
+  .btn.primary{
+    color:#1a1408; background:linear-gradient(180deg,#ffe0a0,#f7c063);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.35), 0 10px 24px rgba(247,192,99,.22);
+  }
+  #toast{
+    position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(10px);
+    max-width:86vw; padding:10px 18px; border-radius:999px; text-align:center;
+    background:rgba(10,22,44,.88); color:#eef5ff; font-size:13.5px; line-height:1.4;
+    box-shadow:inset 0 0 0 1px rgba(170,205,255,.22), 0 12px 30px rgba(0,0,0,.5);
+    opacity:0; pointer-events:none; transition:opacity .3s ease, transform .3s ease; z-index:9;
+  }
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  @media (max-height:560px){
+    .app{gap:6px; padding:6px 10px 8px;}
+    .btn{min-height:44px; font-size:14px;}
+    .brand{font-size:14px;} .brand em{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand">❄ 哈气窗 <em>· 在雾玻璃上写句话</em></div>
+    <div class="date">2026.12.20</div>
+  </header>
+  <main id="stage">
+    <div id="frame">
+      <canvas id="cv" aria-label="哈气窗：在雾玻璃上划一划，擦开看窗外"></canvas>
+      <div id="hint">手指在雾玻璃上划一划 ✍️</div>
+    </div>
+  </main>
+  <footer class="tools">
+    <button id="btnBreath" class="btn" type="button" aria-label="哈一口气，让雾重新回来">💨 哈口气</button>
+    <button id="btnClear" class="btn" type="button" aria-label="把整面玻璃擦干净">🧽 擦干净</button>
+    <button id="btnSave" class="btn primary" type="button" aria-label="保存这张窗景图片">📷 存窗景</button>
+  </footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var frame = document.getElementById('frame');
+  var hintEl = document.getElementById('hint');
+  var toastEl = document.getElementById('toast');
+
+  var W = 0, H = 0, DPR = 1;
+  var sceneCv = null;            // 窗外夜景（静态）
+  var fogCv = null, fogCtx = null;   // 当前雾层（会被擦开、会慢慢回来）
+  var fogTex = null;             // 雾的原始纹理（用于慢慢回雾）
+  var sampleCv = document.createElement('canvas');
+  sampleCv.width = 40; sampleCv.height = 40;
+  var sampleCtx = sampleCv.getContext('2d', { willReadFrequently: true });
+
+  var moon = { x: 0, y: 0, r: 30 };
+  var snow = [];
+  var meteors = [];
+  var hasWiped = false;
+  var lastRefill = 0, lastRatioCheck = 0, lastTs = 0;
+  var refogBoostUntil = 0, clearUntil = 0;
+  var ratioStage = 0;
+
+  /* ---------------- 小工具 ---------------- */
+  function rng(seed){
+    var s = seed >>> 0;
+    return function(){
+      s = (s + 0x6D2B79F5) | 0;
+      var t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function roundRect(c, x, y, w, h, r){
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  var toastTimer = null;
+  function toast(msg, ms){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, ms || 2400);
+  }
+
+  /* ---------------- 窗外夜景 ---------------- */
+  function buildScene(){
+    sceneCv = document.createElement('canvas');
+    sceneCv.width = cv.width; sceneCv.height = cv.height;
+    var c = sceneCv.getContext('2d');
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var r = rng(20261220);
+
+    // 夜空
+    var g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#040915');
+    g.addColorStop(0.52, '#0c1b38');
+    g.addColorStop(1, '#262242');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+
+    // 星星
+    for (var i = 0; i < 80; i++){
+      var sx = r() * W, sy = r() * H * 0.52, sr = 0.3 + r() * 1.2;
+      c.globalAlpha = 0.2 + r() * 0.55;
+      c.fillStyle = '#dcebff';
+      c.beginPath(); c.arc(sx, sy, sr, 0, 6.2832); c.fill();
+    }
+    c.globalAlpha = 1;
+
+    // 月亮
+    moon.x = W * 0.77; moon.y = H * 0.145; moon.r = Math.max(20, Math.min(W, H) * 0.06);
+    var mg = c.createRadialGradient(moon.x, moon.y, moon.r * 0.4, moon.x, moon.y, moon.r * 5.2);
+    mg.addColorStop(0, 'rgba(255,238,196,0.32)');
+    mg.addColorStop(0.35, 'rgba(255,238,196,0.11)');
+    mg.addColorStop(1, 'rgba(255,238,196,0)');
+    c.fillStyle = mg; c.beginPath(); c.arc(moon.x, moon.y, moon.r * 5.2, 0, 6.2832); c.fill();
+    c.fillStyle = '#fff2d0'; c.beginPath(); c.arc(moon.x, moon.y, moon.r, 0, 6.2832); c.fill();
+    c.fillStyle = 'rgba(224,202,148,0.42)';
+    c.beginPath(); c.arc(moon.x - moon.r * 0.32, moon.y - moon.r * 0.18, moon.r * 0.22, 0, 6.2832); c.fill();
+    c.beginPath(); c.arc(moon.x + moon.r * 0.26, moon.y + moon.r * 0.3, moon.r * 0.15, 0, 6.2832); c.fill();
+
+    // 远处楼群
+    var base1 = H * 0.80;
+    var x = -12;
+    while (x < W + 20){
+      var bw = 28 + r() * 58, bh = H * (0.10 + r() * 0.17);
+      c.fillStyle = '#101f3d';
+      c.fillRect(x, base1 - bh, bw, bh + 30);
+      var cols = Math.max(2, Math.floor(bw / 13)), rows = Math.max(2, Math.floor(bh / 15));
+      for (var ci = 0; ci < cols; ci++){
+        for (var cj = 0; cj < rows; cj++){
+          if (r() < 0.42){
+            c.fillStyle = r() < 0.22 ? 'rgba(255,228,164,0.88)' : 'rgba(255,204,118,0.6)';
+            c.fillRect(x + 6 + ci * (bw - 12) / cols, base1 - bh + 8 + cj * 15, 4.2, 6.4);
+          }
+        }
+      }
+      x += bw + 3 + r() * 12;
+    }
+
+    // 近处楼群
+    var base2 = H * 0.94;
+    x = -22;
+    while (x < W + 20){
+      var bw2 = 42 + r() * 72, bh2 = H * (0.12 + r() * 0.19);
+      c.fillStyle = '#071224';
+      c.fillRect(x, base2 - bh2, bw2, bh2 + 60);
+      var cols2 = Math.max(2, Math.floor(bw2 / 17)), rows2 = Math.max(2, Math.floor(bh2 / 19));
+      for (var ci2 = 0; ci2 < cols2; ci2++){
+        for (var cj2 = 0; cj2 < rows2; cj2++){
+          if (r() < 0.3){
+            c.fillStyle = r() < 0.25 ? 'rgba(255,214,140,0.85)' : 'rgba(255,186,104,0.5)';
+            c.fillRect(x + 9 + ci2 * (bw2 - 18) / cols2, base2 - bh2 + 10 + cj2 * 19, 5.6, 8.2);
+          }
+        }
+      }
+      x += bw2 + 6 + r() * 16;
+    }
+
+    // 左下角路灯的暖光
+    var lg = c.createRadialGradient(W * 0.08, H * 0.93, 2, W * 0.08, H * 0.93, W * 0.42);
+    lg.addColorStop(0, 'rgba(255,190,110,0.30)');
+    lg.addColorStop(0.5, 'rgba(255,170,90,0.10)');
+    lg.addColorStop(1, 'rgba(255,170,90,0)');
+    c.fillStyle = lg; c.fillRect(0, H * 0.55, W, H * 0.45);
+
+    // 贴在窗外玻璃上的便利贴（藏在雾后面）
+    var nw = Math.min(W * 0.64, 268), nh = nw * 0.54;
+    var nx = W * 0.5, ny = H * 0.795;
+    c.save();
+    c.translate(nx, ny);
+    c.rotate(-0.055);
+    c.shadowColor = 'rgba(0,0,0,0.45)'; c.shadowBlur = 14 * DPR; c.shadowOffsetY = 5 * DPR;
+    c.fillStyle = '#f5ead0';
+    roundRect(c, -nw / 2, -nh / 2, nw, nh, 6);
+    c.fill();
+    c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
+    c.strokeStyle = 'rgba(190,166,120,0.55)'; c.lineWidth = 1;
+    roundRect(c, -nw / 2, -nh / 2, nw, nh, 6); c.stroke();
+    // 胶带
+    c.fillStyle = 'rgba(245,228,168,0.82)';
+    c.save(); c.rotate(0.04); c.fillRect(-nw * 0.11, -nh / 2 - 8, nw * 0.22, 15); c.restore();
+    // 文字
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#7a6a4c';
+    c.font = '500 ' + Math.round(nw * 0.052) + 'px "KaiTi","STKaiti","Kaiti SC","Songti SC",serif';
+    c.fillText('十二月二十日 · 冬夜', 0, -nh * 0.30);
+    c.fillStyle = '#3a2f1f';
+    c.font = '700 ' + Math.round(nw * 0.108) + 'px "KaiTi","STKaiti","Kaiti SC","Songti SC",serif';
+    c.fillText('这一年，辛苦了。', 0, -nh * 0.03);
+    c.fillStyle = '#6a5a3d';
+    c.font = '500 ' + Math.round(nw * 0.06) + 'px "KaiTi","STKaiti","Kaiti SC","Songti SC",serif';
+    c.fillText('—— 窗外的灯还亮着', 0, nh * 0.25);
+    c.fillStyle = 'rgba(110,96,70,0.75)';
+    c.font = '400 ' + Math.round(nw * 0.042) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    c.textAlign = 'right';
+    c.fillText('P.S. 月亮可以点三下', nw / 2 - 10, nh / 2 - 12);
+    c.restore();
+  }
+
+  /* ---------------- 雾层 ---------------- */
+  function makeFogTexture(){
+    fogTex = document.createElement('canvas');
+    fogTex.width = cv.width; fogTex.height = cv.height;
+    var f = fogTex.getContext('2d');
+    f.setTransform(DPR, 0, 0, DPR, 0, 0);
+    var r = rng(1220);
+
+    var g = f.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(226,238,252,0.975)');
+    g.addColorStop(0.5, 'rgba(214,229,247,0.97)');
+    g.addColorStop(1, 'rgba(205,222,243,0.978)');
+    f.fillStyle = g; f.fillRect(0, 0, W, H);
+
+    // 冰花颗粒
+    var dots = Math.round(W * H / 95);
+    for (var i = 0; i < dots; i++){
+      var x = r() * W, y = r() * H, rad = 0.3 + r() * 1.5;
+      if (r() < 0.55) f.fillStyle = 'rgba(255,255,255,' + (0.04 + r() * 0.08).toFixed(3) + ')';
+      else f.fillStyle = 'rgba(170,200,232,' + (0.03 + r() * 0.06).toFixed(3) + ')';
+      f.beginPath(); f.arc(x, y, rad, 0, 6.2832); f.fill();
+    }
+    // 哈气留下的几道雾痕
+    for (var s = 0; s < 9; s++){
+      var x0 = r() * W, y0 = H * (0.1 + r() * 0.5), cx = x0 + (r() - 0.5) * W * 0.4;
+      f.strokeStyle = 'rgba(255,255,255,' + (0.05 + r() * 0.06).toFixed(3) + ')';
+      f.lineWidth = 8 + r() * 18; f.lineCap = 'round';
+      f.beginPath();
+      f.moveTo(x0, y0);
+      f.quadraticCurveTo(cx, y0 + H * 0.12, cx + (r() - 0.5) * W * 0.25, y0 + H * 0.3);
+      f.stroke();
+    }
+    // 四角厚厚的霜
+    var corners = [[0, 0], [W, 0], [0, H], [W, H]];
+    for (var k = 0; k < corners.length; k++){
+      var cg = f.createRadialGradient(corners[k][0], corners[k][1], 4, corners[k][0], corners[k][1], W * 0.55);
+      cg.addColorStop(0, 'rgba(240,248,255,0.35)');
+      cg.addColorStop(1, 'rgba(240,248,255,0)');
+      f.fillStyle = cg; f.fillRect(0, 0, W, H);
+    }
+  }
+
+  function resetFogLayer(){
+    var oldFog = fogCv;
+    fogCv = document.createElement('canvas');
+    fogCv.width = cv.width; fogCv.height = cv.height;
+    fogCtx = fogCv.getContext('2d');
+    fogCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    fogCtx.drawImage(fogTex, 0, 0, W, H);
+    if (oldFog){
+      try { fogCtx.drawImage(oldFog, 0, 0, W, H); } catch (e) {}
+    }
+  }
+
+  /* ---------------- 擦雾 ---------------- */
+  function eraseBlob(x, y){
+    var rad = Math.max(26, W * 0.064);
+    fogCtx.globalCompositeOperation = 'destination-out';
+    // 主笔触
+    var g = fogCtx.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, 'rgba(0,0,0,1)');
+    g.addColorStop(0.58, 'rgba(0,0,0,0.94)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    fogCtx.fillStyle = g;
+    fogCtx.beginPath(); fogCtx.arc(x, y, rad, 0, 6.2832); fogCtx.fill();
+    // 边缘再补两小下，让笔迹不规则
+    for (var i = 0; i < 2; i++){
+      var ox = x + (Math.random() - 0.5) * rad * 0.9;
+      var oy = y + (Math.random() - 0.5) * rad * 0.9;
+      var rr = rad * (0.45 + Math.random() * 0.25);
+      var g2 = fogCtx.createRadialGradient(ox, oy, 0, ox, oy, rr);
+      g2.addColorStop(0, 'rgba(0,0,0,0.9)');
+      g2.addColorStop(1, 'rgba(0,0,0,0)');
+      fogCtx.fillStyle = g2;
+      fogCtx.beginPath(); fogCtx.arc(ox, oy, rr, 0, 6.2832); fogCtx.fill();
+    }
+    fogCtx.globalCompositeOperation = 'source-over';
+  }
+
+  function eraseSeg(x0, y0, x1, y1){
+    var dx = x1 - x0, dy = y1 - y0;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    var step = Math.max(4, Math.min(10, dist));
+    var n = Math.max(1, Math.ceil(dist / step));
+    for (var i = 1; i <= n; i++){
+      var t = i / n;
+      eraseBlob(x0 + dx * t, y0 + dy * t);
+    }
+  }
+
+  /* ---------------- 雪与流星 ---------------- */
+  function makeSnow(){
+    var arr = [];
+    var count = Math.round(W * H / 7000) + 24;
+    for (var i = 0; i < count; i++){
+      arr.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 0.8 + Math.random() * 1.9,
+        vy: 14 + Math.random() * 30,
+        ph: Math.random() * 6.28,
+        sw: 0.6 + Math.random() * 1.2,
+        a: 0.35 + Math.random() * 0.5
+      });
+    }
+    return arr;
+  }
+
+  function spawnMeteors(){
+    var now = performance.now();
+    for (var i = 0; i < 7; i++){
+      meteors.push({
+        t0: now + i * 170,
+        x: W * (0.25 + Math.random() * 0.7),
+        y: H * (0.02 + Math.random() * 0.3),
+        vx: -(W * 0.00042 + Math.random() * W * 0.0002),
+        vy: H * 0.00028 + Math.random() * H * 0.00012,
+        len: 50 + Math.random() * 55,
+        life: 850 + Math.random() * 250
+      });
+    }
+  }
+
+  /* ---------------- 主循环 ---------------- */
+  function clearedRatio(){
+    var w = sampleCv.width, h = sampleCv.height;
+    sampleCtx.clearRect(0, 0, w, h);
+    sampleCtx.drawImage(fogCv, 0, 0, w, h);
+    var d = sampleCtx.getImageData(0, 0, w, h).data;
+    var clear = 0, total = 0;
+    for (var i = 3; i < d.length; i += 4){
+      total++;
+      if (d[i] < 110) clear++;
+    }
+    return clear / total;
+  }
+
+  function tick(ts){
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(50, ts - lastTs);
+    lastTs = ts;
+    if (!fogCv || !sceneCv){ requestAnimationFrame(tick); return; }
+
+    // 1) 窗外夜景 + 流星 + 雪
+    ctx.clearRect(0, 0, W, H);
+    ctx.drawImage(sceneCv, 0, 0, W, H);
+
+    if (meteors.length){
+      for (var i = meteors.length - 1; i >= 0; i--){
+        var m = meteors[i];
+        var age = ts - m.t0;
+        if (age < 0) continue;
+        if (age > m.life){ meteors.splice(i, 1); continue; }
+        var p = age / m.life;
+        var hx = m.x + m.vx * age, hy = m.y + m.vy * age;
+        var sp = Math.sqrt(m.vx * m.vx + m.vy * m.vy) || 1;
+        var tx = hx - (m.vx / sp) * m.len, ty = hy - (m.vy / sp) * m.len;
+        var alpha = Math.sin(Math.min(1, p * 1.15) * Math.PI);
+        var lg = ctx.createLinearGradient(hx, hy, tx, ty);
+        lg.addColorStop(0, 'rgba(255,246,214,' + (alpha * 0.95).toFixed(3) + ')');
+        lg.addColorStop(1, 'rgba(255,246,214,0)');
+        ctx.strokeStyle = lg; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, ty); ctx.stroke();
+      }
+    }
+
+    for (var j = 0; j < snow.length; j++){
+      var f = snow[j];
+      f.y += f.vy * dt / 1000;
+      f.x += Math.sin(ts * 0.001 * f.sw + f.ph) * 0.35;
+      if (f.y > H + 4){ f.y = -4; f.x = Math.random() * W; }
+      if (f.x < -4) f.x = W + 4;
+      if (f.x > W + 4) f.x = -4;
+      ctx.globalAlpha = f.a;
+      ctx.fillStyle = '#eef5ff';
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.2832); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 2) 雾层（画在最前面）
+    ctx.drawImage(fogCv, 0, 0, W, H);
+
+    // 3) 雾的变化
+    fogCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (ts < clearUntil){
+      // 一键擦干净
+      fogCtx.globalCompositeOperation = 'destination-out';
+      fogCtx.fillStyle = 'rgba(0,0,0,0.30)';
+      fogCtx.fillRect(0, 0, W, H);
+      fogCtx.globalCompositeOperation = 'source-over';
+      hasWiped = true;
+    } else if (ts < refogBoostUntil){
+      // 哈一口气：雾快速回来（按时间推进，低帧率设备也能呼满）
+      var boostA = Math.min(0.45, 1 - Math.pow(0.04, dt / 600));
+      fogCtx.globalAlpha = boostA;
+      fogCtx.drawImage(fogTex, 0, 0, W, H);
+      fogCtx.globalAlpha = 1;
+    } else if (hasWiped && ts - lastRefill > 200){
+      // 平时：雾慢慢重新呼回来
+      lastRefill = ts;
+      fogCtx.globalAlpha = 0.011;
+      fogCtx.drawImage(fogTex, 0, 0, W, H);
+      fogCtx.globalAlpha = 1;
+    }
+
+    // 4) 偶尔看看擦开了多少
+    if (hasWiped && ts - lastRatioCheck > 420){
+      lastRatioCheck = ts;
+      var cr = clearedRatio();
+      if (ratioStage === 0 && cr > 0.42){
+        ratioStage = 1;
+        toast('窗外好像贴着一张便利贴 👀');
+      } else if (ratioStage === 1 && cr > 0.78){
+        ratioStage = 2;
+        toast('擦出好大一片——有人在窗外给你留了句话');
+      }
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------------- 交互 ---------------- */
+  var down = null;
+  var moonTaps = 0, moonTapTimer = null;
+
+  function posOf(e){
+    var rect = cv.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+  function hideHint(){
+    if (hintEl && !hintEl.classList.contains('off')) hintEl.classList.add('off');
+  }
+  function moonTap(){
+    moonTaps++;
+    clearTimeout(moonTapTimer);
+    moonTapTimer = setTimeout(function(){ moonTaps = 0; }, 1600);
+    if (moonTaps >= 3){
+      moonTaps = 0;
+      spawnMeteors();
+      toast('🌠 月亮替你许了个愿');
+    }
+  }
+
+  cv.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+    var p = posOf(e);
+    down = { x: p.x, y: p.y, lx: p.x, ly: p.y, t: performance.now(), moved: 0 };
+    hasWiped = true;
+    eraseSeg(p.x, p.y, p.x, p.y);
+    hideHint();
+  });
+
+  cv.addEventListener('pointermove', function(e){
+    if (!down) return;
+    e.preventDefault();
+    var p = posOf(e);
+    down.moved += Math.abs(p.x - down.lx) + Math.abs(p.y - down.ly);
+    eraseSeg(down.lx, down.ly, p.x, p.y);
+    down.lx = p.x; down.ly = p.y;
+  });
+
+  function endPointer(e){
+    if (!down) return;
+    var p = posOf(e);
+    var dur = performance.now() - down.t;
+    if (down.moved < 10 && dur < 360){
+      var dx = p.x - moon.x, dy = p.y - moon.y;
+      if (dx * dx + dy * dy < Math.pow(moon.r * 2.3, 2)) moonTap();
+    }
+    down = null;
+  }
+  cv.addEventListener('pointerup', endPointer);
+  cv.addEventListener('pointercancel', function(){ down = null; });
+  cv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+  /* ---------------- 声音：哈一口气 ---------------- */
+  function playBreath(){
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!window.__ac) window.__ac = new AC();
+      var ac = window.__ac;
+      if (ac.state === 'suspended') ac.resume();
+      var sr = ac.sampleRate, dur = 0.95;
+      var buf = ac.createBuffer(1, Math.floor(sr * dur), sr);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1);
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var flt = ac.createBiquadFilter(); flt.type = 'bandpass';
+      flt.frequency.value = 520; flt.Q.value = 0.7;
+      var gn = ac.createGain();
+      var t = ac.currentTime;
+      gn.gain.setValueAtTime(0, t);
+      gn.gain.linearRampToValueAtTime(0.2, t + 0.3);
+      gn.gain.linearRampToValueAtTime(0, t + dur);
+      src.connect(flt); flt.connect(gn); gn.connect(ac.destination);
+      src.start(t);
+    } catch (err) {}
+  }
+
+  /* ---------------- 按钮 ---------------- */
+  document.getElementById('btnBreath').addEventListener('click', function(){
+    refogBoostUntil = performance.now() + 1100;
+    clearUntil = 0;
+    hasWiped = true;
+    hideHint();
+    playBreath();
+    toast('呼——玻璃又蒙上一层白雾 💨', 1800);
+  });
+
+  document.getElementById('btnClear').addEventListener('click', function(){
+    clearUntil = performance.now() + 420;
+    refogBoostUntil = 0;
+    ratioStage = 2;
+    hasWiped = true;
+    hideHint();
+    toast('哗——整面玻璃都被你擦亮了', 1800);
+  });
+
+  function buildPoster(){
+    var barH = Math.round(76 * DPR);
+    var pc = document.createElement('canvas');
+    pc.width = cv.width; pc.height = cv.height + barH;
+    var p = pc.getContext('2d');
+    p.drawImage(cv, 0, 0);
+    p.fillStyle = '#0a1222';
+    p.fillRect(0, cv.height, pc.width, barH);
+    p.fillStyle = 'rgba(150,190,255,.20)';
+    p.fillRect(0, cv.height, pc.width, Math.max(1, Math.round(DPR)));
+    p.textBaseline = 'middle';
+    p.textAlign = 'left';
+    p.fillStyle = '#e8f0ff';
+    p.font = '700 ' + Math.round(15.5 * DPR) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    p.fillText('❄ 哈气窗 · 在雾玻璃上写句话', 18 * DPR, cv.height + barH / 2);
+    p.textAlign = 'right';
+    p.fillStyle = '#8fa6c9';
+    p.font = Math.round(12.5 * DPR) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    p.fillText('2026.12.20', pc.width - 18 * DPR, cv.height + barH / 2);
+    return pc;
+  }
+
+  document.getElementById('btnSave').addEventListener('click', function(){
+    try {
+      var pc = buildPoster();
+      var name = '哈气窗-2026-12-20.png';
+      if (pc.toBlob){
+        pc.toBlob(function(blob){
+          if (!blob){ toast('保存失败了，长按画面试试'); return; }
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+          toast('窗景已保存 📷', 2000);
+        }, 'image/png');
+      } else {
+        var a2 = document.createElement('a');
+        a2.href = pc.toDataURL('image/png'); a2.download = name;
+        document.body.appendChild(a2); a2.click(); a2.remove();
+        toast('窗景已保存 📷', 2000);
+      }
+    } catch (err){
+      toast('保存失败了，长按画面试试');
+    }
+  });
+
+  /* ---------------- 初始化与自适应 ---------------- */
+  function setup(){
+    var rect = cv.getBoundingClientRect();
+    var nw = Math.max(220, Math.round(rect.width));
+    var nh = Math.max(260, Math.round(rect.height));
+    if (nw === W && nh === H) return;
+    W = nw; H = nh;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * DPR);
+    cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    buildScene();
+    makeFogTexture();
+    resetFogLayer();
+    snow = makeSnow();
+    lastTs = 0;
+  }
+
+  setup();
+  requestAnimationFrame(tick);
+
+  var resizeTimer = null;
+  if (window.ResizeObserver){
+    new ResizeObserver(function(){
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(setup, 180);
+    }).observe(cv);
+  } else {
+    window.addEventListener('resize', function(){
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(setup, 180);
+    });
+  }
+
+  // 开场轻轻提示一下
+  setTimeout(function(){
+    if (!hasWiped) toast('先在雾玻璃上写个字试试 ✍️', 2800);
+  }, 900);
+})();
+</script>
+</body>
+</html>
