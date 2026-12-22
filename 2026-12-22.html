@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>通电吧，打工人 · 电路接线师</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e4a38'/%3E%3Cpath d='M8 46h16l10-14h22' fill='none' stroke='%23e8b94f' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='8' cy='46' r='6' fill='%23ffe27a'/%3E%3Ccircle cx='56' cy='32' r='6' fill='%23ffe27a'/%3E%3Ccircle cx='34' cy='32' r='4' fill='%230b241c'/%3E%3C/svg%3E" />
+<style>
+:root{
+  --bg:#0a1511; --board:#0d4a37; --board2:#0a3b2c;
+  --cu:#d9a441; --cu-bright:#ffe27a; --silk:rgba(232,247,236,.82);
+  --edge:#1e6b52; --panel:#10271f; --led:#ff6b5b; --ok:#6ef2a8;
+  --mono:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono","Microsoft YaHei",monospace;
+  --sans:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{
+  font-family:var(--sans); color:var(--silk); background:var(--bg);
+  background-image:
+    radial-gradient(ellipse at 50% 0%,rgba(28,112,84,.32),transparent 62%),
+    linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:auto,28px 28px,28px 28px;
+  -webkit-tap-highlight-color:transparent;
+}
+.wrap{max-width:520px;margin:0 auto;padding:14px 14px 34px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--cu-bright);
+  border:1px solid rgba(217,164,65,.35);border-radius:8px;padding:8px 10px;background:rgba(13,74,55,.55);min-height:46px;cursor:pointer;user-select:none}
+.brand svg{width:22px;height:22px;flex:none}
+.iconbtn{min-width:46px;min-height:46px;border:1px solid rgba(232,247,236,.24);border-radius:10px;
+  background:rgba(16,39,31,.85);color:var(--silk);font-size:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.iconbtn:active{transform:scale(.96)}
+.screen{display:none}
+.screen.on{display:block}
+.card{
+  background:linear-gradient(160deg,var(--board) 0%,var(--board2) 100%);
+  border:2px solid var(--edge);border-radius:18px;padding:18px 16px;position:relative;overflow:hidden;
+  box-shadow:0 16px 38px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.10);
+}
+.card::before,.card::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle,#071a13 34%,#0a241a 36%,var(--cu) 60%,transparent 66%);opacity:.75;pointer-events:none}
+.card::before{top:9px;left:9px}.card::after{top:9px;right:9px}
+.silk{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:rgba(232,247,236,.52)}
+.card > .silk{padding-left:14px}
+h1{font-size:27px;line-height:1.24;margin:12px 0 6px;letter-spacing:.02em;color:#f2fff4;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+h1 span{color:var(--cu-bright)}
+.sub{font-size:14px;line-height:1.6;color:rgba(232,247,236,.78);margin-bottom:16px}
+.steps{display:grid;gap:8px;margin:14px 0 18px}
+.step{display:flex;gap:10px;align-items:flex-start;background:rgba(5,26,19,.46);border:1px dashed rgba(217,164,65,.36);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5}
+.step b{font-family:var(--mono);color:var(--cu-bright);flex:none;width:24px}
+.btn{min-height:52px;width:100%;border:0;border-radius:12px;font-family:var(--sans);font-size:16px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,filter .12s}
+.btn:active{transform:translateY(2px)}
+.btn.gold{background:linear-gradient(180deg,#ffdf82,#d9a441);color:#1a2a12;box-shadow:0 4px 0 #8a6320,0 8px 18px rgba(0,0,0,.3)}
+.btn.gold:disabled{filter:grayscale(.7);opacity:.6}
+.btn.ghost{background:rgba(6,30,22,.6);color:var(--silk);border:1px solid rgba(232,247,236,.26);min-height:48px;font-size:14px;font-weight:600}
+.btnrow{display:grid;gap:9px;margin-top:12px}
+.btnrow.two{grid-template-columns:1fr 1fr}
+.note{font-family:var(--mono);font-size:11px;color:rgba(232,247,236,.52);text-align:center;margin-top:14px;line-height:1.6}
+
+/* HUD */
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.hudbox{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 6px;text-align:center}
+.hudbox .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:rgba(232,247,236,.55)}
+.hudbox .v{font-family:var(--mono);font-size:19px;font-weight:700;color:var(--cu-bright);margin-top:2px}
+.hudbox .v.warn{color:#ff9c6b}
+.lvlbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 9px}
+.lvlbar .name{font-size:14px;font-weight:700;color:#f2fff4}
+.lvlbar .pips{display:flex;gap:5px}
+.pip{width:10px;height:10px;border-radius:50%;border:1px solid var(--cu);background:transparent}
+.pip.done{background:var(--ok);border-color:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+/* device strip */
+.devs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.devchip{display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 10px;border-radius:9px;
+  background:rgba(6,30,22,.7);border:1px solid rgba(232,247,236,.2);font-size:12px;white-space:nowrap}
+.devchip .led{width:9px;height:9px;border-radius:50%;background:#6b3c34;box-shadow:inset 0 0 2px #000;flex:none}
+.devchip.lit{border-color:var(--ok);color:#eafff2}
+.devchip.lit .led{background:var(--ok);box-shadow:0 0 9px var(--ok)}
+
+/* board */
+.boardwrap{background:linear-gradient(150deg,#0e513c,#083326);border:2px solid #257a5d;border-radius:16px;
+  padding:19px 12px;position:relative;box-shadow:inset 0 0 26px rgba(0,0,0,.3),0 12px 26px rgba(0,0,0,.35)}
+.boardwrap::before{content:"PCB-REV 2026.12 · CIRCUIT RESCUE";position:absolute;top:4px;left:14px;
+  font-family:var(--mono);font-size:8px;letter-spacing:.12em;color:rgba(232,247,236,.38)}
+.boardwrap::after{content:"PWR 220V ~ 50Hz";position:absolute;bottom:4px;right:14px;
+  font-family:var(--mono);font-size:8px;letter-spacing:.1em;color:rgba(232,247,236,.38)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;aspect-ratio:1/1;margin-top:10px}
+.cell{position:relative;border-radius:9px;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cell.tile{border:1px solid rgba(217,164,65,.22);background:rgba(5,32,23,.5);padding:0;cursor:pointer;
+  transition:background .15s,box-shadow .15s}
+.cell.tile:active{background:rgba(217,164,65,.18)}
+.cell.tile:hover{background:rgba(217,164,65,.12)}
+.cell.tile.hint{animation:hintPulse 1.1s ease-in-out 2}
+@keyframes hintPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,226,122,0)}50%{box-shadow:0 0 0 4px rgba(255,226,122,.75)}}
+.trace{width:100%;height:100%;transform:rotate(var(--rot,0deg));transition:transform .18s cubic-bezier(.3,1.4,.5,1)}
+.trace .cu-bg{stroke:#8a6320;stroke-width:15;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.trace .cu{stroke:var(--cu);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;fill:none;transition:stroke .2s}
+.trace .pad{fill:#f0c86b;stroke:#7a5519;stroke-width:2}
+.trace .via{fill:#07231a;stroke:var(--cu);stroke-width:3}
+.cell.live{background:rgba(255,215,105,.12);border-color:rgba(255,226,122,.6)}
+.cell.live .trace .cu{stroke:var(--cu-bright);filter:drop-shadow(0 0 5px #ffd166)}
+.cell.live .trace .pad{fill:#fff0b3;stroke:#c68d2c}
+.flash{position:absolute;pointer-events:none;width:6px;height:6px;border-radius:50%;background:#fff1a8;
+  box-shadow:0 0 8px #ffd166;animation:spark .42s ease-out forwards}
+@keyframes spark{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.2) translate(var(--sx),var(--sy))}}
+.cell.src{background:linear-gradient(145deg,#e8b94f,#b9852c);border:2px solid #ffe9a8;flex-direction:column;gap:1px}
+.cell.src .pwricon{font-size:20px;line-height:1}
+.cell.src .pwrtxt{font-family:var(--mono);font-size:9px;font-weight:800;color:#202a0d;letter-spacing:.06em}
+.cell.src::after{content:"";position:absolute;inset:3px;border:1px solid rgba(32,42,13,.35);border-radius:5px;pointer-events:none}
+.cell.src.live{box-shadow:0 0 16px rgba(255,226,122,.9)}
+.cell.dev{background:linear-gradient(145deg,#173a2d,#0b261d);border:1.5px dashed rgba(232,247,236,.38);flex-direction:column;gap:1px}
+.cell.dev .dicon{font-size:22px;line-height:1;filter:grayscale(.55);opacity:.75;transition:filter .25s,opacity .25s,transform .25s}
+.cell.dev .dtxt{font-family:var(--mono);font-size:8px;color:rgba(232,247,236,.66);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.cell.dev .dled{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:#70443b}
+.cell.dev.lit{border-style:solid;border-color:var(--ok);background:linear-gradient(145deg,#1c573f,#0d3a29)}
+.cell.dev.lit .dicon{filter:none;opacity:1;transform:scale(1.12)}
+.cell.dev.lit .dled{background:var(--ok);box-shadow:0 0 9px var(--ok)}
+.cell.blank{background:rgba(4,22,16,.45);border:1px solid rgba(232,247,236,.10);flex-direction:column}
+.cell.blank .bx{font-family:var(--mono);font-size:15px;color:rgba(232,247,236,.16)}
+.cell.blank .br{position:absolute;bottom:4px;right:5px;font-family:var(--mono);font-size:8px;color:rgba(232,247,236,.28)}
+.actions{margin-top:12px;display:grid;gap:9px}
+.actions.two{grid-template-columns:1.5fr 1fr}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(20px);max-width:min(92vw,420px);
+  background:#08261c;border:1.5px solid var(--cu);color:#fff4cf;border-radius:12px;padding:12px 16px;
+  font-size:13px;line-height:1.5;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* result */
+.cert{background:linear-gradient(160deg,#0f513c,#093326);border:2px solid var(--cu);border-radius:16px;padding:18px 16px;position:relative;overflow:hidden}
+.cert::before{content:"";position:absolute;inset:7px;border:1px solid rgba(217,164,65,.45);border-radius:10px;pointer-events:none}
+.certhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.rank{font-family:var(--mono);font-size:64px;line-height:1;font-weight:900;color:var(--cu-bright);text-shadow:0 0 24px rgba(255,226,122,.35)}
+.rankbox{text-align:center;padding-right:6px}
+.rankbox small{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:rgba(232,247,236,.6)}
+.title2{font-size:19px;font-weight:800;color:#f4fff6;margin:2px 0 4px}
+.quote{font-size:13px;line-height:1.6;color:rgba(232,247,236,.84);background:rgba(4,24,17,.55);
+  border-left:3px solid var(--cu);padding:9px 11px;border-radius:0 8px 8px 0;margin:10px 0 12px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.kv div{background:rgba(4,24,17,.5);border:1px solid rgba(232,247,236,.14);border-radius:8px;padding:8px 9px}
+.kv .k{font-family:var(--mono);font-size:10px;color:rgba(232,247,236,.55)}
+.kv .v{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--cu-bright);margin-top:2px}
+.stamp{display:inline-block;border:2px solid var(--cu-bright);color:var(--cu-bright);border-radius:6px;
+  padding:4px 9px;font-family:var(--mono);font-size:11px;font-weight:700;transform:rotate(-4deg);margin-bottom:6px}
+.posterbox{margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid var(--edge);display:none}
+.posterbox.on{display:block}
+.posterbox img{display:block;width:100%;height:auto}
+.oc{background:rgba(4,24,17,.5);border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6;color:rgba(232,247,236,.7);margin-bottom:12px}
+body.overclock{--board:#0b3458;--board2:#071f3a;--edge:#2b82c9;--cu:#66e6ff;--cu-bright:#d4faff}
+body.overclock .boardwrap{background:linear-gradient(150deg,#0c3c61,#07253f);border-color:#3fa2e0}
+body.overclock .card{box-shadow:0 16px 38px rgba(0,0,0,.45),0 0 30px rgba(64,190,255,.18)}
+@media (max-width:360px){.wrap{padding:10px 10px 28px}h1{font-size:23px}.grid{gap:4px}.boardwrap{padding:10px}}
+@media (min-width:560px){.wrap{padding-top:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand" id="brand" title="点我试试">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 46h16l10-14h22" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="46" r="6" fill="currentColor"/><circle cx="56" cy="32" r="6" fill="currentColor"/></svg>
+      <span>WORKSTATION · PCB-1222</span>
+    </div>
+    <button class="iconbtn" id="soundBtn" aria-label="开关音效">🔊</button>
+  </div>
+
+  <!-- INTRO -->
+  <section id="screenIntro" class="screen on">
+    <div class="card">
+      <div class="silk">// DAILY MINI APPS · ISSUE 2026-12-22</div>
+      <h1>通电吧，<span>打工人</span></h1>
+      <p class="sub">工位电路又跳闸了。你是今天唯一的值班电工：拧动铜线，把左下角 220V 电源送到每一台续命设备面前。</p>
+      <div class="steps">
+        <div class="step"><b>01</b><span>点方格<b>旋转铜管</b>，让接口的缺口一一对上</span></div>
+        <div class="step"><b>02</b><span>按<b>「合闸通电」</b>，看电流一格格跑过去</span></div>
+        <div class="step"><b>03</b><span>所有设备灯全绿即过关，6 关领<b>电工证海报</b></span></div>
+      </div>
+      <button class="btn gold" id="startBtn">⚡ 戴上绝缘手套，开工</button>
+      <div class="btnrow two" style="grid-template-columns:1fr 1fr">
+        <button class="btn ghost" id="endlessBtn">∞ 无限抢修</button>
+        <button class="btn ghost" id="introBestBtn">🏆 我的最佳</button>
+      </div>
+      <div class="note">提示：连点左上角电路板标志 5 下，也许会发生点什么…<br/>单文件离线可玩 · 数据仅存本机</div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="screenGame" class="screen">
+    <div class="hud">
+      <div class="hudbox"><div class="k">LEVEL</div><div class="v" id="hudLv">1/6</div></div>
+      <div class="hudbox"><div class="k">TIME</div><div class="v" id="hudTime">00:00</div></div>
+      <div class="hudbox"><div class="k">MOVES</div><div class="v" id="hudMoves">0</div></div>
+    </div>
+    <div class="lvlbar">
+      <div class="name" id="lvName">第 1 关 · 工位通电</div>
+      <div class="pips" id="pips"></div>
+    </div>
+    <div class="devs" id="devStrip"></div>
+    <div class="boardwrap">
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="actions two">
+      <button class="btn gold" id="powerBtn">⚡ 合闸通电</button>
+      <button class="btn ghost" id="resetBtn">↺ 重置本关</button>
+    </div>
+    <button class="btn ghost" id="hintBtn" style="margin-top:9px">💡 给个提示（+3 步）</button>
+    <div class="note" id="gameNote">点击铜线格顺时针旋转 90° · 电源在左下角金色方块</div>
+  </section>
+
+  <!-- END -->
+  <section id="screenEnd" class="screen">
+    <div class="cert">
+      <div class="silk">// CIRCUIT RESCUE · CERTIFICATE OF ELECTRICIAN</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:8px">
+        <div>
+          <div class="stamp" id="endStamp">已验真 · 合格</div>
+          <div class="title2" id="endTitle">工位电路抢修证书</div>
+          <div class="silk" id="endSerial">NO. PCB-20261222-0001</div>
+        </div>
+        <div class="rankbox"><div class="rank" id="endRank">S</div><small>RANK</small></div>
+      </div>
+      <div class="quote" id="endQuote"></div>
+      <div class="kv">
+        <div><div class="k">完成关卡</div><div class="v" id="endLv">6/6</div></div>
+        <div><div class="k">总用时</div><div class="v" id="endTime">00:00</div></div>
+        <div><div class="k">总旋转步数</div><div class="v" id="endMoves">0</div></div>
+        <div><div class="k">一次合闸过关</div><div class="v" id="endPerfect">0</div></div>
+      </div>
+      <div class="oc" id="endOc"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn gold" id="posterBtn">🖼️ 生成可转发的电工证海报</button>
+      <div class="btnrow two">
+        <button class="btn ghost" id="copyBtn">📋 复制转发语</button>
+        <button class="btn ghost" id="againBtn">↺ 再来一轮</button>
+      </div>
+    </div>
+    <div class="posterbox" id="posterBox"><img id="posterImg" alt="电工证海报" /></div>
+    <div class="note">把电工证发给同事，看看谁先把自己工位救活</div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const ISSUE_DATE = '2026-12-22';
+const N = 5, TIME_LIMIT = 420;
+const DIRS = [[-1,0],[0,1],[1,0],[0,-1]]; // 0 up 1 right 2 down 3 left
+const BASE = { straight:[0,2], elbow:[0,1], tee:[0,1,2], cross:[0,1,2,3] };
+const TYPES = ['straight','elbow','tee'];
+const LEVELS = [
+  {name:'工位通电', targets:[{r:2,c:4,icon:'☕',tag:'COFFEE',label:'续命咖啡机'}], blanks:7},
+  {name:'双屏开工', targets:[{r:0,c:4,icon:'💻',tag:'MONITOR',label:'周报显示器'},{r:4,c:4,icon:'☕',tag:'COFFEE',label:'续命咖啡机'}], blanks:5},
+  {name:'空调保卫战', targets:[{r:0,c:2,icon:'❄️',tag:'AIRCON',label:'工位小空调'},{r:2,c:4,icon:'💻',tag:'MONITOR',label:'周报显示器'},{r:4,c:4,icon:'☕',tag:'COFFEE',label:'续命咖啡机'}], blanks:4},
+  {name:'下午茶专线', targets:[{r:0,c:1,icon:'🧋',tag:'TEA',label:'奶茶冰箱'},{r:0,c:4,icon:'❄️',tag:'AIRCON',label:'工位小空调'},{r:4,c:4,icon:'☕',tag:'COFFEE',label:'续命咖啡机'}], blanks:3},
+  {name:'全员续命', targets:[{r:0,c:0,icon:'🖨️',tag:'PRINT',label:'摸鱼打印机'},{r:0,c:4,icon:'❄️',tag:'AIRCON',label:'工位小空调'},{r:2,c:4,icon:'💻',tag:'MONITOR',label:'周报显示器'},{r:4,c:4,icon:'☕',tag:'COFFEE',label:'续命咖啡机'}], blanks:2},
+  {name:'春节前最后一天', targets:[{r:0,c:0,icon:'🖨️',tag:'PRINT',label:'摸鱼打印机'},{r:0,c:3,icon:'🧋',tag:'TEA',label:'奶茶冰箱'},{r:2,c:4,icon:'💻',tag:'MONITOR',label:'周报显示器'},{r:4,c:4,icon:'☕',tag:'COFFEE',label:'续命咖啡机'}], blanks:2}
+];
+const SRC = {r:4,c:0};
+const key = (r,c) => r+','+c;
+const parse = k => k.split(',').map(Number);
+const opp = d => (d+2)%4;
+const inb = (r,c) => r>=0 && r<N && c>=0 && c<N;
+const $ = id => document.getElementById(id);
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+
+function rotatedPorts(type,rot){return BASE[type].map(d=>(d+rot)%4).sort();}
+function typeFromPorts(ps){
+  const s=[...ps].sort().join(',');
+  if(s==='0,2'||s==='1,3') return 'straight';
+  if(s==='0,1'||s==='1,2'||s==='2,3'||s==='0,3') return 'elbow';
+  if(s==='0,1,2'||s==='1,2,3'||s==='2,3,0'||s==='3,0,1') return 'tee';
+  return 'cross';
+}
+function solutionRot(type,ps){
+  const want=[...ps].sort().join(',');
+  for(let r=0;r<4;r++) if(rotatedPorts(type,r).join(',')===want) return r;
+  return 0;
+}
+function portsOf(c){
+  if(!c) return [];
+  if(c.kind==='src'||c.kind==='dev') return c.ports;
+  if(c.kind==='tile') return rotatedPorts(c.type,c.rot);
+  return [];
+}
+
+// 随机生成树 -> 剪除多余叶子 -> 保证从电源到所有设备的路径一定有解
+function buildLevel(levelIdx, seed){
+  const cfg = LEVELS[Math.min(levelIdx, LEVELS.length-1)];
+  const endless = levelIdx >= LEVELS.length;
+  const rng = mulberry32(seed);
+  const targets = endless ? makeEndlessTargets(rng) : cfg.targets.map(t=>({...t}));
+  const keep = new Set([key(SRC.r,SRC.c), ...targets.map(t=>key(t.r,t.c))]);
+  const adj = new Map(); for(let r=0;r<N;r++) for(let c=0;c<N;c++) adj.set(key(r,c),[]);
+  const inTree = new Set([key(SRC.r,SRC.c)]);
+  const frontier = [];
+  const push = (r,c,from) => { for(const d of [0,1,2,3]){const nr=r+DIRS[d][0],nc=c+DIRS[d][1];if(inb(nr,nc)) frontier.push({r:nr,c:nc,from});} };
+  push(SRC.r,SRC.c,key(SRC.r,SRC.c));
+  while(frontier.length){
+    const i = Math.floor(rng()*frontier.length);
+    const f = frontier.splice(i,1)[0], k = key(f.r,f.c);
+    if(inTree.has(k)) continue;
+    inTree.add(k); adj.get(k).push(f.from); adj.get(f.from).push(k);
+    push(f.r,f.c,k);
+  }
+  // 剪掉非终端的叶子，直到只剩电源+设备的连通子树
+  let changed = true;
+  while(changed){
+    changed = false;
+    for(const [k,nb] of adj){
+      if(keep.has(k) || nb.length!==1) continue;
+      const v = nb[0]; adj.get(v).splice(adj.get(v).indexOf(k),1);
+      adj.delete(k); changed = true; break;
+    }
+  }
+  const grid = [];
+  for(let r=0;r<N;r++){const row=[];for(let c=0;c<N;c++) row.push({kind:'blank',r,c});grid.push(row);}
+  const dirTo = (a,b) => { const [ar,ac]=parse(a),[br,bc]=parse(b);
+    for(let d=0;d<4;d++) if(ar+DIRS[d][0]===br && ac+DIRS[d][1]===bc) return d; return -1; };
+  // 终端：电源 & 设备
+  const sk=key(SRC.r,SRC.c);
+  grid[SRC.r][SRC.c]={kind:'src',r:SRC.r,c:SRC.c,ports:adj.get(sk).map(v=>dirTo(sk,v)).sort(),solRot:0};
+  for(const t of targets){
+    const tk=key(t.r,t.c);
+    grid[t.r][t.c]={kind:'dev',r:t.r,c:t.c,icon:t.icon,tag:t.tag,label:t.label,
+      ports:adj.get(tk).map(v=>dirTo(tk,v)).sort(),solRot:0};
+  }
+  // 子树上的可旋转铜管
+  for(const [k,nb] of adj){
+    if(keep.has(k)) continue;
+    const [r,c]=parse(k), ps=nb.map(v=>dirTo(k,v));
+    const type=typeFromPorts(ps), sol=solutionRot(type,ps);
+    let krot=0;
+    if(type==='cross') krot=0;
+    else if(type==='straight') krot=rng()<0.5?1:3;
+    else krot=1+Math.floor(rng()*3);
+    grid[r][c]={kind:'tile',r,c,type,rot:(sol+krot)%4,solRot:sol};
+  }
+  // 非子树格：干扰铜管或空焊盘
+  const rest=[];
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++) if(grid[r][c].kind==='blank' && key(r,c)!==sk) rest.push([r,c]);
+  for(let i=rest.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]];}
+  const blanks = endless ? 2 : cfg.blanks;
+  rest.forEach(([r,c],i)=>{
+    if(i<blanks) grid[r][c]={kind:'blank',r,c,res:'R'+(10+i*3)};
+    else {const type=TYPES[Math.floor(rng()*TYPES.length)];grid[r][c]={kind:'tile',r,c,type,rot:Math.floor(rng()*4),solRot:null};}
+  });
+  return {grid,src:SRC,targets,seed,levelIdx};
+}
+function makeEndlessTargets(rng){
+  const pool=[[0,0],[0,1],[0,2],[0,3],[0,4],[1,4],[2,4],[3,4],[4,4]];
+  const icons=[['☕','COFFEE','续命咖啡机'],['💻','MONITOR','周报显示器'],['❄️','AIRCON','工位小空调'],['🧋','TEA','奶茶冰箱'],['🖨️','PRINT','摸鱼打印机']];
+  const cnt=3+Math.floor(rng()*2), chosen=[];
+  const copy=pool.slice();
+  for(let i=0;i<cnt;i++){
+    const j=Math.floor(rng()*copy.length), [r,c]=copy.splice(j,1)[0];
+    const ic=icons[Math.floor(rng()*icons.length)];
+    chosen.push({r,c,icon:ic[0],tag:ic[1],label:ic[2]});
+  }
+  return chosen;
+}
+
+function powerSim(lv){
+  const {grid,src,targets}=lv;
+  const dist={}, q=[], sk=key(src.r,src.c);
+  dist[sk]=0; q.push(sk);
+  while(q.length){
+    const k=q.shift(), [r,c]=parse(k), ps=portsOf(grid[r][c]);
+    for(const d of ps){
+      const nr=r+DIRS[d][0], nc=c+DIRS[d][1];
+      if(!inb(nr,nc)) continue;
+      const nk=key(nr,nc), np=portsOf(grid[nr][nc]);
+      if(np.indexOf(opp(d))<0 || dist[nk]!==undefined) continue;
+      dist[nk]=dist[k]+1; q.push(nk);
+    }
+  }
+  // 无向边数（只在双方端口互认时存在）
+  let edges=0;
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++){
+    if(dist[key(r,c)]===undefined) continue;
+    for(const d of portsOf(grid[r][c])){
+      if(d!==1&&d!==2) continue;
+      const nr=r+DIRS[d][0], nc=c+DIRS[d][1];
+      if(!inb(nr,nc)||dist[key(nr,nc)]===undefined) continue;
+      if(portsOf(grid[nr][nc]).indexOf(opp(d))>=0) edges++;
+    }
+  }
+  const nodes=Object.keys(dist).length;
+  const failed=targets.filter(t=>dist[key(t.r,t.c)]===undefined);
+  return {dist,powered:Object.keys(dist),satisfied:failed.length===0,failed,shortCircuit:edges>nodes-1};
+}
+function canonicalSolve(lv){
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++){
+    const cell=lv.grid[r][c]; if(cell.kind==='tile'&&cell.solRot!==null) cell.rot=cell.solRot;
+  }
+}
+
+/* ---------- 音效 ---------- */
+let actx=null, muted=false;
+function ac(){if(muted)return null;try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume();return actx;}catch(e){return null;}}
+function tone(freq,dur,type,vol,delay){
+  const c=ac(); if(!c) return;
+  try{
+    const t=c.currentTime+(delay||0), o=c.createOscillator(), g=c.createGain();
+    o.type=type||'square'; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||0.06,t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+const sfx={
+  tick(){tone(340,0.035,'square',0.035)},
+  power(){tone(110,0.18,'sawtooth',0.045);tone(220,0.12,'sine',0.03,0.05)},
+  ok(){tone(523,0.13,'triangle',0.07);tone(659,0.13,'triangle',0.07,0.11);tone(784,0.26,'triangle',0.08,0.22)},
+  fail(){tone(180,0.16,'sawtooth',0.05);tone(140,0.22,'sawtooth',0.045,0.13)},
+  egg(){tone(880,0.09,'square',0.05);tone(1175,0.16,'square',0.05,0.08)}
+};
+
+/* ---------- 状态 ---------- */
+const S={screen:'intro',lvIdx:0,lv:null,seed:0,endless:false,moves:0,totalMoves:0,elapsed:0,
+  cleared:0,perfect:0,failCount:0,currentFails:0,over:false,timer:null,lighting:false,overclock:false,
+  best:null,titleTaps:0,shareText:''};
+let toastTimer=null;
+function toast(msg,ms){
+  const el=$('toast'); el.textContent=msg; el.classList.add('on');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('on'),ms||2600);
+}
+function fmt(sec){const s=Math.max(0,Math.floor(sec));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function show(name){S.screen=name;for(const s of ['Intro','Game','End']) $('screen'+s).classList.toggle('on',s.toLowerCase()===name);window.scrollTo(0,0);}
+function loadBest(){try{S.best=JSON.parse(localStorage.getItem('cb1222_best')||'null');}catch(e){S.best=null;}}
+function saveBest(r){
+  if(!S.best||r.score>S.best.score){S.best=r;try{localStorage.setItem('cb1222_best',JSON.stringify(r));}catch(e){}}
+}
+
+/* ---------- SVG 铜线 ---------- */
+const TRACE={
+  straight:'<path class="cu-bg" d="M50,0 V100"/><path class="cu" d="M50,0 V100"/><circle class="pad" cx="50" cy="7" r="7"/><circle class="pad" cx="50" cy="93" r="7"/><circle class="via" cx="50" cy="50" r="7"/>',
+  elbow:'<path class="cu-bg" d="M50,0 V50 H100"/><path class="cu" d="M50,0 V50 H100"/><circle class="pad" cx="50" cy="7" r="7"/><circle class="pad" cx="93" cy="50" r="7"/><circle class="via" cx="50" cy="50" r="7"/>',
+  tee:'<path class="cu-bg" d="M50,0 V100 M50,50 H100"/><path class="cu" d="M50,0 V100 M50,50 H100"/><circle class="pad" cx="50" cy="7" r="7"/><circle class="pad" cx="50" cy="93" r="7"/><circle class="pad" cx="93" cy="50" r="7"/><circle class="via" cx="50" cy="50" r="7"/>',
+  cross:'<path class="cu-bg" d="M50,0 V100 M0,50 H100"/><path class="cu" d="M50,0 V100 M0,50 H100"/><circle class="pad" cx="50" cy="7" r="7"/><circle class="pad" cx="50" cy="93" r="7"/><circle class="pad" cx="7" cy="50" r="7"/><circle class="pad" cx="93" cy="50" r="7"/><circle class="via" cx="50" cy="50" r="7"/>'
+};
+function cellEl(cell){
+  let el;
+  if(cell.kind==='tile'){
+    el=document.createElement('button'); el.type='button'; el.className='cell tile';
+    el.setAttribute('aria-label','旋转第'+(cell.r+1)+'行第'+(cell.c+1)+'列铜线');
+    el.innerHTML='<svg class="trace" viewBox="0 0 100 100" style="--rot:'+(cell.rot*90)+'deg" aria-hidden="true">'+TRACE[cell.type]+'</svg>';
+    el.addEventListener('click',()=>rotate(cell,el));
+  }else if(cell.kind==='src'){
+    el=document.createElement('div'); el.className='cell src';
+    el.innerHTML='<span class="pwricon">⚡</span><span class="pwrtxt">PWR</span>';
+  }else if(cell.kind==='dev'){
+    el=document.createElement('div'); el.className='cell dev';
+    el.innerHTML='<span class="dled"></span><span class="dicon">'+cell.icon+'</span><span class="dtxt">'+cell.label+'</span>';
+  }else{
+    el=document.createElement('div'); el.className='cell blank';
+    el.innerHTML='<span class="bx">×</span><span class="br">'+(cell.res||'')+'</span>';
+  }
+  el.dataset.k=key(cell.r,cell.c);
+  return el;
+}
+function spark(el){
+  if(!S.overclock) return;
+  for(let i=0;i<5;i++){
+    const s=document.createElement('span');s.className='flash';
+    const a=Math.random()*6.28, dist=14+Math.random()*22;
+    s.style.setProperty('--sx',Math.cos(a)*dist+'px');s.style.setProperty('--sy',Math.sin(a)*dist+'px');
+    s.style.left='50%';s.style.top='50%';el.appendChild(s);setTimeout(()=>s.remove(),450);
+  }
+}
+function rotate(cell,el){
+  if(S.lighting||S.screen!=='game'||cell.kind!=='tile') return;
+  cell.rot=(cell.rot+1)%4; S.moves++; S.totalMoves++;
+  el.querySelector('.trace').style.setProperty('--rot',cell.rot*90+'deg');
+  $('hudMoves').textContent=S.totalMoves;
+  spark(el); sfx.tick();
+}
+function clearLights(){
+  document.querySelectorAll('#grid .cell.live').forEach(e=>e.classList.remove('live'));
+}
+function renderLevel(){
+  const lv=S.lv;
+  $('hudLv').textContent=(S.endless?'∞':(S.lvIdx+1)+'/'+LEVELS.length);
+  $('lvName').textContent=S.endless?('无限抢修 · 第 '+(S.lvIdx-LEVELS.length+1)+' 单'):('第 '+(S.lvIdx+1)+' 关 · '+LEVELS[S.lvIdx].name);
+  const pips=$('pips'); pips.innerHTML='';
+  const total=S.endless?Math.max(6,S.lvIdx+1):LEVELS.length;
+  for(let i=0;i<total;i++){const p=document.createElement('span');p.className='pip'+(i<S.cleared?' done':'');pips.appendChild(p);}
+  const strip=$('devStrip'); strip.innerHTML='';
+  lv.targets.forEach(t=>{
+    const d=document.createElement('div');d.className='devchip';d.dataset.k=key(t.r,t.c);
+    d.innerHTML='<span class="led"></span><span>'+t.icon+' '+t.label+'</span>';strip.appendChild(d);
+  });
+  const g=$('grid'); g.innerHTML='';
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++) g.appendChild(cellEl(lv.grid[r][c]));
+  $('powerBtn').disabled=false; $('powerBtn').textContent='⚡ 合闸通电';
+  S.currentFails=0; S.lighting=false;
+  clearTimeout(toastTimer); $('toast').classList.remove('on');
+  updateTimerUI();
+}
+function startLevel(idx,keepTotals){
+  S.lvIdx=idx; S.moves=0; S.seed=(S.endless?(98765+idx*7919+Date.now()%9973):(1000+idx*137));
+  S.lv=buildLevel(idx,S.seed);
+  if(!keepTotals){S.totalMoves=0;S.elapsed=0;S.cleared=0;S.perfect=0;S.failCount=0;}
+  renderLevel();
+}
+function startGame(endless){
+  S.endless=!!endless; S.failCount=0; S.over=false; clearInterval(S.timer);
+  startLevel(0,false); show('game');
+  S.timer=setInterval(()=>{
+    if(S.screen!=='game'||S.over) return;
+    S.elapsed++; updateTimerUI();
+    if(S.elapsed>=TIME_LIMIT) finish(true);
+  },1000);
+  toast(endless?'无限抢修开始：设备不会停，你也别停⚡':'第 1 关 · 先按铜线再合闸，别急着送电');
+}
+function updateTimerUI(){
+  const t=$('hudTime'); t.textContent=fmt(S.elapsed);
+  t.classList.toggle('warn',TIME_LIMIT-S.elapsed<60);
+}
+function powerOn(){
+  if(S.lighting||S.screen!=='game') return;
+  S.lighting=true; $('powerBtn').disabled=true; $('powerBtn').textContent='⚡ 电流输送中…';
+  clearLights(); sfx.power();
+  const res=powerSim(S.lv), g=$('grid');
+  let maxD=0;
+  for(const k of res.powered){maxD=Math.max(maxD,res.dist[k]);
+    const el=g.querySelector('[data-k="'+k+'"]');
+    if(el){el.style.transitionDelay=Math.min(res.dist[k]*55,520)+'ms';el.classList.add('live');}
+  }
+  const wait=Math.min(maxD*55,520)+360;
+  setTimeout(()=>{
+    S.lighting=false;
+    for(const k of res.powered){const el=g.querySelector('[data-k="'+k+'"]');if(el)el.style.transitionDelay='';}
+    if(res.satisfied){
+      const firstTry=S.currentFails===0;
+      S.cleared++; if(firstTry) S.perfect++;
+      sfx.ok();
+      const devNames=S.lv.targets.map(t=>t.label).join('、');
+      toast('✅ '+devNames+' 全部通电！'+(firstTry?' 一次合闸，手感在线':''));
+      setTimeout(()=>{
+        if(S.screen!=='game') return;
+        clearLights();
+        if(!S.endless && S.lvIdx+1>=LEVELS.length){ finish(false); return; }
+        startLevel(S.lvIdx+1,true);
+      },950);
+    }else{
+      S.currentFails++; S.failCount++; sfx.fail();
+      const names=res.failed.map(t=>t.icon+t.label).join('、');
+      if(res.shortCircuit) toast('⚡ 电流在回路里绕圈圈：'+names+' 还没吃到电',3600);
+      else toast('🔌 '+names+' 没通电 · 顺着金色铜线继续拧',3200);
+      if(S.currentFails===3) setTimeout(()=>toast('📞 已连续断电 3 次，要呼叫外包电工吗？（并不会来）',3400),900);
+      $('powerBtn').disabled=false; $('powerBtn').textContent='⚡ 再合一次闸';
+      setTimeout(()=>{if(S.screen==='game'&&!S.lighting)clearLights();},1350);
+    }
+  },wait);
+}
+function hint(){
+  if(S.lighting||S.screen!=='game') return;
+  let cand=null;
+  for(let r=0;r<N;r++) for(let c=0;c<N;c++){
+    const cell=S.lv.grid[r][c];
+    if(cell.kind==='tile'&&cell.solRot!==null&&cell.rot!==cell.solRot){cand=cell;break;}
+  }
+  if(!cand){toast('💡 走向已达标，直接合闸试试！');return;}
+  S.totalMoves+=3; $('hudMoves').textContent=S.totalMoves;
+  const el=$('grid').querySelector('[data-k="'+key(cand.r,cand.c)+'"]');
+  el.classList.remove('hint'); void el.offsetWidth; el.classList.add('hint');
+  setTimeout(()=>el.classList.remove('hint'),2400);
+  sfx.egg(); toast('💡 这格铜线的方向不对，再拧几下（+3 步）');
+}
+
+/* ---------- 结算 & 海报 ---------- */
+function endingData(timeout){
+  const done=S.cleared, tries=done+S.currentFails;
+  const accuracy=tries>0?done/tries:0;
+  const score=Math.round(done*1000+accuracy*400-Math.max(0,S.elapsed-120)*1.2-S.totalMoves*2);
+  let rank='C';
+  if(timeout||done<3) rank='C';
+  else if(done>=LEVELS.length && accuracy>=0.95 && S.elapsed<=180) rank='S';
+  else if(done>=LEVELS.length && accuracy>=0.7) rank='A';
+  else if(done>=4) rank='B';
+  const titles={S:'电路之神 · 工位供电局局长',A:'高级值班电工',B:'持证上岗实习生',C:'差点把闸拉冒烟的学徒'};
+  const quotes={
+    S:'一次合闸，全楼亮灯。别人还在找插线板，你已经给全工位上了双路冗余。',
+    A:'手稳、眼准、不慌不忙。咖啡机没断过电，周报就没理由没交。',
+    B:'线路是通的，就是绕了点远路——像极了你每天通勤的路线。',
+    C:timeout?'到点下班了，电还没全通。明天继续，打工人从不缺明天。':'电流懂得绕开难题，你也一样。先给咖啡机通电，剩下的交给明天。'
+  };
+  const serial='NO. PCB-'+ISSUE_DATE.replace(/-/g,'')+'-'+String(1000+Math.abs(score)%9000);
+  let stamp=S.perfect>=LEVELS.length&&!timeout?'★ 零失误一次通关':(S.overclock?'⚡ 超频电工认证':'已验真 · 合格');
+  const oc=S.overclock?'⚡ 彩蛋已解锁：超频模式（夜光板）+ 连续断电外包吐槽。':'彩蛋提示：连点左上角电路板标志 5 下，解锁超频模式。';
+  return {rank,score,done,timeout,title:titles[rank],quote:quotes[rank],serial,stamp,oc,
+    time:fmt(S.elapsed),moves:S.totalMoves,perfect:S.perfect};
+}
+function finish(timeout){
+  if(S.over) return;
+  S.over=true; clearInterval(S.timer); clearLights();
+  const r=endingData(timeout); S.result=r;
+  saveBest({score:r.score,rank:r.rank,done:r.done,time:r.time});
+  $('endRank').textContent=r.rank; $('endStamp').textContent=r.stamp;
+  $('endTitle').textContent=r.title; $('endSerial').textContent=r.serial;
+  $('endQuote').textContent=r.quote;
+  $('endLv').textContent=r.done+'/'+(S.endless?'∞':LEVELS.length);
+  $('endTime').textContent=r.time; $('endMoves').textContent=r.moves;
+  $('endPerfect').textContent=r.perfect+' 关';
+  $('endOc').textContent=r.oc;
+  S.shareText='⚡【通电吧，打工人】我领到了「'+r.title+'」'+r.rank+'级电工证：修好 '+r.done+' 关 / 用时 '+r.time+' / 拧了 '+r.moves+' 下铜线。'+r.quote+' 来修修你那台断电的咖啡机？';
+  $('posterBox').classList.remove('on'); $('posterImg').removeAttribute('src');
+  $('endlessBtn').textContent='∞ 无限抢修';
+  show('end');
+  toast(timeout?'⏰ 7 分钟到点，电工下班结算':'🎓 电工证已签发，可生成海报转发');
+}
+function wrapText(ctx,text,x,y,maxW,lh){
+  let line='',lines=0;
+  for(const ch of text){
+    if(ctx.measureText(line+ch).width>maxW && line){ctx.fillText(line,x,y);y+=lh;lines++;line=ch;}
+    else line+=ch;
+  }
+  if(line){ctx.fillText(line,x,y);y+=lh;lines++;}
+  return lines;
+}
+function makePoster(r){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#0f513c');bg.addColorStop(1,'#072a20');
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  x.strokeStyle='rgba(255,255,255,.045)';x.lineWidth=1;
+  for(let i=0;i<W;i+=36){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();}
+  for(let j=0;j<H;j+=36){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke();}
+  const copper=S.overclock?'#66e6ff':'#e8b94f', bright=S.overclock?'#d4faff':'#ffe27a';
+  // 安装孔
+  for(const [hx,hy] of [[44,44],[W-44,44],[44,H-44],[W-44,H-44]]){
+    x.beginPath();x.arc(hx,hy,17,0,6.3);x.fillStyle='#062017';x.fill();
+    x.lineWidth=5;x.strokeStyle=copper;x.stroke();
+  }
+  x.strokeStyle=copper;x.lineWidth=4;x.strokeRect(74,74,W-148,H-148);
+  x.lineWidth=1.5;x.strokeRect(88,88,W-176,H-176);
+  x.fillStyle='rgba(232,247,236,.62)';x.font='600 22px ui-monospace,Consolas,monospace';
+  x.fillText('DAILY MINI APPS  //  CIRCUIT RESCUE',118,140);
+  x.textAlign='right';x.fillText(ISSUE_DATE,W-118,140);x.textAlign='left';
+  x.strokeStyle='rgba(232,164,65,.45)';x.beginPath();x.moveTo(118,162);x.lineTo(W-118,162);x.stroke();
+  // 标题 + 评级圆章
+  x.fillStyle='#f2fff4';x.font='bold 62px "Microsoft YaHei",sans-serif';
+  x.fillText('工位电路抢修',118,250);
+  x.fillStyle=bright;fontSet(x,'bold 28px ui-monospace,Consolas,monospace');
+  x.fillText('CERTIFICATE OF ELECTRICIAN',118,296);
+  x.beginPath();x.arc(W-250,260,92,0,6.3);x.fillStyle='rgba(6,32,23,.85)';x.fill();
+  x.lineWidth=8;x.strokeStyle=bright;x.stroke();
+  x.beginPath();x.arc(W-250,260,78,0,6.3);x.lineWidth=2;x.strokeStyle=copper;x.stroke();
+  x.fillStyle=bright;x.textAlign='center';x.font='bold 104px ui-monospace,Consolas,monospace';
+  x.fillText(r.rank,W-250,298);x.textAlign='left';
+  // 称号条
+  x.fillStyle='rgba(5,26,19,.72)';x.fillRect(118,340,W-236,88);
+  x.strokeStyle=copper;x.lineWidth=2;x.strokeRect(118,340,W-236,88);
+  x.fillStyle=bright;x.font='bold 40px "Microsoft YaHei",sans-serif';
+  x.fillText(r.title,144,398);
+  // 铜线装饰
+  x.strokeStyle=copper;x.lineWidth=14;x.lineCap='round';x.lineJoin='round';
+  x.beginPath();x.moveTo(118,478);x.lineTo(340,478);x.lineTo(420,540);x.lineTo(W-118,540);x.stroke();
+  x.fillStyle=bright;for(const [px,py] of [[118,478],[340,478],[420,540],[W-118,540]]){x.beginPath();x.arc(px,py,11,0,6.3);x.fill();}
+  // 数据格
+  const rows=[['完成关卡',r.done+' / '+(S.endless?'∞':LEVELS.length)],['总用时',r.time],['总旋转步数',String(r.moves)],['一次合闸过关',r.perfect+' 关']];
+  rows.forEach((row,i)=>{
+    const ry=596+Math.floor(i/2)*112, bh=94, bw=(W-236-20)/2, bx=118+(i%2)*(bw+20);
+    x.fillStyle='rgba(5,26,19,.66)';x.fillRect(bx,ry,bw,bh);
+    x.strokeStyle='rgba(232,247,236,.22)';x.lineWidth=2;x.strokeRect(bx,ry,bw,bh);
+    x.fillStyle='rgba(232,247,236,.58)';fontSet(x,'22px ui-monospace,Consolas,monospace');x.fillText(row[0],bx+22,ry+36);
+    x.fillStyle=bright;x.font='bold 40px ui-monospace,Consolas,monospace';x.fillText(row[1],bx+22,ry+80);
+  });
+  // 鉴定语
+  x.fillStyle='rgba(232,247,236,.55)';fontSet(x,'22px ui-monospace,Consolas,monospace');x.fillText('// 值班电工鉴定意见',118,860);
+  x.fillStyle='#f2fff4';fontSet(x,'bold 31px "Microsoft YaHei",sans-serif');
+  wrapText(x,r.quote,118,912,W-236,46);
+  // 印章 & 编号（固定分区，永不压正文）
+  x.save();x.translate(W-260,1140);x.rotate(-.09);
+  x.strokeStyle=bright;x.lineWidth=3;x.strokeRect(-142,-30,284,60);
+  x.fillStyle=bright;x.textAlign='center';fontSet(x,'bold 24px "Microsoft YaHei",sans-serif');x.fillText(r.stamp,0,9);x.restore();
+  x.textAlign='left';x.fillStyle='rgba(232,247,236,.6)';fontSet(x,'22px ui-monospace,Consolas,monospace');
+  x.fillText(r.serial,118,1146);
+  x.fillText('转发给同事 · 看看谁先给工位通上电',118,H-112);
+  return c.toDataURL('image/png');
+}
+function fontSet(ctx,s){ctx.font=s;}
+
+/* ---------- 交互 ---------- */
+let brandTaps=0, brandTimer=null;
+$('brand').addEventListener('click',()=>{
+  brandTaps++;clearTimeout(brandTimer);brandTimer=setTimeout(()=>brandTaps=0,1600);
+  if(brandTaps>=5){
+    brandTaps=0;S.overclock=!S.overclock;
+    document.body.classList.toggle('overclock',S.overclock);
+    sfx.egg();toast(S.overclock?'⚡ 超频模式已开启：夜光电路板 + 旋转火花！':'已恢复常规供电模式');
+  }
+});
+$('soundBtn').addEventListener('click',()=>{
+  muted=!muted;$('soundBtn').textContent=muted?'🔇':'🔊';if(!muted)sfx.tick();
+});
+$('startBtn').addEventListener('click',()=>startGame(false));
+$('endlessBtn').addEventListener('click',()=>startGame(true));
+$('introBestBtn').addEventListener('click',()=>{
+  if(!S.best) toast('还没有记录，先去修好第一块电路板吧');
+  else toast('最佳：'+S.best.rank+' 级 · 修好 '+S.best.done+' 关 · 用时 '+S.best.time+' · 得分 '+S.best.score,3400);
+});
+$('powerBtn').addEventListener('click',powerOn);
+$('resetBtn').addEventListener('click',()=>{
+  if(S.lighting)return;startLevel(S.lvIdx,true);sfx.tick();toast('本关铜线已复原，重新接线');
+});
+$('hintBtn').addEventListener('click',hint);
+$('posterBtn').addEventListener('click',()=>{
+  if(!S.result)return;
+  const url=makePoster(S.result);
+  $('posterImg').src=url;$('posterBox').classList.add('on');sfx.ok();
+  toast('🖼️ 电工证海报已生成，长按图片可保存转发');
+});
+$('copyBtn').addEventListener('click',async()=>{
+  const txt=S.shareText||'';
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(txt);toast('📋 转发语已复制，去发给同事吧');}
+    else throw 0;
+  }catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('📋 转发语已复制');}catch(_){toast('复制失败，请手动长按选择');}
+    ta.remove();
+  }
+});
+$('againBtn').addEventListener('click',()=>startGame(S.endless));
+
+// 测试钩子
+window.__cb={BASE,LEVELS,N,buildLevel,powerSim,canonicalSolve,portsOf,rotatedPorts,typeFromPorts,
+  S,startGame,powerOn,finish,makePoster,endingData,show,key};
+loadBest();
+})();
+</script>
+</body>
+</html>
