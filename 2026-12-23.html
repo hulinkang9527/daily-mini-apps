@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>熬夜赔款单 · 身体仲裁庭</title>
+<meta name="description" content="把昨晚几点睡着、今早几点起来拖进来，身体仲裁庭立刻算出你要赔给身体多少钱。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23f4efe2'/%3E%3Cpath d='M20 40c4-10 20-10 24 0' stroke='%23c0392b' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='25' cy='26' r='3' fill='%2316324f'/%3E%3Ccircle cx='39' cy='26' r='3' fill='%2316324f'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --paper:#f4efe2;
+    --paper-2:#efe8d6;
+    --ink:#16324f;
+    --ink-soft:#41556d;
+    --red:#c0392b;
+    --red-soft:#e2705f;
+    --marker:#f7e26b;
+    --green:#1f7a5c;
+    --line:#c9bda2;
+    --shadow:rgba(22,50,79,.16);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(120% 80% at 50% 0%,#fbf7ec 0%,#efe9da 55%,#e7dfcd 100%);
+    color:var(--ink);
+    font-family:"Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;
+    min-height:100vh;
+    padding:14px 12px 40px;
+    -webkit-text-size-adjust:100%;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:radial-gradient(rgba(22,50,79,.055) 1px,transparent 1px);
+    background-size:4px 4px;opacity:.7;
+  }
+  .wrap{position:relative;z-index:1;max-width:560px;margin:0 auto}
+  .sheet{
+    position:relative;
+    background:linear-gradient(180deg,var(--paper) 0%,var(--paper-2) 100%);
+    border:1px solid var(--line);
+    border-radius:4px;
+    box-shadow:0 12px 34px -14px var(--shadow),0 1px 0 #fff inset;
+    padding:22px 18px 18px;
+    overflow:hidden;
+  }
+  .sheet::after{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
+    background:repeating-linear-gradient(180deg,var(--red) 0 10px,transparent 10px 20px);
+    opacity:.35;
+  }
+  .head{text-align:center;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+  .court{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.22em;color:var(--red);text-transform:uppercase}
+  h1{
+    font-size:clamp(30px,9vw,42px);
+    margin:8px 0 6px;letter-spacing:.04em;font-weight:700;
+    text-shadow:2px 2px 0 rgba(247,226,107,.85);
+  }
+  .meta{font-size:11.5px;color:var(--ink-soft);line-height:1.7}
+  .meta b{color:var(--ink);font-weight:600}
+  .lede{font-size:12.5px;line-height:1.85;color:var(--ink-soft);margin:12px 0 0;text-align:justify}
+  .lede em{font-style:normal;background:linear-gradient(transparent 62%,var(--marker) 62%);padding:0 2px;color:var(--ink)}
+
+  /* 人脸 */
+  .facebox{display:flex;gap:14px;align-items:center;margin:16px 0 4px;
+    background:#fffdf6;border:1px solid var(--line);border-radius:3px;padding:10px 12px}
+  .facebox svg{flex:0 0 92px;width:92px;height:92px}
+  .facecap{font-size:11.5px;line-height:1.9;color:var(--ink-soft)}
+  .facecap b{color:var(--ink)}
+  .facecap .tag{display:inline-block;font-family:ui-monospace,monospace;font-size:10px;color:#fff;background:var(--ink);padding:1px 6px;border-radius:2px;letter-spacing:.08em}
+
+  /* 滑块 */
+  .controls{margin:18px 0 6px}
+  .row{margin-bottom:16px}
+  .row .lab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+  .row .lab span{font-size:13px;color:var(--ink-soft)}
+  .row output{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:24px;font-weight:700;letter-spacing:.02em}
+  .row .hint{font-size:10.5px;color:#8b7f68;margin-top:2px}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:46px;background:transparent;display:block;touch-action:pan-y;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:10px;border-radius:6px;background:linear-gradient(90deg,#dcd2ba,#c9bda2);border:1px solid #b8aa8b;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:34px;height:34px;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%,#fff 0 18%,var(--red) 19% 62%,#9c2c20 100%);
+    border:2px solid #7d231a;margin-top:-13px;box-shadow:0 3px 8px rgba(0,0,0,.25);
+  }
+  input[type=range]::-moz-range-track{height:10px;border-radius:6px;background:#d3c8b0;border:1px solid #b8aa8b}
+  input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--red);border:2px solid #7d231a}
+
+  /* 数字区 */
+  .figs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+  .fig{background:#fffdf6;border:1px solid var(--line);border-radius:3px;padding:10px 6px;text-align:center;position:relative}
+  .fig::before{content:"";position:absolute;left:8px;right:8px;top:0;height:3px;background:var(--ink);opacity:.14}
+  .fig .n{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(19px,5.6vw,24px);font-weight:700;line-height:1.2}
+  .fig .n small{font-size:11px;font-weight:400;margin-left:1px}
+  .fig .k{font-size:10.5px;color:var(--ink-soft);margin-top:3px}
+  .fig.fine .n{color:var(--red)}
+  .fig.zero .n{color:var(--green)}
+
+  /* 损伤条 */
+  .bars{margin:4px 0 14px}
+  .bar{margin-bottom:9px}
+  .bar .bl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-soft);margin-bottom:4px}
+  .bar .bl b{color:var(--ink);font-family:ui-monospace,monospace}
+  .track{height:9px;background:#e2d8c2;border:1px solid #cdc0a4;border-radius:5px;overflow:hidden}
+  .fill{height:100%;width:0%;border-radius:4px;transition:width .18s linear;
+    background:repeating-linear-gradient(45deg,var(--red) 0 6px,var(--red-soft) 6px 12px)}
+  .bar.b2 .fill{background:repeating-linear-gradient(45deg,#16324f 0 6px,#3f6087 6px 12px)}
+  .bar.b3 .fill{background:repeating-linear-gradient(45deg,#8a6d1f 0 6px,#c9a83a 6px 12px)}
+  .bar .note{font-size:10.5px;color:#8b7f68;margin-top:3px}
+
+  /* 换算 */
+  .convert{background:#fffdf6;border:1px dashed var(--line);border-radius:3px;padding:10px 12px;
+    font-size:12px;line-height:2;color:var(--ink-soft)}
+  .convert b{color:var(--red);font-family:ui-monospace,monospace;font-size:13px}
+
+  /* 裁决 */
+  .judge{margin-top:14px;padding:12px 14px;background:#16324f;color:#f4efe2;border-radius:3px;position:relative}
+  .judge .crime{font-size:11px;letter-spacing:.06em;color:#f3c3b8;line-height:1.7}
+  .judge .crime b{color:#fff}
+  .judge .saying{font-size:14px;line-height:1.9;margin-top:6px}
+  .judge .saying strong{color:var(--marker)}
+
+  /* ECG */
+  .ecgwrap{margin:14px 0 4px;border:1px solid var(--line);border-radius:3px;background:#fffdf6;padding:6px 8px 4px}
+  .ecgwrap .cap{display:flex;justify-content:space-between;font-family:ui-monospace,monospace;font-size:9.5px;color:#8b7f68;letter-spacing:.1em}
+  #ecg{display:block;width:100%;height:64px}
+
+  /* 按钮 */
+  .actions{display:grid;gap:9px;margin-top:16px}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    min-height:50px;border-radius:4px;border:1px solid var(--ink);
+    font-family:inherit;font-size:15.5px;font-weight:600;letter-spacing:.04em;
+    background:var(--ink);color:#f7f1e2;cursor:pointer;
+    transition:transform .08s ease,box-shadow .12s ease;
+    box-shadow:0 3px 0 #0c2036;
+  }
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0c2036}
+  .btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border-style:dashed}
+  .btn.ghost:active{transform:none;background:rgba(22,50,79,.05)}
+
+  /* 印章 */
+  .stampzone{margin-top:20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .stamp{
+    flex:0 0 auto;width:104px;height:104px;border-radius:6px;
+    border:3px solid var(--red);color:var(--red);display:grid;place-content:center;text-align:center;
+    font-weight:700;transform:rotate(-9deg);opacity:.88;line-height:1.15;
+    box-shadow:0 0 0 2px rgba(192,57,43,.18) inset;
+    user-select:none;cursor:pointer;
+  }
+  .stamp .s1{font-size:15px;letter-spacing:.14em}
+  .stamp .s2{font-size:9.5px;letter-spacing:.18em;margin-top:4px;font-family:ui-monospace,monospace}
+  .tip{font-size:10px;color:#9a8d75;line-height:1.7;text-align:right}
+  .foot{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;
+    font-family:ui-monospace,monospace;font-size:9.5px;color:#9a8d75;letter-spacing:.06em}
+
+  /* 弹层 */
+  .modal{position:fixed;inset:0;z-index:50;background:rgba(12,26,40,.72);display:flex;align-items:center;justify-content:center;padding:16px;
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .modal[hidden]{display:none}
+  .mcard{background:var(--paper);border-radius:6px;max-width:520px;width:100%;max-height:92vh;overflow:auto;padding:12px;
+    box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .mcard img{width:100%;display:block;border:1px solid var(--line);border-radius:3px}
+  .mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .mbtns .btn{min-height:46px;font-size:14px}
+  .mclose{grid-column:1/-1;min-height:42px;background:transparent;color:var(--ink-soft);border:1px solid var(--line);box-shadow:none;font-size:13px}
+
+  /* 夜间彩蛋 */
+  body.night{background:radial-gradient(120% 80% at 50% 0%,#1b2436 0%,#0d1320 60%,#080c14 100%);color:#dfe6f3}
+  body.night .sheet{background:linear-gradient(180deg,#182133,#111827);border-color:#2b3852}
+  body.night .facebox,body.night .fig,body.night .convert,body.night .ecgwrap{background:#121a29;border-color:#2b3852}
+  body.night .meta,body.night .lede,body.night .facecap,body.night .row .lab span{color:#9fb0c9}
+  body.night .judge{background:#f4efe2;color:#16324f}
+  body.night .judge .saying strong{color:#a0311f}
+  body.night h1{color:#f3ecdc}
+  body.night .fig .n,body.night .bar .bl b{color:#e8eefb}
+  body.night .fig.fine .n{color:#ff9483}
+  body.night .fig.zero .n{color:#6fd3a8}
+  body.night .bar .bl span,body.night .bar .note{color:#a9bad2}
+  body.night .facecap b{color:#e8eefb}
+  body.night .convert{color:#a9bad2}
+  body.night .convert b{color:#ff9c88}
+  body.night .judge .crime{color:#9a5b45}
+  body.night .judge .crime b{color:#16324f}
+  body.night .tip,body.night .foot{color:#7f8ea6}
+  body.night .lede em{color:#0d1320}
+  body.night .row .lab span{color:#a9bad2}
+  body.night .meta b{color:#e8eefb}
+  body.night .btn{background:#dfe6f3;color:#0d1320;border-color:#dfe6f3;box-shadow:0 3px 0 #7f8ba3}
+  body.night .btn.ghost{background:transparent;color:#dfe6f3;border-color:#3a4a68;box-shadow:none}
+  body.night h1{text-shadow:2px 2px 0 rgba(247,226,107,.35)}
+  body.night .track{background:#1d2739;border-color:#2b3852}
+  .verdict-flash{
+    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.82);z-index:60;
+    background:#f7e26b;color:#1b1200;border:4px solid #16324f;border-radius:8px;padding:22px 26px;text-align:center;
+    box-shadow:0 24px 60px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s cubic-bezier(.2,1.6,.4,1);
+    max-width:86vw;
+  }
+  .verdict-flash.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  .verdict-flash .big{font-size:26px;font-weight:700;letter-spacing:.08em;margin-bottom:6px}
+  .verdict-flash .small{font-size:12px;line-height:1.8;font-family:ui-monospace,monospace}
+  @media (max-width:360px){
+    .facebox svg{flex-basis:74px;width:74px;height:74px}
+    .stamp{width:88px;height:88px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .fill{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <article class="sheet">
+    <header class="head">
+      <div class="court">BODY ARBITRATION TRIBUNAL · 第 06 分庭</div>
+      <h1>熬夜赔款单</h1>
+      <div class="meta">
+        案由：<b>自愿放弃睡眠</b>　被申请人：<b>你本人</b><br />
+        案号 <b id="caseNo">—</b>
+      </div>
+    </header>
+
+    <p class="lede">把昨晚几点躺下、今早几点爬起来拖进来，本庭会当场清算你欠身体的<em>睡眠债</em>，折成赔款、面膜和咖啡，出一张能发给朋友的赔款单。</p>
+
+    <div class="facebox">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="34" fill="#fbe9d8" stroke="#16324f" stroke-width="2.4" />
+        <path id="hair" d="M18 45c0-19 14-29 32-29s32 10 32 29c-6-10-17-14-32-14s-26 4-32 14z" fill="#16324f" opacity=".92" />
+        <path d="M50 17c1-6 6-9 11-8" stroke="#16324f" stroke-width="3" fill="none" stroke-linecap="round" />
+        <path id="browL" d="M33 40q5-3 10 0" stroke="#16324f" stroke-width="2" fill="none" stroke-linecap="round" />
+        <path id="browR" d="M57 40q5-3 10 0" stroke="#16324f" stroke-width="2" fill="none" stroke-linecap="round" />
+        <ellipse id="bagL" cx="38" cy="55" rx="8" ry="3.4" fill="#7e5fa8" opacity="0" />
+        <ellipse id="bagR" cx="62" cy="55" rx="8" ry="3.4" fill="#7e5fa8" opacity="0" />
+        <circle cx="38" cy="47" r="4.4" fill="#fff" stroke="#16324f" stroke-width="1.8" />
+        <circle cx="62" cy="47" r="4.4" fill="#fff" stroke="#16324f" stroke-width="1.8" />
+        <circle id="pupilL" cx="38" cy="47.6" r="2.1" fill="#16324f" />
+        <circle id="pupilR" cx="62" cy="47.6" r="2.1" fill="#16324f" />
+        <path id="veinL" d="M34 44l-3 3M42 44l3 3" stroke="#c0392b" stroke-width="1.2" opacity="0" />
+        <path id="veinR" d="M58 44l-3 3M66 44l3 3" stroke="#c0392b" stroke-width="1.2" opacity="0" />
+        <path id="mouth" d="M40 66q10 6 20 0" stroke="#16324f" stroke-width="2.2" fill="none" stroke-linecap="round" />
+        <path id="tear" d="M70 52c3 5 3 8 0 8s-3-3 0-8z" fill="#5aa9e6" opacity="0" />
+      </svg>
+      <div class="facecap">
+        <span class="tag" id="faceTag">状态 · 待检</span><br />
+        被申请人面容实时演算<br />
+        <b id="faceText">眼下暂无异常。</b>
+      </div>
+    </div>
+
+    <section class="controls">
+      <div class="row">
+        <div class="lab"><span>昨晚几点真正睡着</span><output id="bedOut">00:45</output></div>
+        <input type="range" id="bed" min="0" max="540" step="15" value="225" aria-label="入睡时间" />
+        <div class="hint">21:00 → 次日 06:00（几点放下的手机，自己清楚）</div>
+      </div>
+      <div class="row">
+        <div class="lab"><span>今早几点真正醒来</span><output id="wakeOut">07:15</output></div>
+        <input type="range" id="wake" min="60" max="540" step="15" value="195" aria-label="起床时间" />
+        <div class="hint">05:00 → 13:00</div>
+      </div>
+    </section>
+
+    <div class="figs">
+      <div class="fig"><div class="n" id="durOut">8.0<small>h</small></div><div class="k">实际睡眠</div></div>
+      <div class="fig" id="debtFig"><div class="n" id="debtOut">0.0<small>h</small></div><div class="k">睡眠债</div></div>
+      <div class="fig fine" id="fineFig"><div class="n"><small>¥</small><span id="fineOut">0</span></div><div class="k">应付赔款</div></div>
+    </div>
+
+    <div class="bars">
+      <div class="bar b1">
+        <div class="bl"><span>皮肤折旧</span><b id="pSkin">0%</b></div>
+        <div class="track"><div class="fill" id="fSkin"></div></div>
+        <div class="note" id="nSkin">—</div>
+      </div>
+      <div class="bar b2">
+        <div class="bl"><span>大脑降频</span><b id="pBrain">0%</b></div>
+        <div class="track"><div class="fill" id="fBrain"></div></div>
+        <div class="note" id="nBrain">—</div>
+      </div>
+      <div class="bar b3">
+        <div class="bl"><span>情绪失控</span><b id="pMood">0%</b></div>
+        <div class="track"><div class="fill" id="fMood"></div></div>
+        <div class="note" id="nMood">—</div>
+      </div>
+    </div>
+
+    <div class="convert" id="convert">还需要 <b>0</b> 杯美式才能开机 · <b>0</b> 片面膜才能糊住 · 周末补觉 <b>0</b> 小时</div>
+
+    <div class="judge">
+      <div class="crime">罪名：<b id="crime">—</b></div>
+      <div class="saying" id="saying">—</div>
+    </div>
+
+    <div class="ecgwrap">
+      <div class="cap"><span>SLEEP ECG · 心率监护</span><span id="ecgLabel">72 BPM</span></div>
+      <canvas id="ecg" aria-hidden="true"></canvas>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="btnPoster" type="button">开具赔款单（存图发人）</button>
+      <button class="btn ghost" id="btnCopy" type="button">复制转发文案</button>
+    </div>
+
+    <div class="stampzone">
+      <div class="stamp" id="stamp" role="button" tabindex="0" aria-label="身体仲裁庭印章，连点五次有惊喜">
+        <div class="s1">身体仲裁庭</div>
+        <div class="s2" id="stampDate">2026.12.23</div>
+      </div>
+      <div class="tip">本单不具备任何法律效力<br />但你的黑眼圈会作证<br />（连点印章 5 次）</div>
+    </div>
+
+    <div class="foot">
+      <span>DAILY MINI APPS · 2026-12-23</span>
+      <span>身体不接受上诉</span>
+    </div>
+  </article>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="mcard">
+    <img id="posterImg" alt="熬夜赔款单" />
+    <div class="mbtns">
+      <button class="btn" id="btnSave" type="button">保存图片</button>
+      <button class="btn ghost" id="btnCopy2" type="button">复制文案</button>
+      <button class="btn mclose" id="btnClose" type="button">收起</button>
+    </div>
+  </div>
+</div>
+
+<div class="verdict-flash" id="flash">
+  <div class="big">本庭宣判</div>
+  <div class="small" id="flashText">当庭收走你的手机</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  var today = new Date();
+  var ymd = today.getFullYear() + '.' + String(today.getMonth() + 1).padStart(2, '0') + '.' + String(today.getDate()).padStart(2, '0');
+  var ymdDash = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+  var caseNo = 'SLEEP-' + String(today.getFullYear()) + String(today.getMonth() + 1).padStart(2, '0') + String(today.getDate()).padStart(2, '0') + '-' + (Math.floor(Math.random() * 9000) + 1000);
+
+  $('caseNo').textContent = caseNo;
+  $('stampDate').textContent = ymd;
+
+  var S = { bedV: 225, wakeV: 195 };
+
+  function p2(n) { return String(n).padStart(2, '0'); }
+  function fmtTime(m) { m = ((m % 1440) + 1440) % 1440; return p2(Math.floor(m / 60)) + ':' + p2(m % 60); }
+
+  function compute() {
+    var bed = (1260 + S.bedV) % 1440;
+    var wake = 240 + S.wakeV;
+    var dur = wake - bed;
+    if (dur < 0) dur += 1440;
+    if (dur > 840) dur = 0;
+    var debt = Math.max(0, 480 - dur);
+    var r = debt / 480;
+    return {
+      bed: bed,
+      wake: wake,
+      dur: dur,
+      debt: debt,
+      over: Math.max(0, dur - 480),
+      skin: Math.min(100, Math.round(r * 115)),
+      brain: Math.min(100, Math.round(r * 104)),
+      mood: Math.min(100, Math.round(r * 96)),
+      fine: Math.round(debt * 1.5 * (1 + debt / 1440)),
+      coffee: Math.ceil(debt / 55),
+      mask: Math.ceil(debt / 70),
+      repay: (debt / 60)
+    };
+  }
+
+  var CRIMES = [
+    '在凌晨一点后与短视频平台长时间私通',
+    '以“再刷五分钟”为名，连续挪用睡眠资产',
+    '把最清醒的三小时判给了别人的评论区',
+    '未经许可，擅自延长今日有效期至次日',
+    '在应当闭眼的时间段内保持屏幕高亮',
+    '涉嫌与购物软件深夜复盘人生',
+    '以“明天早点睡”反复开具空头承诺',
+    '把枕头当摆设，把手机当伴侣'
+  ];
+
+  function skinNote(v) {
+    if (v < 15) return '皮肤状态良好，胶原蛋白安分守己。';
+    if (v < 40) return '眼下开始泛青，粉底需要加一层。';
+    if (v < 70) return '胶原蛋白连夜跑路，脸在向你讨债。';
+    return '法令纹正在加深，镜子开始对你不客气。';
+  }
+  function brainNote(v) {
+    if (v < 15) return 'CPU 正常，逻辑在线。';
+    if (v < 40) return '开始出现“打开冰箱忘了要拿什么”。';
+    if (v < 70) return '阅读理解需重读三遍，单词在纸上游泳。';
+    return '内存不足，别人说话你只听见嗡嗡声。';
+  }
+  function moodNote(v) {
+    if (v < 15) return '情绪稳定，堪称人类典范。';
+    if (v < 40) return '容易被一句“在吗”点燃。';
+    if (v < 70) return '看谁都想怼，但没力气开口。';
+    return '一触即炸，建议今日全员避让。';
+  }
+
+  function diag(s) {
+    var debt = s.debt;
+    if (debt <= 0) {
+      return { crime: '无 · 按时就寝，疑似非人类', saying: '睡眠充足，本庭<strong>驳回全部索赔</strong>。今天你有资格嘲笑每一个打哈欠的人。' };
+    }
+    if (debt <= 60) {
+      return { crime: CRIMES[s.debt % CRIMES.length], saying: '轻度超时，本庭判你<strong>罚睡一个午觉</strong>，并当庭没收“再刷五分钟”的权利。' };
+    }
+    if (debt <= 150) {
+      return { crime: CRIMES[s.debt % CRIMES.length], saying: '睡眠债已达 <strong>' + (debt / 60).toFixed(1) + ' 小时</strong>。本庭判你今晚 23:00 前上床，并交出充电器。' };
+    }
+    if (debt <= 300) {
+      return { crime: CRIMES[s.debt % CRIMES.length], saying: '长期赤字，情节严重。本庭判你<strong>周末补觉 2 小时</strong>，且不得用咖啡抵债——咖啡只租不卖。' };
+    }
+    return { crime: CRIMES[s.debt % CRIMES.length], saying: '身体已多次发出<strong>书面警告</strong>，你仍未到庭。本庭宣判：今晚 22:30 熄灯，手机交由枕边人保管。' };
+  }
+
+  /* ---------- 渲染 ---------- */
+  var last = null;
+
+  function render() {
+    var s = compute();
+    last = s;
+
+    $('bedOut').textContent = fmtTime(s.bed);
+    $('wakeOut').textContent = fmtTime(s.wake);
+    $('durOut').innerHTML = (s.dur / 60).toFixed(1) + '<small>h</small>';
+    $('debtOut').innerHTML = (s.debt / 60).toFixed(1) + '<small>h</small>';
+    $('fineOut').textContent = String(s.fine);
+
+    $('debtFig').className = 'fig' + (s.debt === 0 ? ' zero' : '');
+    $('fineFig').className = 'fig' + (s.debt === 0 ? ' zero' : ' fine');
+
+    $('pSkin').textContent = s.skin + '%';
+    $('pBrain').textContent = s.brain + '%';
+    $('pMood').textContent = s.mood + '%';
+    $('fSkin').style.width = s.skin + '%';
+    $('fBrain').style.width = s.brain + '%';
+    $('fMood').style.width = s.mood + '%';
+    $('nSkin').textContent = skinNote(s.skin);
+    $('nBrain').textContent = brainNote(s.brain);
+    $('nMood').textContent = moodNote(s.mood);
+
+    $('convert').innerHTML = s.debt === 0
+      ? '今天不需要 <b>美式</b>，不需要 <b>面膜</b>，也不需要周末补觉——身体难得给你发了一次奖状。'
+      : '还需要 <b>' + s.coffee + '</b> 杯美式才能开机 · <b>' + s.mask + '</b> 片面膜才能糊住 · 周末补觉 <b>' + s.repay.toFixed(1) + '</b> 小时';
+
+    var d = diag(s);
+    $('crime').textContent = d.crime;
+    $('saying').innerHTML = d.saying;
+
+    /* 脸 */
+    var r = Math.min(1, s.debt / 480);
+    $('bagL').setAttribute('opacity', (r * 0.8).toFixed(2));
+    $('bagR').setAttribute('opacity', (r * 0.8).toFixed(2));
+    $('veinL').setAttribute('opacity', (Math.max(0, r - 0.45) * 1.6).toFixed(2));
+    $('veinR').setAttribute('opacity', (Math.max(0, r - 0.45) * 1.6).toFixed(2));
+    $('tear').setAttribute('opacity', (Math.max(0, r - 0.7) * 2.4).toFixed(2));
+    $('hair').setAttribute('transform', 'rotate(' + (r * 7).toFixed(2) + ' 50 40)');
+    $('browL').setAttribute('d', 'M33 39q5 ' + (-3 + r * 7).toFixed(1) + ' 10 ' + (r * 4).toFixed(1));
+    $('browR').setAttribute('d', 'M57 ' + (39 + r * 4).toFixed(1) + 'q5 ' + (-3 - r * 7).toFixed(1) + ' 10 ' + (-r * 4).toFixed(1));
+    var mY = 66 + r * 2;
+    $('mouth').setAttribute('d', 'M40 ' + mY.toFixed(1) + 'q10 ' + (-6 + r * 9).toFixed(1) + ' 20 0');
+
+    var tag, txt;
+    if (s.debt === 0) { tag = '状态 · 良好'; txt = '眼下干净，气色在线。'; }
+    else if (s.debt <= 60) { tag = '状态 · 轻微'; txt = '眼下略暗，还能撑。'; }
+    else if (s.debt <= 150) { tag = '状态 · 告警'; txt = '眼圈发青，眼神发直。'; }
+    else if (s.debt <= 300) { tag = '状态 · 危急'; txt = '眼袋成型，嘴角开始下垂。'; }
+    else { tag = '状态 · 濒危'; txt = '请看图，本庭已无话可说。'; }
+    $('faceTag').textContent = tag;
+    $('faceText').textContent = txt;
+
+    /* ECG 标签 */
+    var bpm = Math.round(66 + r * 46);
+    $('ecgLabel').textContent = bpm + ' BPM';
+  }
+
+  /* ---------- ECG 动画 ---------- */
+  (function ecg() {
+    var cv = $('ecg');
+    if (!cv || !cv.getContext) return;
+    var ctx = cv.getContext('2d');
+    var w = 0, h = 0, dpr = 1, t = 0, prev = 0;
+
+    function resize() {
+      var r = cv.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(40, Math.round(r.width));
+      h = Math.max(20, Math.round(r.height || 64));
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function beat(p) {
+      if (p < 0.10) return 0;
+      if (p < 0.16) return -0.16;
+      if (p < 0.20) return 1;
+      if (p < 0.25) return -0.42;
+      if (p < 0.42) return 0.24;
+      return 0;
+    }
+
+    function frame(ts) {
+      if (!prev) prev = ts;
+      var dt = Math.min(0.06, (ts - prev) / 1000);
+      prev = ts;
+      if (document.hidden) { requestAnimationFrame(frame); return; }
+
+      var s = last || compute();
+      var r = Math.min(1, s.debt / 480);
+      t += dt;
+
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.strokeStyle = 'rgba(192,57,43,.10)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var gx = 0; gx <= w; gx += 20) { ctx.moveTo(gx + 0.5, 0); ctx.lineTo(gx + 0.5, h); }
+      for (var gy = 10; gy < h; gy += 14) { ctx.moveTo(0, gy + 0.5); ctx.lineTo(w, gy + 0.5); }
+      ctx.stroke();
+
+      var speed = 70 + r * 130;
+      var cyc = 132;
+      var off = (t * speed) % cyc;
+      var mid = h * 0.56;
+
+      ctx.beginPath();
+      for (var x = 0; x <= w; x += 2) {
+        var p = (((x + off) % cyc) + cyc) % cyc / cyc;
+        var y = mid - beat(p) * h * 0.42;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = r > 0.55 ? '#c0392b' : '#9c4538';
+      ctx.lineWidth = 1.8;
+      ctx.lineJoin = 'round';
+      ctx.stroke();
+
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })();
+
+  /* ---------- 交互 ---------- */
+  function bind(id, key) {
+    var el = $(id);
+    el.addEventListener('input', function () {
+      S[key] = parseInt(el.value, 10);
+      render();
+    });
+  }
+  bind('bed', 'bedV');
+  bind('wake', 'wakeV');
+
+  /* ---------- 海报 ---------- */
+  function roundRect(c, x, y, ww, hh, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + ww, y, x + ww, y + hh, r);
+    c.arcTo(x + ww, y + hh, x, y + hh, r);
+    c.arcTo(x, y + hh, x, y, r);
+    c.arcTo(x, y, x + ww, y, r);
+    c.closePath();
+  }
+
+  function wrapText(c, text, x, y, maxW, lh) {
+    var line = '';
+    for (var i = 0; i < text.length; i++) {
+      var test = line + text[i];
+      if (c.measureText(test).width > maxW && line) {
+        c.fillText(line, x, y);
+        y += lh;
+        line = text[i];
+      } else {
+        line = test;
+      }
+    }
+    if (line) { c.fillText(line, x, y); y += lh; }
+    return y;
+  }
+
+  function makePoster() {
+    var s = last || compute();
+    var W = 1080, H = 1560;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var c = cv.getContext('2d');
+    if (!c) return null;
+
+    var serif = '"Songti SC","Noto Serif CJK SC",SimSun,serif';
+    var mono = 'ui-monospace,Menlo,monospace';
+
+    // 纸底
+    var g = c.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#f7f2e6');
+    g.addColorStop(1, '#ece4d1');
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+
+    // 纹理点
+    c.fillStyle = 'rgba(22,50,79,.05)';
+    for (var i = 0; i < 2600; i++) {
+      c.fillRect(Math.random() * W, Math.random() * H, 1.6, 1.6);
+    }
+
+    // 双线边框
+    c.strokeStyle = '#c9bda2';
+    c.lineWidth = 3;
+    c.strokeRect(44, 44, W - 88, H - 88);
+    c.lineWidth = 1;
+    c.strokeRect(58, 58, W - 116, H - 116);
+
+    // 顶部
+    c.fillStyle = '#c0392b';
+    c.font = '600 24px ' + mono;
+    c.textAlign = 'center';
+    c.fillText('BODY ARBITRATION TRIBUNAL · 第 06 分庭', W / 2, 132);
+
+    c.fillStyle = '#16324f';
+    c.font = '700 92px ' + serif;
+    c.fillText('熬夜赔款单', W / 2, 246);
+
+    c.fillStyle = '#9c4538';
+    c.fillRect(W / 2 - 90, 286, 180, 4);
+
+    c.fillStyle = '#41556d';
+    c.font = '400 24px ' + serif;
+    c.fillText('案号 ' + caseNo + '　·　' + ymdDash, W / 2, 336);
+
+    // 三格数字
+    var boxY = 380, boxH = 190, gap = 22;
+    var boxW = (W - 176 - gap * 2) / 3;
+    var items = [
+      { k: '实际睡眠', v: (s.dur / 60).toFixed(1) + ' 小时', col: '#16324f' },
+      { k: '睡眠债', v: (s.debt / 60).toFixed(1) + ' 小时', col: s.debt === 0 ? '#1f7a5c' : '#16324f' },
+      { k: '应付赔款', v: '¥ ' + s.fine, col: s.debt === 0 ? '#1f7a5c' : '#c0392b' }
+    ];
+    for (var j = 0; j < 3; j++) {
+      var x0 = 88 + j * (boxW + gap);
+      c.fillStyle = '#fffdf6';
+      roundRect(c, x0, boxY, boxW, boxH, 6);
+      c.fill();
+      c.strokeStyle = '#cdc0a4';
+      c.lineWidth = 2;
+      c.stroke();
+
+      c.fillStyle = items[j].col;
+      c.font = '700 46px ' + mono;
+      c.textAlign = 'center';
+      c.fillText(items[j].v, x0 + boxW / 2, boxY + 96);
+
+      c.fillStyle = '#7c7159';
+      c.font = '400 22px ' + serif;
+      c.fillText(items[j].k, x0 + boxW / 2, boxY + 142);
+    }
+
+    // 三条损伤
+    var barX = 88, barW = W - 176, by = 646;
+    var bars = [
+      { name: '皮肤折旧', v: s.skin, col: '#c0392b' },
+      { name: '大脑降频', v: s.brain, col: '#16324f' },
+      { name: '情绪失控', v: s.mood, col: '#a8861f' }
+    ];
+    c.textAlign = 'left';
+    for (var k = 0; k < bars.length; k++) {
+      var y = by + k * 80;
+      c.fillStyle = '#41556d';
+      c.font = '400 26px ' + serif;
+      c.fillText(bars[k].name, barX, y - 14);
+      c.fillStyle = bars[k].col;
+      c.font = '700 26px ' + mono;
+      c.textAlign = 'right';
+      c.fillText(bars[k].v + '%', barX + barW, y - 14);
+      c.textAlign = 'left';
+
+      c.fillStyle = '#e2d8c2';
+      roundRect(c, barX, y, barW, 18, 9);
+      c.fill();
+      if (bars[k].v > 0) {
+        c.fillStyle = bars[k].col;
+        roundRect(c, barX, y, Math.max(18, barW * bars[k].v / 100), 18, 9);
+        c.fill();
+      }
+    }
+
+    // 换算
+    var cy = by + bars.length * 80 + 18;
+    c.fillStyle = '#fffdf6';
+    roundRect(c, barX, cy, barW, 84, 6);
+    c.fill();
+    c.strokeStyle = '#c9bda2';
+    c.lineWidth = 2;
+    c.setLineDash([8, 8]);
+    c.stroke();
+    c.setLineDash([]);
+
+    c.fillStyle = '#41556d';
+    c.textAlign = 'center';
+    c.font = '400 26px ' + serif;
+    var ctext = s.debt === 0
+      ? '今天不需要美式、不需要面膜，也不需要周末补觉'
+      : s.coffee + ' 杯美式才能开机　·　' + s.mask + ' 片面膜才能糊住　·　周末补觉 ' + s.repay.toFixed(1) + ' 小时';
+    c.fillText(ctext, W / 2, cy + 52);
+
+    // 罪名 + 裁决
+    var jy = cy + 112;
+    c.fillStyle = '#16324f';
+    roundRect(c, barX, jy, barW, 200, 6);
+    c.fill();
+
+    c.textAlign = 'left';
+    c.fillStyle = '#f3c3b8';
+    c.font = '400 24px ' + serif;
+    c.fillText('罪名', barX + 34, jy + 46);
+
+    c.fillStyle = '#ffffff';
+    c.font = '600 28px ' + serif;
+    var d = diag(s);
+    wrapText(c, d.crime, barX + 110, jy + 46, barW - 150, 36);
+
+    c.fillStyle = '#f4efe2';
+    c.font = '400 26px ' + serif;
+    var plain = d.saying.replace(/<[^>]+>/g, '');
+    wrapText(c, plain, barX + 34, jy + 110, barW - 68, 36);
+
+    // 印章
+    c.save();
+    c.translate(W - 198, 1300);
+    c.rotate(-0.13);
+    c.strokeStyle = 'rgba(192,57,43,.85)';
+    c.lineWidth = 6;
+    roundRect(c, -96, -96, 192, 192, 10);
+    c.stroke();
+    c.lineWidth = 2;
+    roundRect(c, -82, -82, 164, 164, 8);
+    c.stroke();
+    c.fillStyle = 'rgba(192,57,43,.9)';
+    c.textAlign = 'center';
+    c.font = '700 32px ' + serif;
+    c.fillText('身体仲裁庭', 0, -12);
+    c.font = '400 20px ' + serif;
+    c.fillText('已受理 · 已备案', 0, 24);
+    c.font = '400 19px ' + mono;
+    c.fillText(ymd, 0, 62);
+    c.restore();
+
+    // 页脚
+    c.textAlign = 'left';
+    c.fillStyle = '#9a8d75';
+    c.font = '400 20px ' + mono;
+    c.fillText('DAILY MINI APPS · 2026-12-23', 88, H - 92);
+    c.textAlign = 'right';
+    c.fillText('身体不接受上诉', W - 88, H - 92);
+
+    return cv;
+  }
+
+  var posterURL = '';
+  var modal = $('modal');
+
+  function buildPoster() {
+    var cv = makePoster();
+    if (!cv) return null;
+    try {
+      posterURL = cv.toDataURL('image/png');
+    } catch (err) {
+      posterURL = '';
+    }
+    return posterURL;
+  }
+
+  function openPoster() {
+    if (!posterURL) buildPoster();
+    if (!posterURL) { alert('这张单子没开出来，换个浏览器试试'); return; }
+    $('posterImg').src = posterURL;
+    modal.hidden = false;
+  }
+
+  $('btnPoster').addEventListener('click', openPoster);
+  $('btnClose').addEventListener('click', function () { modal.hidden = true; });
+  modal.addEventListener('click', function (e) { if (e.target === modal) modal.hidden = true; });
+
+  $('btnSave').addEventListener('click', function () {
+    if (!posterURL) buildPoster();
+    if (!posterURL) return;
+    var a = document.createElement('a');
+    a.href = posterURL;
+    a.download = '熬夜赔款单-' + ymdDash + '.png';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+
+  function shareText() {
+    var s = last || compute();
+    var d = diag(s);
+    return '【熬夜赔款单】' + ymdDash + '\n'
+      + '实际睡眠 ' + (s.dur / 60).toFixed(1) + ' 小时，睡眠债 ' + (s.debt / 60).toFixed(1) + ' 小时\n'
+      + '应付赔款 ¥' + s.fine + '（' + s.coffee + ' 杯美式 / ' + s.mask + ' 片面膜 / 周末补觉 ' + s.repay.toFixed(1) + ' 小时）\n'
+      + '罪名：' + d.crime + '\n'
+      + '来算算你欠身体多少 → https://hulinkang9527.github.io/daily-mini-apps/2026-12-23.html';
+  }
+
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        flash('文案已复制', '粘贴给那个天天熬夜的人');
+      }).catch(function () {
+        legacyCopy(txt);
+      });
+    } else {
+      legacyCopy(txt);
+    }
+  }
+  function legacyCopy(txt) {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    document.body.removeChild(ta);
+    flash(ok ? '文案已复制' : '复制失败', ok ? '粘贴给那个天天熬夜的人' : '长按上方文字手动复制');
+  }
+
+  $('btnCopy').addEventListener('click', function () { copyText(shareText()); });
+  $('btnCopy2').addEventListener('click', function () { copyText(shareText()); });
+
+  /* ---------- 彩蛋：连点印章 5 次 ---------- */
+  var taps = 0, tapTimer = 0, audioCtx = null;
+
+  function beep(freq, dur, delay) {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var o = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
+      o.type = 'triangle';
+      o.frequency.value = freq;
+      var t0 = audioCtx.currentTime + (delay || 0);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(0.16, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(gain);
+      gain.connect(audioCtx.destination);
+      o.start(t0);
+      o.stop(t0 + dur + 0.02);
+    } catch (err) { /* 静默失败，不影响功能 */ }
+  }
+
+  var flashEl = $('flash');
+  var flashTimer = 0;
+  function flash(title, text) {
+    $('flash').querySelector('.big').textContent = title;
+    $('flashText').textContent = text || '';
+    flashEl.classList.add('on');
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { flashEl.classList.remove('on'); }, 2200);
+  }
+
+  function toggleNight() {
+    var on = document.body.classList.toggle('night');
+    if (on) {
+      beep(196, 0.16, 0);
+      beep(147, 0.22, 0.14);
+      beep(98, 0.5, 0.3);
+      flash('本庭宣判', '今晚 22:30 熄灯 · 手机交由枕边人保管');
+      $('btnPoster').textContent = '开具赔款单（存图发人）';
+    } else {
+      beep(392, 0.12, 0);
+      flash('天亮堂了', '改判：允许你今晚再撑一会儿');
+    }
+  }
+
+  function onStamp() {
+    taps += 1;
+    beep(420 + taps * 60, 0.06, 0);
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(function () { taps = 0; }, 1400);
+    if (taps >= 5) {
+      taps = 0;
+      toggleNight();
+    }
+  }
+
+  var stamp = $('stamp');
+  stamp.addEventListener('click', onStamp);
+  stamp.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onStamp(); }
+  });
+
+  /* ---------- 启动 ---------- */
+  render();
+})();
+</script>
+</body>
+</html>
