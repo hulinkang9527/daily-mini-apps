@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>平安夜礼物塔 · 手别抖，塔别塌</title>
+<meta name="description" content="平安夜一指点按小游戏：礼物盒来回滑动，看准时机放下，叠得越准塔越稳。叠到 24 层解锁圣诞老人认证，战绩可生成海报转发。" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23143d33'/%3E%3Crect x='14' y='28' width='36' height='24' rx='4' fill='%23ff5f4d'/%3E%3Crect x='12' y='22' width='40' height='10' rx='4' fill='%23ffd24a'/%3E%3Crect x='28' y='22' width='8' height='30' fill='%23fff6dc'/%3E%3Ccircle cx='32' cy='19' r='5' fill='%23fff6dc'/%3E%3C/svg%3E" />
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+    background-color:#0f5c4b;
+    background-image:radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.5px);
+    background-size:22px 22px;
+    color:#143d33;
+    overflow:hidden;
+    -webkit-text-size-adjust:100%;
+  }
+  .stage{
+    position:relative;width:100%;height:100vh;height:100dvh;max-width:540px;margin:0 auto;overflow:hidden;
+    background:#8fdcc9;touch-action:none;user-select:none;-webkit-user-select:none;
+    box-shadow:0 0 0 3px rgba(9,52,42,.55),0 30px 80px rgba(0,0,0,.35);
+  }
+  @media (min-width:560px){
+    body{display:flex;align-items:center;justify-content:center}
+    .stage{height:min(920px,calc(100vh - 32px));height:min(920px,calc(100dvh - 32px));border-radius:30px}
+  }
+  #cv{position:absolute;inset:0;display:block}
+
+  /* HUD */
+  .hud{position:absolute;left:0;right:0;top:0;padding:14px 14px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:5}
+  .hud[hidden]{display:none}
+  .hud-layer{background:#143d33;color:#fff6dc;border-radius:16px;padding:6px 14px 7px;display:flex;align-items:baseline;gap:5px;box-shadow:0 4px 0 rgba(7,36,29,.45)}
+  .hud-layer b{font-family:"Arial Black","Arial Rounded MT Bold","PingFang SC","Microsoft YaHei",sans-serif;font-size:30px;line-height:1}
+  .hud-layer span{font-size:13px;font-weight:800;opacity:.85}
+  .hud-right{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .pill{background:rgba(255,253,245,.94);border:2px solid #143d33;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:800;color:#143d33;box-shadow:0 3px 0 rgba(20,61,51,.25);white-space:nowrap}
+  .pill b{font-family:"Arial Black","PingFang SC",sans-serif}
+  .pill.gold{background:#ffd24a;box-shadow:0 3px 0 #b8860b}
+
+  /* toast */
+  .toast{position:absolute;left:50%;top:23%;transform:translate(-50%,8px) scale(.86);opacity:0;z-index:20;pointer-events:none;
+    background:#ffd24a;color:#143d33;border:3px solid #143d33;border-radius:999px;padding:7px 20px;font-size:18px;font-weight:900;letter-spacing:.04em;
+    box-shadow:0 5px 0 rgba(20,61,51,.35);white-space:nowrap;transition:opacity .14s ease,transform .2s cubic-bezier(.2,1.9,.4,1)}
+  .toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+
+  /* 起点 / 终点 屏 */
+  .screen{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .screen[hidden]{display:none}
+  .start{justify-content:space-between;padding:max(20px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(255,250,238,.42) 0%,rgba(255,250,238,0) 36%,rgba(255,248,232,0) 52%,rgba(9,64,52,.22) 100%);cursor:pointer}
+  .start-top{display:flex;flex-direction:column;align-items:center;gap:10px;padding-top:4px}
+  .ribbon{display:inline-flex;align-items:center;background:#ff5f4d;color:#fff8e8;font-weight:900;font-size:13px;letter-spacing:.14em;padding:7px 16px;border-radius:999px;border:2.5px solid #143d33;box-shadow:0 4px 0 #b83a2c;transform:rotate(-2deg)}
+  h1.lockup{margin:6px 0 0;line-height:1;display:flex;flex-direction:column;align-items:center;font-weight:900}
+  h1 .l1{font-size:clamp(24px,7.4vw,32px);letter-spacing:.34em;padding-left:.34em;color:#143d33;background:linear-gradient(transparent 64%,#ffd24a 64%);padding-bottom:2px}
+  h1 .l2{font-size:clamp(60px,17vw,86px);letter-spacing:.05em;color:#143d33;text-shadow:4px 4px 0 #fff8e4,8px 8px 0 #ff5f4d;margin-top:6px;padding:0 4px}
+  .tagline{margin:8px 0 0;font-size:14px;font-weight:800;line-height:1.75;color:#0f4a3c;background:rgba(255,251,240,.9);border:2px solid #143d33;border-radius:16px;padding:8px 16px;box-shadow:0 3px 0 rgba(20,61,51,.22)}
+  .tagline b{color:#e0462f}
+  .best-line{margin-top:4px;font-size:12.5px;font-weight:800;color:#0f4a3c;background:rgba(255,251,240,.88);padding:5px 14px;border-radius:999px;border:2px dashed rgba(20,61,51,.45)}
+  .start-bot{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .press-hint{font-size:12px;font-weight:800;color:#1f5a4c;text-shadow:0 1px 0 rgba(255,255,255,.8);letter-spacing:.04em}
+
+  /* 按钮 */
+  .btn{appearance:none;-webkit-appearance:none;border:3px solid #143d33;border-radius:18px;font-family:inherit;font-weight:900;font-size:19px;letter-spacing:.06em;cursor:pointer;
+    min-height:58px;padding:0 26px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .07s ease,box-shadow .07s ease;
+    color:#fff9ec;background:#ff5f4d;box-shadow:0 6px 0 #b53a2c;touch-action:manipulation}
+  .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b53a2c}
+  .btn.yellow{background:#ffd24a;color:#143d33;box-shadow:0 6px 0 #c9961a}
+  .btn.yellow:active{box-shadow:0 2px 0 #c9961a}
+  .btn.white{background:#fffbf0;color:#143d33;box-shadow:0 6px 0 #bfe3d3}
+  .btn.white:active{box-shadow:0 2px 0 #bfe3d3}
+  .btn.wide{width:100%;max-width:320px}
+
+  /* 结算 */
+  .over{justify-content:center;padding:16px;z-index:12;background:rgba(8,48,40,.58);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+  .card{width:100%;max-width:344px;background:#fffbf0;border:3px solid #143d33;border-radius:24px;box-shadow:0 8px 0 rgba(8,42,34,.55);padding:18px 18px 16px;display:flex;flex-direction:column;align-items:center;gap:6px;animation:pop .32s cubic-bezier(.2,1.5,.4,1)}
+  @keyframes pop{from{transform:scale(.82) translateY(14px);opacity:0}to{transform:none;opacity:1}}
+  .over-kicker{font-size:13px;font-weight:900;letter-spacing:.28em;padding-left:.28em;color:#ff5f4d}
+  .over-layers{font-family:"Arial Black","Arial Rounded MT Bold","PingFang SC","Microsoft YaHei",sans-serif;font-size:76px;line-height:1.05;color:#143d33;text-shadow:4px 4px 0 #ffd24a;cursor:pointer;padding:2px 12px;user-select:none}
+  .over-layers small{font-family:inherit;font-size:22px;font-weight:900;margin-left:6px;text-shadow:none;color:#143d33;vertical-align:baseline}
+  .over-layers.flip{animation:wig .38s ease}
+  @keyframes wig{0%,100%{transform:none}25%{transform:rotate(-6deg) scale(1.07)}75%{transform:rotate(6deg) scale(1.07)}}
+  .rank-pill{background:#143d33;color:#fff6dc;font-weight:900;font-size:17px;padding:7px 20px;border-radius:999px;letter-spacing:.05em;margin-top:2px}
+  .rank-line{font-size:13.5px;font-weight:700;color:#2b5a4e;line-height:1.65;margin:4px 0 2px}
+  .over-stats{font-size:12.5px;font-weight:800;color:#143d33;background:#d9f3e6;border-radius:10px;padding:6px 12px}
+  .over-best{font-size:12.5px;font-weight:900;color:#0f7a5f}
+  .over-best.new{color:#e0462f;animation:blink .8s ease-in-out infinite alternate}
+  @keyframes blink{from{opacity:.5}to{opacity:1}}
+  .santa{font-size:12.5px;font-weight:800;color:#8a4b00;background:#fff2c7;border:2px dashed #e0a21c;border-radius:12px;padding:8px 12px;line-height:1.6;margin-top:2px}
+  .santa[hidden]{display:none}
+  .hint-mini{font-size:11px;font-weight:700;color:#7a9a8f;margin-top:2px}
+  .over-btns{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:8px}
+  .over-btns .btn{min-height:52px;font-size:17px;border-radius:15px}
+
+  /* 24 层成就横幅 */
+  .milestone{position:absolute;left:50%;top:15%;transform:translate(-50%,0) rotate(-2deg);z-index:8;pointer-events:none;text-align:center;
+    background:linear-gradient(180deg,#ffe07a,#ffbf2e);border:3px solid #143d33;border-radius:18px;padding:11px 22px 10px;box-shadow:0 6px 0 rgba(20,61,51,.4);width:max-content;max-width:88%}
+  .milestone[hidden]{display:none}
+  .milestone.pop{animation:msPop .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes msPop{0%{opacity:0;transform:translate(-50%,16px) rotate(-8deg) scale(.6)}100%{opacity:1;transform:translate(-50%,0) rotate(-2deg) scale(1)}}
+  .milestone .m1{font-size:12px;font-weight:900;letter-spacing:.18em;color:#7a4300}
+  .milestone .m2{font-size:22px;font-weight:900;color:#143d33;margin-top:2px}
+  .milestone .m3{font-size:11.5px;font-weight:800;color:#6b3d00;margin-top:3px}
+
+  /* 海报弹层 */
+  .modal{position:fixed;inset:0;z-index:50;background:rgba(8,40,33,.74);display:flex;align-items:center;justify-content:center;padding:14px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .modal[hidden]{display:none}
+  .mcard{background:#fffbf0;border:3px solid #143d33;border-radius:22px;max-width:360px;width:100%;max-height:94vh;max-height:94dvh;overflow:auto;padding:12px;box-shadow:0 12px 0 rgba(5,30,24,.5)}
+  .mcard img{width:100%;display:block;border-radius:14px;border:2px solid rgba(20,61,51,.25)}
+  .mbtns{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+  .mbtns .btn{min-height:48px;font-size:16px;border-radius:14px;padding:0 10px}
+  .mbtns .btn:active{transform:translateY(3px)}
+  .mclose{grid-column:1/-1;min-height:46px;background:transparent;color:#2b5a4e;border:2px dashed rgba(20,61,51,.4);box-shadow:none;font-size:14px;font-weight:800;letter-spacing:.04em}
+  @media (prefers-reduced-motion:reduce){
+    .card{animation:none}
+    .milestone.pop{animation:none}
+    .over-best.new{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="cv" aria-label="平安夜礼物塔游戏画面"></canvas>
+
+  <div class="hud" id="hud" hidden>
+    <div class="hud-layer"><b id="hudLayers">0</b><span>层</span></div>
+    <div class="hud-right">
+      <div class="pill" id="hudPerfect">完美 ×0</div>
+      <div class="pill">最佳 <b id="hudBest">0</b></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <div class="milestone" id="milestone" hidden>
+    <div class="m1">平安夜成就 · 第 24 层</div>
+    <div class="m2">圣诞老人本尊认证</div>
+    <div class="m3">这座塔已被记入好孩子名单，别停继续叠</div>
+  </div>
+
+  <section class="screen start" id="startScreen">
+    <div class="start-top">
+      <div class="ribbon">2026.12.24 · 平安夜限定</div>
+      <h1 class="lockup"><span class="l1">平安夜</span><span class="l2">礼物塔</span></h1>
+      <p class="tagline"><b>点一下屏幕</b>，礼物盒就落下来<br />叠得越准，塔越不容易缩水</p>
+      <div class="best-line" id="bestLine">历史最佳：还没开张，等你来叠</div>
+    </div>
+    <div class="start-bot">
+      <button class="btn wide" id="startBtn" type="button">开始叠礼物</button>
+      <div class="press-hint">电脑按空格也能放 · 越往上滑得越快</div>
+    </div>
+  </section>
+
+  <section class="screen over" id="overScreen" hidden>
+    <div class="card">
+      <div class="over-kicker">塔 塌 了</div>
+      <div class="over-layers" id="overLayers" role="button" tabindex="0" aria-label="本局叠了多少层，连点五次有彩蛋"><span id="overLayersNum">0</span><small>层</small></div>
+      <div class="rank-pill" id="overRankName">手滑圣诞老人</div>
+      <div class="rank-line" id="overRankLine">手一抖，礼物直接自由落体</div>
+      <div class="over-stats" id="overStats">完美对齐 0 次 · 最高连击 ×0</div>
+      <div class="over-best" id="overBest">历史最佳 0 层</div>
+      <div class="santa" id="santaWhisper" hidden></div>
+      <div class="hint-mini" id="hintMini">小秘密：连点上面的层数 5 下</div>
+      <div class="over-btns">
+        <button class="btn" id="btnAgain" type="button">再来一次</button>
+        <button class="btn yellow" id="btnPoster" type="button">生成战报海报</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="mcard">
+    <img id="posterImg" alt="平安夜礼物塔战报海报" />
+    <div class="mbtns">
+      <button class="btn yellow" id="btnSave" type="button">保存图片</button>
+      <button class="btn white" id="btnCopy" type="button">复制战绩</button>
+      <button class="btn mclose" id="btnClose" type="button">收起</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var ISSUE_DATE = '2026-12-24';
+  var SELF_URL = 'https://hulinkang9527.github.io/daily-mini-apps/2026-12-24.html';
+  var STORE_KEY = 'xmas-gift-tower-best-v1';
+  var MILESTONE = 24;
+  var PERFECT_TOL = 5;
+
+  var $ = function (id) { return document.getElementById(id); };
+  var stage = $('stage');
+  var cv = $('cv');
+  var ctx = cv.getContext('2d');
+  var hud = $('hud'), hudLayers = $('hudLayers'), hudPerfect = $('hudPerfect'), hudBest = $('hudBest');
+  var elToast = $('toast'), milestoneEl = $('milestone');
+  var startScreen = $('startScreen'), bestLine = $('bestLine'), startBtn = $('startBtn');
+  var overScreen = $('overScreen'), overLayers = $('overLayers'), overLayersNum = $('overLayersNum');
+  var overRankName = $('overRankName'), overRankLine = $('overRankLine'), overStats = $('overStats'), overBest = $('overBest');
+  var santaWhisper = $('santaWhisper');
+  var btnAgain = $('btnAgain'), btnPoster = $('btnPoster');
+  var modal = $('modal'), posterImg = $('posterImg'), btnSave = $('btnSave'), btnCopy = $('btnCopy'), btnClose = $('btnClose');
+
+  var W = 0, H = 0, dpr = 1, BH = 45, baseW = 242, gap = 23, baseY = 0, n0 = 9;
+  var state = 'ready'; // ready | playing | over
+  var blocks = [], falling = [], parts = [], flakes = [];
+  var moving = null;
+  var layers = 0, perfectCount = 0, combo = 0, maxCombo = 0;
+  var camY = 0, camTarget = 0, shakeT = 0, overTimer = 0, timeNow = 0;
+  var best = 0, lastResult = null, posterURL = '';
+  var toastTimer = 0, msTimer = 0;
+
+  /* 礼盒配色：c 主色 / d 暗色 / pat 花纹 */
+  var PAL = [
+    { c: '#ff6a5a', d: '#e04b3d', pat: 'dots' },
+    { c: '#22a58a', d: '#178a72', pat: 'candy' },
+    { c: '#ffb52e', d: '#e6960f', pat: 'stars' },
+    { c: '#e9487a', d: '#cc3163', pat: 'stripes' },
+    { c: '#7a52a3', d: '#603b89', pat: 'plaid' },
+    { c: '#2f7fc2', d: '#2165a3', pat: 'zigzag' }
+  ];
+  var BASE_PAL = { c: '#1f8f6f', d: '#157258', pat: 'snow' };
+  var GOLD_PAL = { c: '#ffc93c', d: '#e9a514', pat: 'stars', gold: true };
+  function paletteOf(idx) {
+    if (idx === -1) return GOLD_PAL;
+    if (idx === 6) return BASE_PAL;
+    return PAL[idx % PAL.length];
+  }
+
+  var RANKS = [
+    { min: 35, name: '平安夜传说', line: 'NORAD 已经开始追踪你这座塔了' },
+    { min: 24, name: '圣诞老人本尊', line: '这手稳得，驯鹿都想拜你为师' },
+    { min: 14, name: '圣诞仓库主管', line: '再叠两层，仓库就真装不下了' },
+    { min: 8, name: '礼物堆叠师', line: '有点东西，手比心跳还稳' },
+    { min: 3, name: '见习包装工', line: '胶带还没撕开，塔先塌了' },
+    { min: 0, name: '手滑圣诞老人', line: '手一抖，礼物直接自由落体' }
+  ];
+  function rankOf(n) {
+    for (var i = 0; i < RANKS.length; i++) { if (n >= RANKS[i].min) return RANKS[i]; }
+    return RANKS[RANKS.length - 1];
+  }
+
+  function loadBest() {
+    try { return parseInt(localStorage.getItem(STORE_KEY) || '0', 10) || 0; } catch (e) { return 0; }
+  }
+  function saveBest() {
+    try { localStorage.setItem(STORE_KEY, String(best)); } catch (e) { /* 忽略隐私模式 */ }
+  }
+
+  /* ---------- 画布尺寸与场地 ---------- */
+  function layout() {
+    var r = stage.getBoundingClientRect();
+    W = Math.max(280, Math.round(r.width));
+    H = Math.max(380, Math.round(r.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px';
+    cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    makeFlakes();
+  }
+  function metrics() {
+    baseY = Math.round(H - Math.max(54, H * 0.085));
+    focusY = Math.round(H * 0.42);
+    n0 = Math.max(2, Math.round((baseY - gap - focusY) / BH));
+  }
+  function makeFlakes() {
+    flakes = [];
+    var count = Math.round(Math.min(64, Math.max(26, W * H / 9000)));
+    for (var i = 0; i < count; i++) {
+      flakes.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: 1.1 + Math.random() * 2.6,
+        vy: 16 + Math.random() * 38,
+        ph: Math.random() * 6.283,
+        sw: 0.5 + Math.random() * 1.3,
+        a: 0.32 + Math.random() * 0.5
+      });
+    }
+  }
+
+  /* ---------- 游戏逻辑 ---------- */
+  function reset() {
+    BH = Math.round(Math.max(32, Math.min(52, W * 0.115)));
+    baseW = Math.round(Math.min(W * 0.62, 250));
+    gap = Math.round(BH * 0.5);
+    metrics();
+    blocks = []; falling = []; parts = [];
+    layers = 0; perfectCount = 0; combo = 0; maxCombo = 0;
+    camY = 0; camTarget = 0; shakeT = 0; overTimer = 0; lastResult = null; posterURL = '';
+    var bx = Math.round((W - baseW) / 2);
+    blocks.push({ x: bx, w: baseW, y: baseY - BH, color: 6, perfect: false, pop: 0 });
+    moving = spawnMoving(0);
+    milestoneEl.hidden = true;
+    clearTimeout(msTimer);
+    elToast.classList.remove('show');
+    santaWhisper.hidden = true;
+    overLayersNum.textContent = '0';
+    santaWhisper.textContent = '';
+    updateHud();
+    bestLine.textContent = best > 0 ? ('历史最佳：' + best + ' 层 · 等你来破') : '历史最佳：还没开张，等你来叠';
+  }
+
+  function spawnMoving(n) {
+    var top = blocks[blocks.length - 1];
+    var w = top.w;
+    var idx = (n + 1) % PAL.length;
+    if (combo >= 2 && combo % 2 === 1) idx = -1; // 连击奖励：每两连完美送一个金礼盒
+    var dir = (n % 2 === 0) ? 1 : -1;
+    var sp = Math.min(415, 120 + n * 7.5);
+    var m = Math.max(12, W * 0.055);
+    var xmin = m, xmax = W - m - w;
+    if (xmax < xmin) { xmin = xmax = (W - w) / 2; }
+    return {
+      x: dir > 0 ? xmin : xmax,
+      w: w, dir: dir, speed: sp, color: idx,
+      xmin: xmin, xmax: xmax,
+      y: top.y - gap - BH
+    };
+  }
+
+  function updateHud() {
+    hudLayers.textContent = String(layers);
+    hudPerfect.textContent = '完美 ×' + perfectCount;
+    hudPerfect.classList.toggle('gold', combo >= 2);
+    hudBest.textContent = String(Math.max(best, layers));
+  }
+
+  function toast(txt) {
+    if (!milestoneEl.hidden) return; // 成就横幅在时不抢戏
+    elToast.textContent = txt;
+    elToast.classList.remove('show');
+    void elToast.offsetWidth;
+    elToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { elToast.classList.remove('show'); }, 850);
+  }
+
+  function confetti(x, y, n) {
+    var cols = ['#ff5f4d', '#ffd24a', '#22a58a', '#e9487a', '#7a52a3', '#fff6dc', '#2f7fc2'];
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * 6.2832, sp = 110 + Math.random() * 330;
+      var life = 0.85 + Math.random() * 0.75;
+      parts.push({
+        x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 150, g: 820,
+        life: life, max: life,
+        size: 5 + Math.random() * 6, color: cols[(Math.random() * cols.length) | 0],
+        rot: Math.random() * 6, vr: (Math.random() * 2 - 1) * 11,
+        shape: 'rect', w: 5 + Math.random() * 6, h: 3 + Math.random() * 5
+      });
+    }
+  }
+
+  function milestone() {
+    milestoneEl.hidden = false;
+    milestoneEl.classList.remove('pop');
+    void milestoneEl.offsetWidth;
+    milestoneEl.classList.add('pop');
+    clearTimeout(msTimer);
+    msTimer = setTimeout(function () { milestoneEl.hidden = true; }, 3400);
+    elToast.classList.remove('show');
+    clearTimeout(toastTimer);
+    confetti(W / 2, H * 0.30, 66);
+    tone(523.25, 0.14, 'triangle', 0.09, 0);
+    tone(659.25, 0.14, 'triangle', 0.09, 0.11);
+    tone(783.99, 0.14, 'triangle', 0.09, 0.22);
+    tone(1046.5, 0.36, 'triangle', 0.10, 0.33);
+    if (navigator.vibrate) { try { navigator.vibrate([20, 40, 30]); } catch (e) { /* 忽略 */ } }
+  }
+
+  function finishRun() {
+    var isNew = layers > best;
+    if (isNew) { best = layers; saveBest(); }
+    lastResult = { layers: layers, perfectCount: perfectCount, maxCombo: maxCombo, best: best, isNew: isNew, rank: rankOf(layers) };
+  }
+
+  function place() {
+    if (state !== 'playing' || !moving) return;
+    var top = blocks[blocks.length - 1];
+    var cur = moving;
+    var l = Math.max(top.x, cur.x);
+    var r = Math.min(top.x + top.w, cur.x + cur.w);
+    var overlap = r - l;
+    var diff = cur.x - top.x;
+    var py = top.y - BH;
+
+    if (overlap <= 1.5) {
+      var fdir = diff >= 0 ? 1 : -1;
+      falling.push({ x: cur.x, y: py, w: cur.w, color: cur.color, vy: 40, vx: fdir * 90, rot: 0, vr: fdir * 3.6, alpha: 1, life: 0 });
+      moving = null;
+      shakeT = 0.3;
+      state = 'over';
+      overTimer = 0.8;
+      finishRun();
+      tone(196, 0.18, 'sawtooth', 0.05, 0);
+      tone(130, 0.28, 'sawtooth', 0.05, 0.09);
+      if (navigator.vibrate) { try { navigator.vibrate(30); } catch (e) { /* 忽略 */ } }
+      return;
+    }
+
+    var perfect = Math.abs(diff) <= PERFECT_TOL;
+    if (perfect) {
+      combo++;
+      perfectCount++;
+      if (combo > maxCombo) maxCombo = combo;
+      blocks.push({ x: top.x, w: top.w, y: py, color: cur.color, perfect: true, pop: 1 });
+      if (cur.color === -1) {
+        confetti(cur.x + cur.w / 2, py - camY + BH / 2, 20);
+      } else {
+        for (var i = 0; i < 10; i++) {
+          var ang = Math.random() * 6.2832, sp = 60 + Math.random() * 170;
+          parts.push({
+            x: cur.x + cur.w * Math.random(), y: py - camY + BH * Math.random(),
+            vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 60, g: 320,
+            life: 0.45, max: 0.45,
+            color: '#fff6dc', rot: 0, vr: 0, shape: 'star', size: 4 + Math.random() * 4
+          });
+        }
+      }
+      toast(combo >= 2 ? '完美 ×' + combo + '！' : '完美！');
+    } else {
+      combo = 0;
+      blocks.push({ x: l, w: overlap, y: py, color: cur.color, perfect: false, pop: 1 });
+      var cutX, cutDir;
+      if (cur.x < top.x) {
+        falling.push({ x: cur.x, y: py, w: top.x - cur.x, color: cur.color, vy: 0, vx: -40, rot: 0, vr: -2.4, alpha: 1, life: 0 });
+        cutX = top.x; cutDir = -1;
+      } else {
+        var rx0 = top.x + top.w;
+        falling.push({ x: rx0, y: py, w: cur.x + cur.w - rx0, color: cur.color, vy: 0, vx: 40, rot: 0, vr: 2.4, alpha: 1, life: 0 });
+        cutX = rx0; cutDir = 1;
+      }
+      for (var d = 0; d < 6; d++) {
+        parts.push({
+          x: cutX, y: py - camY + BH * Math.random(),
+          vx: cutDir * (30 + Math.random() * 70), vy: -40 + Math.random() * 60, g: 260,
+          life: 0.32, max: 0.32,
+          color: '#fff6dc', rot: 0, vr: 0, shape: 'dot', size: 3 + Math.random() * 3
+        });
+      }
+    }
+
+    layers++;
+    updateHud();
+    if (layers === MILESTONE) milestone();
+    moving = spawnMoving(layers);
+    var note = NOTES[Math.min(layers - 1, NOTES.length - 1)];
+    tone(note, 0.11, 'triangle', 0.08, 0);
+    if (perfect) tone(note * 2, 0.16, 'sine', 0.045, 0.045);
+  }
+
+  /* ---------- 声音（全部 try/catch 包裹，失败静默） ---------- */
+  var actx = null;
+  var NOTES = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.5, 1174.66, 1318.51, 1567.98, 1760.00];
+  function audioInit() {
+    try {
+      if (actx) { if (actx.state === 'suspended') actx.resume(); return; }
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) actx = new AC();
+    } catch (e) { actx = null; }
+  }
+  function tone(freq, dur, type, vol, delay) {
+    if (!actx) return;
+    try {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || 'triangle';
+      o.frequency.value = freq;
+      var t0 = actx.currentTime + (delay || 0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g);
+      g.connect(actx.destination);
+      o.start(t0);
+      o.stop(t0 + dur + 0.03);
+    } catch (e) { /* 忽略 */ }
+  }
+  /* ---------- 绘制基元 ---------- */
+  function rr(c, x, y, w, h, r) {
+    r = Math.max(0, Math.min(r, w / 2, h / 2));
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+  function star(c, cx, cy, r, color) {
+    c.beginPath();
+    for (var k = 0; k < 10; k++) {
+      var ang = -Math.PI / 2 + k * Math.PI / 5;
+      var rad = (k % 2 === 0) ? r : r * 0.44;
+      var px = cx + Math.cos(ang) * rad, py = cy + Math.sin(ang) * rad;
+      if (k === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.fillStyle = color;
+    c.fill();
+  }
+  function sparkle(c, cx, cy, r, color) {
+    c.save();
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(cx, cy - r);
+    c.quadraticCurveTo(cx + r * 0.18, cy - r * 0.18, cx + r, cy);
+    c.quadraticCurveTo(cx + r * 0.18, cy + r * 0.18, cx, cy + r);
+    c.quadraticCurveTo(cx - r * 0.18, cy + r * 0.18, cx - r, cy);
+    c.quadraticCurveTo(cx - r * 0.18, cy - r * 0.18, cx, cy - r);
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+  function drawBow(c, bx, by, s) {
+    c.save();
+    c.translate(bx, by);
+    c.fillStyle = '#fff4d8';
+    c.strokeStyle = 'rgba(15,52,43,.55)';
+    c.lineWidth = 2;
+    c.lineJoin = 'round';
+    c.beginPath();
+    c.moveTo(0, 0); c.quadraticCurveTo(-s * 1.5, -s * 1.15, -s * 1.35, -s * 0.2); c.quadraticCurveTo(-s * 1.2, s * 0.38, 0, 0);
+    c.fill(); c.stroke();
+    c.beginPath();
+    c.moveTo(0, 0); c.quadraticCurveTo(s * 1.5, -s * 1.15, s * 1.35, -s * 0.2); c.quadraticCurveTo(s * 1.2, s * 0.38, 0, 0);
+    c.fill(); c.stroke();
+    c.beginPath();
+    c.moveTo(-s * 0.1, s * 0.05); c.lineTo(-s * 0.75, s * 0.95); c.lineTo(-s * 0.28, s * 0.8); c.closePath();
+    c.fill(); c.stroke();
+    c.beginPath();
+    c.moveTo(s * 0.1, s * 0.05); c.lineTo(s * 0.75, s * 0.95); c.lineTo(s * 0.28, s * 0.8); c.closePath();
+    c.fill(); c.stroke();
+    c.beginPath();
+    c.arc(0, 0, s * 0.3, 0, 6.2832);
+    c.fill(); c.stroke();
+    c.restore();
+  }
+  function drawPattern(c, pat, x, y, w, h) {
+    var i, j;
+    if (pat === 'dots') {
+      c.fillStyle = 'rgba(255,246,222,.55)';
+      for (j = 8; j < h + 12; j += 15) {
+        var off = (Math.round(j / 15) % 2) ? 7 : 0;
+        for (i = -8 + off; i < w + 12; i += 15) {
+          c.beginPath(); c.arc(x + i, y + j, 3.1, 0, 6.2832); c.fill();
+        }
+      }
+    } else if (pat === 'candy') {
+      c.fillStyle = 'rgba(255,246,222,.85)';
+      var st = 24;
+      for (i = -h - st; i < w + h + st; i += st) {
+        c.beginPath();
+        c.moveTo(x + i, y + h); c.lineTo(x + i + 10, y + h); c.lineTo(x + i + 10 + h, y); c.lineTo(x + i + h, y);
+        c.closePath(); c.fill();
+      }
+    } else if (pat === 'stripes') {
+      c.fillStyle = 'rgba(255,255,255,.20)';
+      for (i = 4; i < w + 8; i += 20) { c.fillRect(x + i, y, 8, h); }
+      c.fillStyle = 'rgba(10,40,32,.10)';
+      for (i = 14; i < w + 8; i += 20) { c.fillRect(x + i, y, 2, h); }
+    } else if (pat === 'plaid') {
+      c.strokeStyle = 'rgba(255,246,222,.42)';
+      c.lineWidth = 2.5;
+      for (i = 6; i < w + 18; i += 18) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i, y + h); c.stroke(); }
+      for (j = 10; j < h + 24; j += 22) { c.beginPath(); c.moveTo(x, y + j); c.lineTo(x + w, y + j); c.stroke(); }
+      c.strokeStyle = 'rgba(10,40,32,.14)';
+      c.lineWidth = 1.6;
+      for (i = 15; i < w + 18; i += 18) { c.beginPath(); c.moveTo(x + i, y); c.lineTo(x + i, y + h); c.stroke(); }
+    } else if (pat === 'zigzag') {
+      c.strokeStyle = 'rgba(255,246,222,.62)';
+      c.lineWidth = 2.6;
+      c.lineJoin = 'miter';
+      var per = 18, amp = 4.6;
+      for (j = 10; j < h + 18; j += 15) {
+        c.beginPath();
+        for (i = -per; i <= w + per + 2; i += per) {
+          var py = y + j + ((Math.round(i / per) % 2 === 0) ? -amp : amp);
+          if (i === -per) c.moveTo(x + i, py); else c.lineTo(x + i, py);
+        }
+        c.stroke();
+      }
+    } else { /* snow：基础礼台 */
+      c.fillStyle = 'rgba(255,255,255,.36)';
+      for (j = 10; j < h + 14; j += 18) {
+        for (i = 10; i < w + 14; i += 22) {
+          var ox = (Math.round(j / 18) % 2) ? 11 : 0;
+          c.beginPath(); c.arc(x + i + ox, y + j, 2.2, 0, 6.2832); c.fill();
+        }
+      }
+      c.fillStyle = 'rgba(255,255,255,.16)';
+      for (i = 8; i < w + 16; i += 34) { c.fillRect(x + i, y, 2, h); }
+    }
+  }
+  function drawGift(c, x, y, w, h, colorIdx, opts) {
+    opts = opts || {};
+    var p = paletteOf(colorIdx);
+    var r = Math.max(4, Math.min(10, h * 0.28));
+    c.save();
+    if (p.gold) { c.shadowColor = 'rgba(255,190,50,.85)'; c.shadowBlur = 18; }
+    var g = c.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, p.c);
+    g.addColorStop(1, p.d);
+    c.fillStyle = g;
+    rr(c, x, y, w, h, r);
+    c.fill();
+    c.shadowColor = 'transparent';
+    c.shadowBlur = 0;
+    /* 内部花纹 + 高光 */
+    c.save();
+    rr(c, x, y, w, h, r);
+    c.clip();
+    drawPattern(c, p.pat, x, y, w, h);
+    var hl = c.createLinearGradient(0, y, 0, y + h * 0.52);
+    hl.addColorStop(0, 'rgba(255,255,255,.30)');
+    hl.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = hl;
+    c.fillRect(x, y, w, h * 0.52);
+    var bw = Math.max(7, Math.min(16, w * 0.13));
+    var cx = x + w / 2;
+    c.fillStyle = '#fff4d8';
+    c.fillRect(cx - bw / 2, y, bw, h);
+    c.fillStyle = 'rgba(20,55,45,.10)';
+    c.fillRect(cx - bw / 2, y, 1.3, h);
+    c.fillRect(cx + bw / 2 - 1.3, y, 1.3, h);
+    var rh = Math.max(6, Math.min(10, h * 0.24));
+    var ry = y + h * 0.55 - rh / 2;
+    c.fillStyle = '#fff4d8';
+    c.fillRect(x, ry, w, rh);
+    c.fillStyle = 'rgba(20,55,45,.10)';
+    c.fillRect(x, ry, w, 1.3);
+    c.fillRect(x, ry + rh - 1.3, w, 1.3);
+    c.restore();
+    /* 描边 */
+    c.strokeStyle = 'rgba(15,52,43,.5)';
+    c.lineWidth = 2;
+    rr(c, x + 1, y + 1, w - 2, h - 2, Math.max(0, r - 1));
+    c.stroke();
+    if (p.gold) sparkle(c, x + w - 16, y + 12, 8, '#fffbe8');
+    if (opts.bow || p.gold) drawBow(c, cx, y + 3, Math.min(15, Math.max(9, w * 0.15)));
+    c.restore();
+  }
+  function drawPineOn(c, cx, by, hgt, col) {
+    c.fillStyle = '#1c6655';
+    c.fillRect(cx - Math.max(2, hgt * 0.05), by - hgt * 0.2, Math.max(4, hgt * 0.1), hgt * 0.22);
+    var k;
+    for (k = 2; k >= 0; k--) {
+      var half = hgt * 0.44 * (1 - k * 0.21);
+      var tipY = by - hgt * 0.2 - hgt * 0.28 * (2 - k) - hgt * 0.34;
+      var baseYY = tipY + hgt * 0.40;
+      c.fillStyle = col;
+      c.beginPath();
+      c.moveTo(cx, tipY);
+      c.quadraticCurveTo(cx + half * 0.55, baseYY - hgt * 0.08, cx + half, baseYY);
+      c.lineTo(cx - half, baseYY);
+      c.quadraticCurveTo(cx - half * 0.55, baseYY - hgt * 0.08, cx, tipY);
+      c.closePath();
+      c.fill();
+      c.fillStyle = 'rgba(255,255,255,.55)';
+      c.beginPath();
+      c.moveTo(cx, tipY);
+      c.quadraticCurveTo(cx + half * 0.30, tipY + hgt * 0.14, cx + half * 0.20, tipY + hgt * 0.19);
+      c.quadraticCurveTo(cx, tipY + hgt * 0.17, cx - half * 0.20, tipY + hgt * 0.19);
+      c.quadraticCurveTo(cx - half * 0.30, tipY + hgt * 0.14, cx, tipY);
+      c.closePath();
+      c.fill();
+    }
+  }
+
+  /* ---------- 逻辑收尾：记录塔身快照 ---------- */
+  /* 包装 finishRun：结算时把塔身快照一起存进 lastResult（供海报绘制塔形缩略图） */
+  var _finishRunBase = finishRun;
+  finishRun = function () {
+    _finishRunBase();
+    if (lastResult) {
+      lastResult.stack = blocks.map(function (b) { return { w: b.w, color: b.color }; });
+      lastResult.bh = BH;
+      lastResult.gap = gap;
+    }
+  };
+
+  /* ---------- 状态更新 ---------- */
+  function update(dt) {
+    var i;
+    timeNow += dt;
+    for (i = 0; i < flakes.length; i++) {
+      var fl = flakes[i];
+      fl.y += fl.vy * dt;
+      fl.x += Math.sin(timeNow * fl.sw + fl.ph) * 14 * dt + 5 * dt;
+      if (fl.y > H + 10) { fl.y = -10; fl.x = Math.random() * W; }
+      if (fl.x > W + 10) fl.x = -10; else if (fl.x < -10) fl.x = W + 10;
+    }
+    if (state === 'playing' && moving) {
+      moving.x += moving.dir * moving.speed * dt;
+      if (moving.x >= moving.xmax) { moving.x = moving.xmax; moving.dir = -1; }
+      if (moving.x <= moving.xmin) { moving.x = moving.xmin; moving.dir = 1; }
+    }
+    if (state === 'playing' || state === 'over') {
+      camTarget = Math.max(0, layers * BH - (baseY - BH - focusY));
+      camY += (camTarget - camY) * Math.min(1, dt * 8);
+      if (Math.abs(camTarget - camY) < 0.3) camY = camTarget;
+    }
+    for (i = 0; i < blocks.length; i++) {
+      if (blocks[i].pop > 0) blocks[i].pop = Math.max(0, blocks[i].pop - dt * 6);
+    }
+    for (i = falling.length - 1; i >= 0; i--) {
+      var f = falling[i];
+      f.life += dt;
+      f.vy += 2200 * dt;
+      f.y += f.vy * dt;
+      f.x += f.vx * dt;
+      f.rot += f.vr * dt;
+      if (f.life > 0.42) f.alpha = Math.max(0, 1 - (f.life - 0.42) / 0.42);
+      if (f.alpha <= 0.02 || f.y + camY > H + 220) falling.splice(i, 1);
+    }
+    for (i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.life -= dt;
+      if (p.life <= 0) { parts.splice(i, 1); continue; }
+      p.vy += p.g * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+    }
+    if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
+    if (state === 'over' && overTimer > 0) {
+      overTimer -= dt;
+      if (overTimer <= 0) { overTimer = 0; showOver(); }
+    }
+  }
+  /* ---------- 渲染 ---------- */
+  function render() {
+    var i, c = ctx;
+    c.save();
+    if (shakeT > 0) {
+      var amp = (shakeT / 0.3) * 5;
+      c.translate((Math.random() * 2 - 1) * amp, (Math.random() * 2 - 1) * amp);
+    }
+    /* 天空 */
+    var sg = c.createLinearGradient(0, 0, 0, H);
+    sg.addColorStop(0, '#4fb8ad');
+    sg.addColorStop(0.42, '#9fe0cd');
+    sg.addColorStop(0.78, '#e8f7df');
+    sg.addColorStop(1, '#fff4dc');
+    c.fillStyle = sg;
+    c.fillRect(-12, -12, W + 24, H + 24);
+
+    /* 暖阳光晕 */
+    var camBg = Math.max(0, camY);
+    var sx = W * 0.80, sy = H * 0.14 + camY * 0.04;
+    var halo = c.createRadialGradient(sx, sy, 4, sx, sy, H * 0.24);
+    halo.addColorStop(0, 'rgba(255,250,214,.98)');
+    halo.addColorStop(0.3, 'rgba(255,240,190,.55)');
+    halo.addColorStop(1, 'rgba(255,240,190,0)');
+    c.fillStyle = halo;
+    c.beginPath(); c.arc(sx, sy, H * 0.24, 0, 6.2832); c.fill();
+    c.fillStyle = '#fffbe6';
+    c.beginPath(); c.arc(sx, sy, Math.min(W, H) * 0.05, 0, 6.2832); c.fill();
+
+    var groundY = baseY + camY;
+
+    /* 远山（视差 0.8） */
+    var hillBase = baseY + camY + camBg * (0.45 - 1) + 14;
+    c.fillStyle = 'rgba(110,208,186,.55)';
+    c.beginPath(); c.ellipse(W * 0.12, hillBase, W * 0.56, H * 0.11, 0, Math.PI, 0); c.fill();
+    c.beginPath(); c.ellipse(W * 0.9, hillBase + 4, W * 0.5, H * 0.085, 0, Math.PI, 0); c.fill();
+    c.fillStyle = 'rgba(140,220,200,.5)';
+    c.beginPath(); c.ellipse(W * 0.52, hillBase + 8, W * 0.42, H * 0.062, 0, Math.PI, 0); c.fill();
+
+    /* 松树（视差 0.55） */
+    var pineY = baseY + camY + camBg * (0.62 - 1) + 12;
+    if (pineY > -H * 0.6 && pineY < H + H * 0.6) {
+      drawPineOn(c, W * 0.09, pineY, H * 0.17, '#2f9a80');
+      drawPineOn(c, W * 0.21, pineY + 2, H * 0.115, '#258c74');
+      drawPineOn(c, W * 0.90, pineY + 1, H * 0.15, '#2b9479');
+      drawPineOn(c, W * 0.79, pineY + 3, H * 0.10, '#248870');
+    }
+
+    /* 雪地 */
+    if (groundY < H + 40) {
+      var gg = c.createLinearGradient(0, groundY, 0, H);
+      gg.addColorStop(0, '#fffaf0');
+      gg.addColorStop(1, '#e2f3ea');
+      c.fillStyle = gg;
+      c.fillRect(-12, groundY, W + 24, Math.max(0, H - groundY + 20));
+      c.fillStyle = 'rgba(255,255,255,.9)';
+      c.fillRect(-12, groundY, W + 24, 3);
+      if (blocks.length) {
+        var bb = blocks[0];
+        c.fillStyle = 'rgba(20,86,70,.13)';
+        c.beginPath(); c.ellipse(bb.x + bb.w / 2, groundY + 12, bb.w * 0.58, 11, 0, 0, 6.2832); c.fill();
+      }
+    }
+
+    /* 雪 */
+    c.fillStyle = '#ffffff';
+    for (i = 0; i < flakes.length; i++) {
+      var fl = flakes[i];
+      c.globalAlpha = fl.a;
+      c.beginPath(); c.arc(fl.x, fl.y, fl.r, 0, 6.2832); c.fill();
+    }
+    c.globalAlpha = 1;
+
+    /* 已叠礼盒 */
+    for (i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      var by = b.y + camY;
+      if (by > H + 40 || by < -BH - 60) continue;
+      if (b.pop > 0) {
+        var k = 1 - b.pop;
+        var dy = -gap * b.pop * b.pop;
+        c.save();
+        c.translate(b.x + b.w / 2, by + BH / 2 + dy);
+        var sc = 1 + Math.sin(k * Math.PI) * 0.025;
+        c.scale(sc, sc);
+        drawGift(c, -b.w / 2, -BH / 2, b.w, BH, b.color, { bow: i === 0, sparkle: b.perfect });
+        c.restore();
+      } else {
+        drawGift(c, b.x, by, b.w, BH, b.color, { bow: i === 0, sparkle: b.perfect });
+      }
+    }
+
+    /* 当前移动的礼盒 */
+    if (moving) {
+      var my = moving.y + camY;
+      if (my > -BH - 40 && my < H + 40) {
+        /* 落点提示线 */
+        var topB = blocks[blocks.length - 1];
+        if (topB && state === 'playing') {
+          c.save();
+          c.strokeStyle = 'rgba(20,61,51,.20)';
+          c.lineWidth = 2;
+          c.setLineDash([4, 6]);
+          c.beginPath();
+          c.moveTo(moving.x + moving.w / 2, my + BH + 2);
+          c.lineTo(moving.x + moving.w / 2, topB.y + camY - 1);
+          c.stroke();
+          c.restore();
+        }
+        drawGift(c, moving.x, my, moving.w, BH, moving.color, { bow: false, sparkle: false });
+      }
+    }
+
+    /* 掉落残块 */
+    for (i = 0; i < falling.length; i++) {
+      var f = falling[i];
+      c.save();
+      c.globalAlpha = Math.max(0, Math.min(1, f.alpha));
+      c.translate(f.x + f.w / 2, f.y + camY + BH / 2);
+      c.rotate(f.rot);
+      drawGift(c, -f.w / 2, -BH / 2, f.w, BH, f.color, { bow: false, sparkle: false });
+      c.restore();
+    }
+    c.globalAlpha = 1;
+
+    /* 粒子 */
+    for (i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      var pa = Math.max(0, Math.min(1, p.life / p.max));
+      if (p.shape === 'rect') {
+        c.save();
+        c.globalAlpha = pa;
+        c.translate(p.x, p.y);
+        c.rotate(p.rot);
+        c.fillStyle = p.color;
+        c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        c.restore();
+      } else if (p.shape === 'star') {
+        c.globalAlpha = pa;
+        sparkle(c, p.x, p.y, p.size * (0.6 + 0.4 * pa), p.color);
+      } else {
+        c.globalAlpha = pa;
+        c.fillStyle = p.color;
+        c.beginPath(); c.arc(p.x, p.y, p.size * pa, 0, 6.2832); c.fill();
+      }
+    }
+    c.globalAlpha = 1;
+    c.restore();
+  }
+
+  /* ---------- 圣诞老人点评（与 RANKS 档位同源） ---------- */
+  function santaLine(n) {
+    if (n >= 35) return '圣诞老人：NORAD 刚打电话来，问你这塔是不是违章建筑。';
+    if (n >= 24) return '圣诞老人：明年仓库主管的位置，你坐。';
+    if (n >= 14) return '圣诞老人：手挺稳。就是别再往上叠了，楼顶会漏风。';
+    if (n >= 8) return '圣诞老人：不错，礼物没掉，驯鹿也没笑你。';
+    if (n >= 3) return '圣诞老人：胶带还没撕开，塔先没了，明年再来。';
+    return '圣诞老人：孩子，你确定你不是来拆台的？';
+  }
+
+  /* ---------- 开始 / 结算 ---------- */
+  var whisperTaps = 0, whisperTimer = 0, pendingResize = false, rzTimer = 0;
+  var focusY = 0;
+  function readyLift() { return Math.round(Math.min(H * 0.19, 170) * (H < 640 ? 0.78 : 1)); }
+  var hintMini = $('hintMini');
+  var hintDefault = hintMini ? hintMini.textContent : '';
+
+  function beginPlay() {
+    if (state === 'playing') return;
+    audioInit();
+    modal.hidden = true;
+    if (pendingResize) { pendingResize = false; layout(); }
+    state = 'playing';
+    reset();
+    startScreen.hidden = true;
+    overScreen.hidden = true;
+    hud.hidden = false;
+    updateHud();
+    tone(392, 0.08, 'triangle', 0.07, 0);
+    tone(523.25, 0.12, 'triangle', 0.07, 0.07);
+  }
+
+  function showOver() {
+    var r = lastResult;
+    if (!r) return;
+    overLayersNum.textContent = String(r.layers);
+    overRankName.textContent = r.rank.name;
+    overRankLine.textContent = r.rank.line;
+    overStats.textContent = '完美对齐 ' + r.perfectCount + ' 次 · 最高连击 ×' + r.maxCombo;
+    overBest.textContent = r.isNew ? ('新纪录！历史最佳 ' + r.best + ' 层') : ('历史最佳 ' + r.best + ' 层');
+    overBest.classList.toggle('new', !!r.isNew);
+    milestoneEl.hidden = true;
+    clearTimeout(msTimer);
+    santaWhisper.hidden = true;
+    santaWhisper.textContent = '';
+    if (hintMini) hintMini.textContent = hintDefault;
+    whisperTaps = 0;
+    overLayers.classList.remove('flip');
+    overScreen.hidden = false;
+    hud.hidden = true;
+  }
+
+  function onWhisperTap() {
+    if (state !== 'over') return;
+    whisperTaps++;
+    overLayers.classList.remove('flip');
+    void overLayers.offsetWidth;
+    overLayers.classList.add('flip');
+    tone(330 + whisperTaps * 70, 0.05, 'triangle', 0.06, 0);
+    clearTimeout(whisperTimer);
+    whisperTimer = setTimeout(function () { whisperTaps = 0; }, 1800);
+    if (whisperTaps >= 5) {
+      whisperTaps = 0;
+      var lv = lastResult ? lastResult.layers : 0;
+      santaWhisper.textContent = santaLine(lv);
+      santaWhisper.hidden = false;
+      if (hintMini) hintMini.textContent = '彩蛋已解锁 · 圣诞老人开口了';
+      tone(659.25, 0.12, 'triangle', 0.07, 0.05);
+      tone(880, 0.16, 'triangle', 0.07, 0.14);
+    }
+  }
+
+  /* ---------- 海报 ---------- */
+  function wrapLines(c, text, maxW) {
+    var lines = [], cur = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (cur.length > 0 && c.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch; }
+      else cur += ch;
+    }
+    if (cur.length) lines.push(cur);
+    return lines;
+  }
+
+  function buildPoster() {
+    var r = lastResult;
+    if (!r) { posterURL = ''; return ''; }
+    var PW = 720, BIG = 1560, S = 2;
+    var cv2 = document.createElement('canvas');
+    cv2.width = PW * S;
+    cv2.height = BIG * S;
+    var c = cv2.getContext('2d');
+    c.scale(S, S);
+    c.textAlign = 'center';
+    c.textBaseline = 'alphabetic';
+    var SANS = '"PingFang SC","Microsoft YaHei","HarmonyOS Sans SC",sans-serif';
+    var cx = PW / 2, gx, gy, yy;
+
+    /* 底纸 + 淡雪点 */
+    c.fillStyle = '#fff8e9';
+    c.fillRect(0, 0, PW, BIG);
+    c.fillStyle = 'rgba(20,110,90,.055)';
+    for (gy = 190; gy < BIG; gy += 44) {
+      var rowOff = (Math.round((gy - 190) / 44) % 2) ? 22 : 0;
+      for (gx = 18 + rowOff; gx < PW; gx += 44) {
+        c.beginPath(); c.arc(gx, gy, 5, 0, 6.2832); c.fill();
+      }
+    }
+    /* 顶部墨绿横幅 */
+    c.fillStyle = '#0f5c4b';
+    c.fillRect(0, 0, PW, 158);
+    c.fillStyle = 'rgba(255,255,255,.06)';
+    for (var bx = -20; bx < PW + 40; bx += 40) {
+      c.beginPath();
+      c.moveTo(bx, 158); c.lineTo(bx + 20, 0); c.lineTo(bx + 32, 0); c.lineTo(bx + 12, 158);
+      c.closePath(); c.fill();
+    }
+    c.fillStyle = '#ffd24a';
+    c.fillRect(0, 158, PW, 8);
+
+    c.fillStyle = '#ffd24a';
+    c.font = '900 25px ' + SANS;
+    c.fillText('2026.12.24  ·  平 安 夜 限 定', cx, 58);
+    c.fillStyle = '#fff8e9';
+    c.font = '900 48px ' + SANS;
+    c.fillText('平安夜礼物塔 · 战报', cx, 122);
+
+    yy = 158;
+    c.fillStyle = '#2b8a72';
+    c.font = '800 25px ' + SANS;
+    c.fillText('本 次 叠 塔 高 度', cx, yy + 62);
+
+    /* 大数字 + 层 */
+    var numStr = String(r.layers);
+    var numFont = '900 208px "Arial Black","Arial Rounded MT Bold",' + SANS;
+    var unitFont = '900 56px ' + SANS;
+    c.font = numFont;
+    var numW = c.measureText(numStr).width;
+    c.font = unitFont;
+    var unitW = c.measureText('层').width;
+    var gapNU = 12;
+    var startX = cx - (numW + gapNU + unitW) / 2;
+    var bigBase = yy + 284;
+    c.textAlign = 'left';
+    c.font = numFont;
+    c.fillStyle = '#ffd24a';
+    c.fillText(numStr, startX + 9, bigBase + 9);
+    c.fillStyle = '#143d33';
+    c.fillText(numStr, startX, bigBase);
+    c.font = unitFont;
+    c.fillText('层', startX + numW + gapNU, bigBase);
+    c.textAlign = 'center';
+
+    /* 称号药丸 */
+    var rankName = r.rank.name;
+    c.font = '900 40px ' + SANS;
+    var rtw = c.measureText(rankName).width;
+    var pillW = Math.max(300, rtw + 96);
+    var pillTop = bigBase + 40;
+    c.fillStyle = '#143d33';
+    rr(c, cx - pillW / 2, pillTop, pillW, 86, 43);
+    c.fill();
+    c.fillStyle = '#fff6dc';
+    c.textBaseline = 'middle';
+    c.fillText(rankName, cx, pillTop + 44);
+    c.textBaseline = 'alphabetic';
+    yy = pillTop + 86;
+
+    /* 称号注释 */
+    c.fillStyle = '#245a4c';
+    c.font = '800 31px ' + SANS;
+    c.fillText(r.rank.line, cx, yy + 66);
+    yy += 66;
+
+    /* 统计 */
+    c.fillStyle = '#3b6b5d';
+    c.font = '800 27px ' + SANS;
+    c.fillText('完美对齐 ' + r.perfectCount + ' 次  ·  最高连击 ×' + r.maxCombo, cx, yy + 55);
+    yy += 55;
+    c.font = '900 29px ' + SANS;
+    c.fillStyle = r.isNew ? '#d8442f' : '#0f7a5f';
+    c.fillText(r.isNew ? ('新纪录！历史最佳 ' + r.best + ' 层') : ('历史最佳 ' + r.best + ' 层'), cx, yy + 48);
+    yy += 48;
+
+    /* 圣诞老人点评 */
+    c.font = '800 27px ' + SANS;
+    var qLines = wrapLines(c, santaLine(r.layers), PW - 190);
+    var qTop = yy + 30;
+    var qH = qLines.length * 42 + 34;
+    c.fillStyle = '#fff2c7';
+    rr(c, 72, qTop, PW - 144, qH, 22);
+    c.fill();
+    c.strokeStyle = '#dfa11e';
+    c.lineWidth = 2.5;
+    c.setLineDash([10, 7]);
+    rr(c, 72, qTop, PW - 144, qH, 22);
+    c.stroke();
+    c.setLineDash([]);
+    c.fillStyle = '#7a4a00';
+    for (var qi = 0; qi < qLines.length; qi++) {
+      c.fillText(qLines[qi], cx, qTop + 38 + qi * 42);
+    }
+    yy = qTop + qH;
+
+    /* 塔身缩略图（取实际叠出来的最近 6 层） */
+    var stack = (r.stack || []).slice(-6);
+    if (stack.length) {
+      var bhS = 30, gapS = 9;
+      var totalH = stack.length * bhS + (stack.length - 1) * gapS;
+      var areaBottom = yy + 34 + totalH + 14;
+      c.fillStyle = 'rgba(20,86,70,.12)';
+      c.beginPath(); c.ellipse(cx, areaBottom + 6, 156, 15, 0, 0, 6.2832); c.fill();
+      for (var si = 0; si < stack.length; si++) {
+        var wS = Math.max(34, Math.round(stack[si].w * 0.88));
+        var sy2 = areaBottom - (si + 1) * bhS - si * gapS;
+        drawGift(c, cx - wS / 2, sy2, wS, bhS, stack[si].color, { bow: si === stack.length - 1 });
+      }
+      yy = areaBottom + 10;
+    }
+
+    /* 页脚 */
+    yy += 58;
+    c.fillStyle = '#143d33';
+    c.font = '900 25px ' + SANS;
+    c.fillText('每日有趣小应用  ·  ' + ISSUE_DATE, cx, yy);
+    yy += 40;
+    c.fillStyle = '#4e7f71';
+    c.font = '700 22px ' + SANS;
+    var urlW = c.measureText(SELF_URL).width;
+    if (urlW > PW - 96) { c.font = '700 ' + Math.floor(22 * (PW - 96) / urlW) + 'px ' + SANS; }
+    c.fillText(SELF_URL, cx, yy);
+    yy += 30;
+
+    var usedH = Math.ceil(yy + 46);
+    c.fillStyle = '#ffd24a';
+    c.fillRect(0, usedH - 22, PW, 6);
+    c.fillStyle = '#0f5c4b';
+    c.fillRect(0, usedH - 16, PW, 16);
+
+    var out = document.createElement('canvas');
+    out.width = PW * S;
+    out.height = usedH * S;
+    out.getContext('2d').drawImage(cv2, 0, 0, cv2.width, usedH * S, 0, 0, out.width, out.height);
+    posterURL = out.toDataURL('image/png');
+    return posterURL;
+  }
+
+  function openPoster() {
+    buildPoster(); // 每次打开都按最新一局重画，避免旧数据
+    if (!posterURL) { toast('海报没画出来，换个浏览器试试'); return; }
+    posterImg.src = posterURL;
+    btnCopy.textContent = '复制战绩';
+    btnSave.textContent = '保存图片';
+    modal.hidden = false;
+  }
+
+  function copyShare() {
+    var r = lastResult;
+    if (!r) return;
+    var txt = '我在『平安夜礼物塔』叠了 ' + r.layers + ' 层，称号「' + r.rank.name + '」，完美对齐 ' + r.perfectCount + ' 次。手稳的来试试：' + SELF_URL;
+    var done = function () {
+      btnCopy.textContent = '已复制，去粘贴';
+      toast('战绩已复制');
+      setTimeout(function () { btnCopy.textContent = '复制战绩'; }, 1800);
+    };
+    var fail = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, txt.length);
+        var ok = document.execCommand('copy');
+        ta.remove();
+        if (ok) done(); else toast('复制失败，长按图片保存吧');
+      } catch (e) { toast('复制失败，长按图片保存吧'); }
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done, fail);
+      } else { fail(); }
+    } catch (e) { fail(); }
+  }
+
+  /* ---------- 交互 ---------- */
+  startBtn.addEventListener('click', function (e) { e.stopPropagation(); beginPlay(); });
+  startScreen.addEventListener('click', function () { beginPlay(); });
+  stage.addEventListener('pointerdown', function (e) {
+    if (state !== 'playing') return;
+    e.preventDefault();
+    place();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' || e.key === ' ') {
+      if (state === 'playing') { e.preventDefault(); place(); }
+      else if (state === 'ready') { e.preventDefault(); beginPlay(); }
+    }
+  });
+  overLayers.addEventListener('click', onWhisperTap);
+  overLayers.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onWhisperTap(); }
+  });
+  btnAgain.addEventListener('click', function () { beginPlay(); });
+  btnPoster.addEventListener('click', openPoster);
+  btnClose.addEventListener('click', function () { modal.hidden = true; });
+  modal.addEventListener('pointerdown', function (e) { if (e.target === modal) modal.hidden = true; });
+  btnSave.addEventListener('click', function () {
+    if (!posterURL) return;
+    try {
+      var a = document.createElement('a');
+      a.href = posterURL;
+      a.download = '平安夜礼物塔-' + (lastResult ? lastResult.layers : 0) + '层.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      btnSave.textContent = '已保存';
+      setTimeout(function () { btnSave.textContent = '保存图片'; }, 1600);
+    } catch (e) { toast('保存失败，请长按图片保存'); }
+  });
+  btnCopy.addEventListener('click', copyShare);
+
+  window.addEventListener('resize', function () {
+    if (state === 'playing') { pendingResize = true; return; }
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(function () {
+      if (state === 'playing') { pendingResize = true; return; }
+      layout();
+      if (state === 'ready') { reset(); camY = -readyLift(); }
+    }, 140);
+  });
+
+  /* ---------- 自测钩子（不影响玩法） ---------- */
+  window.__gift = {
+    snap: function () {
+      return {
+        state: state, layers: layers, perfectCount: perfectCount, combo: combo, maxCombo: maxCombo,
+        camY: camY, bh: BH, baseW: baseW, W: W, H: H, baseY: baseY, topScreenY: blocks.length ? blocks[blocks.length - 1].y + camY : 0,
+        moving: moving ? { x: moving.x, w: moving.w, dir: moving.dir, speed: moving.speed, y: moving.y } : null,
+        blockCount: blocks.length
+      };
+    },
+    placeAt: function (px) {
+      if (state !== 'playing' || !moving) return false;
+      var top = blocks[blocks.length - 1];
+      moving.x = top.x + px;
+      place();
+      return true;
+    }
+  };
+
+  /* ---------- 启动 ---------- */
+  var lastT = -1;
+  function frame(ts) {
+    if (lastT < 0) lastT = ts;
+    var dt = (ts - lastT) / 1000;
+    lastT = ts;
+    if (dt > 0.05) dt = 0.05;
+    if (dt < 0) dt = 0;
+    update(dt);
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  best = loadBest();
+  layout();
+  reset();
+  state = 'ready';
+  camY = -readyLift();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
