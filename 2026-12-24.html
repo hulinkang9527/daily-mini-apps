@@ -957,9 +957,11 @@
   /* ---------- 海报 ---------- */
   function wrapLines(c, text, maxW) {
     var lines = [], cur = '';
+    var NO_START = '。，、；：！？）」』》…·.,!?;:)';
     for (var i = 0; i < text.length; i++) {
       var ch = text.charAt(i);
-      if (cur.length > 0 && c.measureText(cur + ch).width > maxW) { lines.push(cur); cur = ch; }
+      // 避头点：标点不另起一行，宁可挂在行尾
+      if (cur.length > 0 && c.measureText(cur + ch).width > maxW && NO_START.indexOf(ch) === -1) { lines.push(cur); cur = ch; }
       else cur += ch;
     }
     if (cur.length) lines.push(cur);
