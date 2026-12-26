@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1712">
+<title>AA 小票机 · 谁也别装傻</title>
+<style>
+  :root{
+    --paper:#f8f5ec; --paper2:#efeade; --ink:#241f1b; --mute:#6f675c; --red:#b8342a;
+    --body:#1b1712; --face:#332c25; --face2:#2a231d; --line:#463a2e; --gold:#e6ba6a; --gold2:#c8983f;
+    --mono:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;
+    --kai:"STKaiti","KaiTi","Kaiti SC","STSong","Songti SC",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:#1b1712;
+    background-image:radial-gradient(1100px 620px at 50% -8%,#3a2e23 0%,#221b15 55%,#12100c 100%);
+    background-attachment:fixed;
+    color:var(--paper); font-family:var(--sans);
+    min-height:100vh; padding:18px 14px 34px;
+  }
+  body::after{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.05; z-index:9;
+    background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{max-width:520px;margin:0 auto;position:relative;z-index:2}
+
+  /* ── 招牌 ── */
+  .head{padding:6px 2px 16px}
+  .brand{
+    font-family:var(--kai); font-size:34px; line-height:1.1; letter-spacing:2px;
+    color:var(--red); text-shadow:0 1px 0 rgba(255,255,255,.08);
+    display:flex; align-items:baseline; gap:10px;
+  }
+  .brand small{font-family:var(--mono);font-size:12px;color:#b9a688;letter-spacing:1px}
+  .sub{margin-top:8px;font-size:13px;color:#cbbca3;letter-spacing:.4px}
+  .sub b{color:var(--gold);font-weight:600}
+
+  /* ── 收银台 ── */
+  .cashier{
+    background:linear-gradient(180deg,var(--face) 0%,var(--face2) 100%);
+    border:1px solid var(--line); border-radius:18px;
+    padding:14px 14px 16px;
+    box-shadow:0 16px 34px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.07);
+  }
+  .cashier-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .cashier-top h2{margin:0;font-size:13px;font-weight:600;color:#d8c9b1;letter-spacing:2px;font-family:var(--mono)}
+  .sound{
+    width:44px;height:44px;border-radius:12px;border:1px solid var(--line);
+    background:#241e19;color:var(--gold);font-size:18px;line-height:1;cursor:pointer;
+  }
+  .sound:active{transform:scale(.96)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid .wide{grid-column:1/-1}
+  .field{min-width:0}
+  .lab{display:block;font-size:11px;color:#a99a83;letter-spacing:1.5px;margin:0 0 6px 2px;font-family:var(--mono)}
+  .inp{
+    width:100%;height:48px;border-radius:12px;border:1px solid #4c3f32;
+    background:#1f1a15;color:#f3e9d8;font-family:var(--mono);font-size:17px;
+    padding:0 12px;outline:none;
+  }
+  .inp:focus{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(230,186,106,.14)}
+  .inp::placeholder{color:#7a6c58;font-size:13px}
+
+  .chips{display:flex;gap:8px;margin-top:2px}
+  .chip{
+    flex:1;min-height:44px;border-radius:12px;border:1px solid #4c3f32;background:#1f1a15;
+    color:#cbbca3;font-size:14px;font-family:var(--sans);cursor:pointer;transition:.15s;
+  }
+  .chip.on{background:#3c2f21;border-color:var(--gold2);color:var(--gold);font-weight:600}
+
+  .step{display:flex;align-items:center;gap:0;height:48px;border-radius:12px;border:1px solid #4c3f32;background:#1f1a15;overflow:hidden}
+  .step button{width:48px;height:48px;border:0;background:transparent;color:#e6ba6a;font-size:22px;line-height:1;cursor:pointer}
+  .step button:active{background:#2e261e}
+  .step .num{flex:1;text-align:center;font-family:var(--mono);font-size:19px;color:#f3e9d8}
+  .step .unit{font-size:11px;color:#a99a83;padding-right:10px}
+
+  .go{
+    width:100%;height:58px;margin-top:14px;border:0;border-radius:14px;cursor:pointer;
+    background:linear-gradient(180deg,#f0c878,#c8983f);color:#251c10;
+    font-size:17px;font-weight:700;letter-spacing:2px;
+    box-shadow:0 6px 0 #8e6c25, 0 14px 22px rgba(0,0,0,.4);
+    transition:transform .06s;
+  }
+  .go:active{transform:translateY(4px);box-shadow:0 2px 0 #8e6c25,0 8px 14px rgba(0,0,0,.35)}
+
+  /* ── 出纸口 + 小票 ── */
+  .slot{
+    height:14px;margin:16px 6px -6px;border-radius:8px;
+    background:linear-gradient(180deg,#0d0b09,#000 60%,#211a14);
+    box-shadow:inset 0 4px 8px rgba(0,0,0,.9);
+  }
+  .paper{
+    background:var(--paper);
+    background-image:linear-gradient(180deg,#fffdf6,#f6f1e4);
+    border-radius:4px; padding:18px 18px 14px;
+    box-shadow:0 18px 36px rgba(0,0,0,.5), 0 2px 0 rgba(255,255,255,.06);
+    color:var(--ink); font-family:var(--mono);
+    position:relative; overflow:hidden;
+    transform-origin:top center;
+  }
+  .paper::before{
+    content:""; position:absolute; left:0; right:0; top:0; height:3px;
+    background:repeating-linear-gradient(90deg,#d9d1bf 0 6px,transparent 6px 12px);
+  }
+  .paper.printing{animation:feed .55s cubic-bezier(.22,.9,.3,1) both}
+  @keyframes feed{
+    0%{transform:translateY(-26px) scaleY(.55);opacity:.2;filter:blur(1px)}
+    55%{transform:translateY(0) scaleY(1.02);opacity:1;filter:none}
+    100%{transform:translateY(0) scaleY(1)}
+  }
+  .r-title{font-size:21px;letter-spacing:5px;font-weight:700;text-align:center}
+  .r-sub{font-size:11px;letter-spacing:2px;color:var(--mute);text-align:center;margin-top:5px}
+  .r-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:12px}
+  .dash{border-top:1px dashed #b9b0a0;margin:11px 0}
+  .r-line{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;line-height:1.85;align-items:baseline}
+  .r-line b{font-weight:400;color:#4a4238}
+  .r-line span{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .r-line .neg{color:var(--red)}
+  .r-line.total{font-size:19px;font-weight:700;margin:2px 0}
+  .r-line.total b{font-weight:700;color:var(--ink)}
+  .r-line.mem b{color:#3a332b}
+  .r-line.mem .me{color:var(--red);font-size:11px;letter-spacing:1px;margin-left:4px}
+  .r-line.interest{color:var(--red);font-size:12.5px}
+  .r-line[hidden]{display:none}
+  .foot{font-size:12px;color:#5b5247;line-height:1.8}
+  .foot b{color:var(--red);font-weight:600}
+  .tiny{font-size:11px;color:#8a8072;margin-top:6px;line-height:1.7}
+  .bc{
+    margin-top:12px;height:44px;border-radius:3px;cursor:pointer;
+    background:repeating-linear-gradient(90deg,#211c17 0 2px,transparent 2px 5px,#211c17 5px 6px,transparent 6px 9px,#211c17 9px 11px,transparent 11px 15px);
+    opacity:.88;
+  }
+  .bc::after{content:"";display:block}
+  .r-pageno{text-align:center;font-size:10px;letter-spacing:3px;color:#9a9082;margin-top:6px}
+
+  /* ── 小票下的按钮 ── */
+  .ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .op{
+    min-height:50px;border-radius:13px;border:1px solid var(--line);
+    background:#241e19;color:#e7d8bf;font-size:14px;letter-spacing:1px;cursor:pointer;
+  }
+  .op:active{transform:scale(.985);background:#2c241d}
+  .op.primary{border-color:#6b5326;color:var(--gold)}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#0f0c09;color:#f6e7c9;border:1px solid #6b5326;border-radius:10px;
+    padding:10px 16px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:20;
+    max-width:88vw;text-align:center;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  .note{margin-top:16px;font-size:11.5px;color:#8e8069;line-height:1.9;text-align:center}
+  .note em{color:#b8a081;font-style:normal}
+
+  @media (max-width:360px){
+    .brand{font-size:29px}
+    .grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){ .paper.printing{animation:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head">
+    <div class="brand">AA 小票机 <small>v1.0 · 精确到分</small></div>
+    <div class="sub">谁点的菜最多，谁也别装傻。<b>优惠按比例摊，余数归垫付人</b></div>
+  </header>
+
+  <section class="cashier">
+    <div class="cashier-top">
+      <h2>收 银 台 / CASHIER</h2>
+      <button class="sound" id="sound" aria-label="音效开关">🔔</button>
+    </div>
+
+    <div class="grid">
+      <div class="field">
+        <label class="lab" for="dish">菜品总额（元）</label>
+        <input class="inp" id="dish" type="text" inputmode="decimal" value="268" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="lab" for="fee">配送 / 服务费（元）</label>
+        <input class="inp" id="fee" type="text" inputmode="decimal" value="6" autocomplete="off">
+      </div>
+
+      <div class="field wide">
+        <label class="lab">优惠方式</label>
+        <div class="chips" id="chips">
+          <button class="chip" data-mode="none" type="button">没有优惠</button>
+          <button class="chip on" data-mode="full" type="button">满减</button>
+          <button class="chip" data-mode="pct" type="button">打折</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="lab" for="val" id="valLab">优惠金额（元）</label>
+        <input class="inp" id="val" type="text" inputmode="decimal" value="20" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label class="lab">几个人吃</label>
+        <div class="step">
+          <button id="minus" type="button" aria-label="减一个人">−</button>
+          <span class="num" id="pnum">6</span>
+          <span class="unit">人</span>
+          <button id="plus" type="button" aria-label="加一个人">＋</button>
+        </div>
+      </div>
+
+      <div class="field wide">
+        <label class="lab" for="payer">谁先垫的钱</label>
+        <input class="inp" id="payer" type="text" value="小胡" placeholder="比如：小胡 / 老王 / 我" maxlength="8" autocomplete="off">
+      </div>
+    </div>
+
+    <button class="go" id="go">🖨 打印小票</button>
+  </section>
+
+  <div class="slot"></div>
+  <article class="paper" id="paper">
+    <div id="receipt"></div>
+  </article>
+
+  <div class="ops">
+    <button class="op primary" id="copy">📋 复制到群里</button>
+    <button class="op" id="save">🖼 存成小票图</button>
+  </div>
+
+  <p class="note">优惠按人头摊，除不尽的零钱记在垫付人那行，所以总数一定对得上。<br><em>点小票最底下那串条码 5 次，打印机有点脾气。</em></p>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(s){ return document.querySelector(s); };
+
+  var st = { dish:"268", mode:"full", val:"20", fee:"6", n:6, payer:"小胡" };
+  var egg = { clicks:0, on:false, timer:null, acc:0, fired:false };
+  var soundOn = true;
+  var NO = orderNo();
+  var TS = nowTime();
+
+  function nv(v){
+    var x = parseFloat(String(v).replace(/[^0-9.]/g,""));
+    return (isFinite(x) && x >= 0) ? x : 0;
+  }
+  function money(c){ return (c/100).toFixed(2); }
+  function pad2(n){ return (n<10?"0":"")+n; }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  }); }
+
+  function nowTime(){
+    var d = new Date();
+    return (d.getMonth()+1)+"-"+d.getDate()+" "+pad2(d.getHours())+":"+pad2(d.getMinutes());
+  }
+  function orderNo(){
+    var d = new Date();
+    var ymd = String(d.getFullYear()).slice(2)+pad2(d.getMonth()+1)+pad2(d.getDate());
+    var r = Math.floor(Math.random()*9000)+1000;
+    return "AA"+ymd+"-"+r;
+  }
+
+  function data(){
+    var dish = Math.round(nv(st.dish)*100);
+    var fee  = Math.round(nv(st.fee)*100);
+    var discount = 0, lbl = "（无）";
+    if(st.mode === "full"){
+      discount = Math.min(Math.round(nv(st.val)*100), dish);
+      lbl = "（满减 -" + money(discount) + "）";
+    } else if(st.mode === "pct"){
+      var z = Math.min(Math.max(nv(st.val),0),10);
+      discount = dish - Math.round(dish*z/10);
+      lbl = "（" + (z%1===0? z : z.toFixed(1)) + " 折）";
+    }
+    var total = Math.max(0, dish - discount + fee);
+    var n = Math.min(Math.max(parseInt(st.n,10)||2, 2), 20);
+    var base = Math.floor(total/n);
+    var rem  = total - base*n;
+    var per = [], i;
+    for(i=0;i<n;i++) per.push(base + (i===0?rem:0));
+    return {dish:dish, fee:fee, discount:discount, total:total, n:n, base:base, rem:rem, per:per, lbl:lbl,
+            time:TS, no:NO, payer:(st.payer||"").trim()};
+  }
+
+  function receiptHTML(d){
+    var payer = d.payer ? esc(d.payer) : "垫付人";
+    var avg = d.total/d.n/100;
+    var rows = "";
+    rows += '<div class="r-meta"><span>单据 '+d.no+'</span><span>'+d.time+'</span></div>';
+    rows += '<div class="dash"></div>';
+    rows += '<div class="r-line"><b>菜品总额</b><span>¥'+money(d.dish)+'</span></div>';
+    rows += '<div class="r-line"><b>优惠'+d.lbl+'</b><span class="neg">-¥'+money(d.discount)+'</span></div>';
+    rows += '<div class="r-line"><b>配送 / 服务费</b><span>+¥'+money(d.fee)+'</span></div>';
+    rows += '<div class="dash"></div>';
+    rows += '<div class="r-line total"><b>实付合计</b><span>¥'+money(d.total)+'</span></div>';
+    rows += '<div class="r-line"><b>共 '+d.n+' 人 · 人均</b><span>¥'+avg.toFixed(2)+'</span></div>';
+    rows += '<div class="dash"></div>';
+    for(var i=0;i<d.n;i++){
+      var tag = (i===0) ? '<span class="me">'+payer+' 垫付</span>' : "";
+      rows += '<div class="r-line mem"><b>'+pad2(i+1)+' 号'+tag+'</b><span>¥'+money(d.per[i])+'</span></div>';
+    }
+    rows += '<div class="dash"></div>';
+    rows += '<div class="r-line interest" id="intRow" hidden><b>友情计息（日息 3%）</b><span id="intVal">+¥0.00</span></div>';
+    rows += '<div class="foot">垫付人：<b>'+payer+'</b></div>';
+    rows += '<div class="foot">其余 '+(d.n-1)+' 人各转自己那一行，请于 24 小时内转账。</div>';
+    rows += '<div class="tiny">逾期不催，只会在心里记账。</div>';
+    rows += '<div class="bc" id="bc" aria-label="条码彩蛋"></div>';
+    rows += '<div class="r-pageno">AA-FENZHANG-2026</div>';
+
+    return '<div class="r-title">AA 分账凭证</div>'
+         + '<div class="r-sub">PRECISE TO THE CENT</div>'
+         + rows;
+  }
+
+  function render(){
+    var d = data();
+    $("#receipt").innerHTML = receiptHTML(d);
+    $("#pnum").textContent = d.n;
+    if(egg.on) startInterest(true);
+    return d;
+  }
+
+  /* ── 表单绑定 ── */
+  $("#dish").addEventListener("input", function(){ st.dish = this.value; render(); });
+  $("#fee").addEventListener("input", function(){ st.fee = this.value; render(); });
+  $("#val").addEventListener("input", function(){ st.val = this.value; render(); });
+  $("#payer").addEventListener("input", function(){ st.payer = this.value; render(); });
+
+  $("#chips").addEventListener("click", function(e){
+    var b = e.target.closest(".chip");
+    if(!b) return;
+    st.mode = b.getAttribute("data-mode");
+    Array.prototype.forEach.call(this.querySelectorAll(".chip"), function(c){
+      c.classList.toggle("on", c === b);
+    });
+    var lab = $("#valLab"), inp = $("#val");
+    if(st.mode === "full"){
+      lab.textContent = "满减金额（元）"; inp.value = "20"; st.val = "20"; inp.placeholder = "20";
+    } else if(st.mode === "pct"){
+      lab.textContent = "打几折（如 8.8）"; inp.value = "8.8"; st.val = "8.8"; inp.placeholder = "8.8";
+    } else {
+      lab.textContent = "优惠金额（元，无优惠可填 0）"; inp.value = "0"; st.val = "0";
+    }
+    render();
+    click();
+  });
+
+  $("#minus").addEventListener("click", function(){
+    st.n = Math.max(2, (parseInt(st.n,10)||2) - 1); render(); click();
+  });
+  $("#plus").addEventListener("click", function(){
+    st.n = Math.min(20, (parseInt(st.n,10)||2) + 1); render(); click();
+  });
+
+  /* ── 音效 ── */
+  var AC = null;
+  function beep(freq, dur, vol, type){
+    if(!soundOn) return;
+    try{
+      AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      var o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || "square"; o.frequency.value = freq;
+      g.gain.value = vol;
+      o.connect(g); g.connect(AC.destination);
+      var t = AC.currentTime;
+      o.start(t); g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.stop(t + dur + 0.02);
+    }catch(err){}
+  }
+  function click(){ beep(880, 0.05, 0.05); }
+  function printerSound(){
+    if(!soundOn) return;
+    for(var i=0;i<7;i++){
+      (function(k){
+        setTimeout(function(){ beep(300 + Math.random()*260, 0.045, 0.06, "square"); }, k*42);
+      })(i);
+    }
+    setTimeout(function(){ beep(1200, 0.09, 0.05, "triangle"); }, 330);
+  }
+  $("#sound").addEventListener("click", function(){
+    soundOn = !soundOn;
+    this.textContent = soundOn ? "🔔" : "🔕";
+    if(soundOn) click();
+  });
+
+  /* ── 出票 ── */
+  $("#go").addEventListener("click", function(){
+    var d = data();
+    if(d.dish <= 0 && d.fee <= 0){
+      toast("先填一下菜品总额，不然小票上全是 0");
+      return;
+    }
+    NO = orderNo(); TS = nowTime();
+    render();
+    var p = $("#paper");
+    p.classList.remove("printing");
+    void p.offsetWidth;
+    p.classList.add("printing");
+    printerSound();
+    if(d.total === 0){
+      toast("实付是 0，这顿饭是有人请客吧");
+    }
+  });
+
+  /* ── 复制 ── */
+  function shareText(d){
+    var parts = [];
+    for(var i=0;i<d.n;i++) parts.push(pad2(i+1)+"号 ¥"+money(d.per[i]));
+    var payer = d.payer || "垫付人";
+    return "【AA 小票】共 "+d.n+" 人，实付 ¥"+money(d.total)+"，人均 ¥"+(d.total/d.n/100).toFixed(2)
+         + "\n" + parts.join("  /  ")
+         + "\n垫付人：" + payer + "。除垫付人外，各转自己那一行，麻烦 24 小时内转我，谢啦～";
+  }
+  $("#copy").addEventListener("click", function(){
+    var txt = shareText(data());
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = txt; ta.style.position="fixed"; ta.style.left="-9999px";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); toast("已复制，去群里粘贴吧"); }
+      catch(e){ toast("复制失败，长按小票手动抄一下"); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        toast("已复制，去群里粘贴吧");
+      }).catch(fallback);
+    } else fallback();
+  });
+
+  /* ── 存图 ── */
+  $("#save").addEventListener("click", function(){
+    var d = data();
+    var W = 760, scale = 1.5, pad = 54;
+    var rows = [];
+    function line(l, r, o){
+      o = o || {};
+      rows.push({ l:l, r:r || "", size:o.size || 26, bold:!!o.bold, color:o.color || "#241f1b", gap:o.gap || 46 });
+    }
+    function center(t, o){
+      o = o || {};
+      rows.push({ c:t, size:o.size || 24, bold:!!o.bold, color:o.color || "#241f1b", gap:o.gap || 44 });
+    }
+    function dash(gap){ rows.push({ d:1, gap:gap || 34 }); }
+
+    center("AA 小票机", { size:38, bold:true, gap:58 });
+    center("分 账 凭 证 · 精 确 到 分", { size:19, color:"#6f675c", gap:30 });
+    line("单据 " + d.no, d.time, { size:18, color:"#6f675c", gap:44 });
+    dash();
+    line("菜品总额", "¥" + money(d.dish));
+    line("优惠" + d.lbl, "-¥" + money(d.discount), { color:"#b8342a" });
+    line("配送 / 服务费", "+¥" + money(d.fee));
+    dash();
+    line("实付合计", "¥" + money(d.total), { size:33, bold:true, gap:54 });
+    line("共 " + d.n + " 人 · 人均", "¥" + (d.total / d.n / 100).toFixed(2), { size:24, gap:48 });
+    dash();
+    for(var i = 0; i < d.n; i++){
+      var lbl = pad2(i + 1) + " 号" + (i === 0 ? "（" + (d.payer || "垫付人") + " 垫付）" : "");
+      line(lbl, "¥" + money(d.per[i]), { size:24, gap:42 });
+    }
+    dash();
+    line("垫付人：" + (d.payer || "垫付人"), "", { size:23, gap:40 });
+    line("其余 " + (d.n - 1) + " 人各转自己那一行", "", { size:21, color:"#5b5247", gap:38 });
+    line("请于 24 小时内转账", "", { size:21, color:"#5b5247", gap:38 });
+    line("逾期不催，只会在心里记账", "", { size:19, color:"#8a8072", gap:52 });
+
+    var H = pad + rows.reduce(function(s, r){ return s + r.gap; }, 0) + 26;
+
+    var cv = document.createElement("canvas");
+    cv.width = W * scale; cv.height = Math.round(H * scale);
+    var ctx = cv.getContext("2d");
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "#f8f5ec"; ctx.fillRect(0, 0, W, H);
+
+    var y = pad;
+    for(var k = 0; k < rows.length; k++){
+      var r = rows[k];
+      if(r.d){
+        ctx.save();
+        ctx.strokeStyle = "#b9b0a0"; ctx.lineWidth = 1.5; ctx.setLineDash([7, 6]);
+        ctx.beginPath(); ctx.moveTo(pad, y - 17); ctx.lineTo(W - pad, y - 17); ctx.stroke();
+        ctx.restore();
+        y += r.gap;
+        continue;
+      }
+      ctx.font = (r.bold ? "700 " : "400 ") + r.size + 'px "Courier New", monospace';
+      ctx.fillStyle = r.color;
+      ctx.textBaseline = "middle";
+      if(r.c !== undefined){
+        ctx.textAlign = "center"; ctx.fillText(r.c, W / 2, y);
+      } else {
+        ctx.textAlign = "left"; ctx.fillText(r.l, pad, y);
+        if(r.r){ ctx.textAlign = "right"; ctx.fillText(r.r, W - pad, y); }
+      }
+      y += r.gap;
+    }
+    ctx.fillStyle = "#8a8072"; ctx.font = '400 14px "Courier New", monospace';
+    ctx.textAlign = "center"; ctx.fillText("AA-FENZHANG · 2026", W / 2, y + 4);
+
+    cv.toBlob(function(blob){
+      if(!blob){ toast("图片生成失败，稍后再试"); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "AA小票-" + d.no + ".png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      toast("小票图已下载，直接发群里");
+      beep(980, 0.12, 0.06, "triangle");
+    }, "image/png");
+  });
+
+  /* ── 彩蛋：点条码 5 次开计息 ── */
+  $("#receipt").addEventListener("click", function(e){
+    if(!e.target.closest("#bc")) return;
+    if(egg.on) return;
+    egg.clicks++;
+    if(egg.clicks < 5){
+      if(egg.clicks === 3) toast("条码有点烫手…");
+      return;
+    }
+    egg.on = true;
+    toast("友情计息已开启：日息 3%，它说可以慢慢还");
+    beep(420,0.16,0.07,"sawtooth");
+    render();
+  });
+
+  function startInterest(keepAcc){
+    if(!keepAcc) egg.acc = egg.acc || 0;
+    if(egg.timer) clearInterval(egg.timer);
+    var row = $("#intRow"), val = $("#intVal");
+    if(row) row.hidden = false;
+    egg.timer = setInterval(function(){
+      var d = data();
+      egg.acc += Math.max(1, Math.round(d.total*0.008));
+      var r = $("#intRow"), v = $("#intVal");
+      if(!r || !v){ clearInterval(egg.timer); egg.timer = null; return; }
+      r.hidden = false;
+      v.textContent = "+¥" + money(egg.acc);
+      if(!egg.fired && d.total > 0 && egg.acc > d.total*0.5){
+        egg.fired = true;
+        toast("利息滚到一半了，建议现在转账");
+      }
+    }, 220);
+    if(!row || !val){ /* 小票尚未渲染时靠 render 再接上 */ }
+  }
+
+  var toastT = null;
+  function toast(msg){
+    var el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("on");
+    if(toastT) clearTimeout(toastT);
+    toastT = setTimeout(function(){ el.classList.remove("on"); }, 2200);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
