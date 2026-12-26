@@ -49,8 +49,8 @@
   .cashier-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
   .cashier-top h2{margin:0;font-size:13px;font-weight:600;color:#d8c9b1;letter-spacing:2px;font-family:var(--mono)}
   .sound{
-    width:44px;height:44px;border-radius:12px;border:1px solid var(--line);
-    background:#241e19;color:var(--gold);font-size:18px;line-height:1;cursor:pointer;
+    width:46px;height:44px;border-radius:12px;border:1px solid var(--line);
+    background:#241e19;color:var(--gold);font-size:15px;line-height:1;cursor:pointer;font-family:var(--sans);
   }
   .sound:active{transform:scale(.96)}
 
@@ -176,7 +176,7 @@
   <section class="cashier">
     <div class="cashier-top">
       <h2>收 银 台 / CASHIER</h2>
-      <button class="sound" id="sound" aria-label="音效开关">🔔</button>
+      <button class="sound" id="sound" aria-label="音效开关">响</button>
     </div>
 
     <div class="grid">
@@ -389,7 +389,7 @@
   }
   $("#sound").addEventListener("click", function(){
     soundOn = !soundOn;
-    this.textContent = soundOn ? "🔔" : "🔕";
+    this.textContent = soundOn ? "响" : "静";
     if(soundOn) click();
   });
 
