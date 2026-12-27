@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>皮影守岁 · 年兽退散局</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%239e1f16'/%3E%3Ccircle cx='32' cy='32' r='23' fill='%23f6c76b'/%3E%3Cpath d='M32 14l4 9 10-3-5 9 8 6-11 2 1 11-7-8-7 8 1-11-11-2 8-6-5-9 10 3z' fill='%239e1f16'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#4d0e0b; --red:#9e1f16; --red2:#c83224; --deep:#2a0b08;
+  --paper:#f4e2bd; --paper2:#e7cfa1; --ink:#1f120d; --gold:#e6b24c;
+  --amber:#ffd07b; --jade:#4e8f6b;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;overflow-x:hidden}
+body{
+  font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+  background:
+    radial-gradient(ellipse 120% 70% at 50% 0%,#8f2417 0%,#5e130f 48%,#360a08 100%);
+  color:var(--paper);min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+#app{max-width:760px;margin:0 auto;padding:0 12px 28px;position:relative}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 2px 8px;position:sticky;top:0;z-index:30;
+  background:linear-gradient(180deg,rgba(60,12,9,.98),rgba(60,12,9,.86));
+  border-bottom:1px solid rgba(230,178,76,.25);
+}
+.iconbtn{
+  min-height:44px;min-width:44px;padding:0 12px;border-radius:6px;
+  border:1px solid rgba(230,178,76,.45);background:rgba(28,8,6,.55);
+  color:var(--amber);font-size:14px;letter-spacing:.5px;
+}
+.iconbtn:active{transform:translateY(1px)}
+.brand{
+  min-height:44px;padding:2px 10px;display:flex;align-items:center;gap:6px;
+  font-size:19px;font-weight:700;letter-spacing:2px;color:var(--gold);
+  text-shadow:0 2px 0 #2b0906,0 0 14px rgba(255,208,123,.35);
+}
+.brand .lantern{font-size:20px;filter:drop-shadow(0 0 6px rgba(255,180,80,.8))}
+.screen{display:none}
+.screen.on{display:block}
+.panel{
+  position:relative;margin:12px 0;border:2px solid var(--gold);border-radius:10px;
+  background:linear-gradient(160deg,#f6e6c4,#e8cfa1);
+  color:var(--ink);box-shadow:0 12px 32px rgba(18,4,2,.45),inset 0 0 0 4px rgba(158,31,22,.14);
+  overflow:hidden;
+}
+.panel::before,.panel::after{
+  content:"";position:absolute;width:34px;height:34px;pointer-events:none;
+  border:3px solid var(--red);opacity:.65;
+}
+.panel::before{top:8px;left:8px;border-right:none;border-bottom:none}
+.panel::after{bottom:8px;right:8px;border-left:none;border-top:none}
+.hero{padding:22px 20px 18px;text-align:center}
+.hero .seal{
+  display:inline-block;border:2px solid var(--red);color:var(--red);
+  padding:3px 10px;font-size:12px;letter-spacing:3px;transform:rotate(-3deg);
+  margin-bottom:8px;font-weight:700;
+}
+.hero h1{
+  margin:4px 0 8px;font-size:clamp(26px,7vw,38px);line-height:1.25;
+  color:var(--red);letter-spacing:3px;text-shadow:1px 2px 0 rgba(31,18,13,.12);
+}
+.hero .sub{font-size:14px;line-height:1.7;color:#5c3b28;margin:0 auto;max-width:460px}
+.rules{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 14px;
+}
+.rule{
+  border:1px dashed rgba(158,31,22,.45);border-radius:6px;padding:9px 6px;
+  background:rgba(255,250,235,.45);text-align:center;
+}
+.rule b{display:block;color:var(--red);font-size:15px;margin-bottom:3px}
+.rule span{font-size:12px;color:#6b4a35;line-height:1.4;display:block}
+.bigbtn{
+  width:100%;min-height:56px;border-radius:8px;
+  background:linear-gradient(180deg,var(--red2),var(--red));
+  color:#fff4d8;font-size:19px;font-weight:700;letter-spacing:4px;
+  border:2px solid #5e100b;box-shadow:0 4px 0 #5e100b,0 8px 18px rgba(80,12,8,.28);
+  text-shadow:0 1px 2px rgba(0,0,0,.35);
+}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #5e100b}
+.codex{
+  margin-top:14px;padding:10px 12px;border-top:1px dashed rgba(158,31,22,.35);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  font-size:12px;color:#6b4a35;
+}
+.codex b{color:var(--red)}
+.codex .pips{display:flex;gap:5px;flex-wrap:wrap}
+.pip{
+  width:24px;height:24px;border-radius:50%;border:1px solid rgba(158,31,22,.4);
+  display:flex;align-items:center;justify-content:center;font-size:11px;
+  background:rgba(255,255,255,.35);color:#a48a72;
+}
+.pip.got{background:var(--red);color:#ffe9b8;border-color:var(--red)}
+/* 游戏舞台 */
+.hud{
+  display:flex;align-items:center;gap:8px;margin:10px 0 8px;
+  background:rgba(35,9,7,.72);border:1px solid rgba(230,178,76,.45);
+  border-radius:8px;padding:7px 10px;color:var(--amber);
+}
+.hud .cell{flex:1;text-align:center;min-width:0}
+.hud .lab{font-size:11px;opacity:.75;letter-spacing:1px;display:block}
+.hud .val{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.hud .oil{flex:1.35}
+.oilbar{height:10px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:5px;border:1px solid rgba(230,178,76,.35)}
+.oilfill{height:100%;width:100%;background:linear-gradient(90deg,#e6b24c,#ffdc8a);transition:width .18s}
+.oilfill.low{background:linear-gradient(90deg,#a8281c,#e0573c)}
+.stage{
+  position:relative;width:100%;border:4px solid #8a4a22;border-radius:12px;
+  overflow:hidden;background:#e7c48a;
+  box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 40px rgba(255,208,123,.65);
+  touch-action:manipulation;
+}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#bg{z-index:0}
+#fx{z-index:5}
+.grid{
+  position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);
+  gap:8px;padding:12px 10px;
+}
+.slot{
+  position:relative;height:clamp(124px,21vh,168px);border-radius:8px;
+  border:2px solid rgba(120,42,22,.55);
+  background:radial-gradient(ellipse at 50% 42%,rgba(255,228,164,.78),rgba(214,164,99,.55));
+  box-shadow:inset 0 0 18px rgba(120,42,22,.25);
+  overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding:4px;min-height:44px;
+}
+/* 雕花窗棂底纹（空窗） */
+.slot::before{
+  content:"";position:absolute;inset:8px;pointer-events:none;opacity:.36;
+  border:2px solid #8c3a20;border-radius:4px;
+  background:
+    linear-gradient(45deg,transparent 46%,#8c3a20 46%,#8c3a20 54%,transparent 54%),
+    linear-gradient(-45deg,transparent 46%,#8c3a20 46%,#8c3a20 54%,transparent 54%);
+  background-size:26px 26px;
+}
+.slot .bubble{
+  position:relative;z-index:3;width:100%;min-height:34px;
+  display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:12px;line-height:1.25;font-weight:700;color:var(--red);
+  background:rgba(255,248,229,.94);border:1.5px solid var(--red);
+  border-radius:6px;padding:3px 4px;opacity:0;transform:translateY(6px) scale(.94);
+  transition:opacity .12s,transform .12s;pointer-events:none;
+  box-shadow:0 2px 0 rgba(120,42,22,.25);
+}
+.slot.show .bubble{opacity:1;transform:translateY(0) scale(1)}
+.slot.show::before{opacity:.14}
+.slot .puppet{
+  position:relative;z-index:2;width:100%;flex:1;display:flex;align-items:flex-end;
+  justify-content:center;pointer-events:none;
+  transform:translateY(110%);transition:transform .16s cubic-bezier(.2,1.3,.5,1);
+}
+.slot.show .puppet{transform:translateY(0)}
+.slot .puppet svg{width:min(86%,104px);height:auto;display:block;filter:drop-shadow(2px 3px 2px rgba(62,20,10,.4))}
+.slot.decoy .bubble{color:#2f6b4b;border-color:#2f6b4b}
+.slot.gold .bubble{color:#9a5b03;border-color:#d08b18;background:#fff6d2}
+.slot.hitflash{animation:flash .28s ease-out}
+@keyframes flash{
+  0%{background:rgba(255,220,120,.95)}
+  100%{background:radial-gradient(ellipse at 50% 42%,rgba(255,228,164,.78),rgba(214,164,99,.55))}
+}
+.stagebar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:8px;font-size:12px;color:#f0d6a8;
+}
+.comboTag{
+  color:var(--amber);font-weight:700;font-size:14px;
+  text-shadow:0 0 10px rgba(255,180,70,.5);
+}
+.replyline{
+  margin-top:6px;min-height:44px;padding:9px 12px;border-radius:8px;
+  background:rgba(36,9,7,.7);border:1px solid rgba(230,178,76,.32);
+  color:#ffe5b4;font-size:13px;line-height:1.5;display:flex;align-items:center;
+}
+.replyline b{color:#ffcb6b;margin-right:6px}
+/* 结算 */
+.over{padding:20px 18px 18px;text-align:center}
+.over h2{margin:4px 0 4px;font-size:28px;color:var(--red);letter-spacing:3px}
+.over .titlepill{
+  display:inline-block;margin:6px 0 12px;padding:6px 16px;border:2px solid var(--red);
+  border-radius:4px;color:var(--red);font-size:16px;font-weight:700;letter-spacing:2px;
+  transform:rotate(-1.5deg);background:rgba(255,250,235,.6)
+}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+.stat{border:1px dashed rgba(158,31,22,.45);border-radius:6px;padding:9px;background:rgba(255,250,235,.5)}
+.stat b{display:block;font-size:22px;color:var(--red);font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:#6b4a35}
+.btnrow{display:flex;gap:8px;margin-top:10px}
+.btnrow .bigbtn{flex:1;width:auto;min-width:0;min-height:50px;font-size:15px;letter-spacing:2px}
+.altbtn{
+  flex:1;min-height:50px;border-radius:8px;border:2px solid var(--red);
+  background:rgba(255,248,230,.75);color:var(--red);font-weight:700;font-size:15px;
+}
+.altbtn:active{transform:translateY(2px)}
+.quotes{
+  margin-top:12px;padding:10px;border:1px dashed rgba(158,31,22,.4);border-radius:6px;
+  font-size:12px;color:#5c3b28;line-height:1.7;text-align:left;max-height:118px;overflow:auto
+}
+.quotes .q{border-bottom:1px dotted rgba(158,31,22,.25);padding:3px 0}
+.quotes .q:last-child{border-bottom:none}
+/* toast + poster modal */
+#toast{
+  position:fixed;left:50%;top:76px;transform:translate(-50%,-14px);z-index:60;
+  max-width:min(92vw,420px);padding:10px 16px;border-radius:8px;
+  background:rgba(38,9,6,.94);border:2px solid var(--gold);color:#ffe2a6;
+  font-size:14px;text-align:center;line-height:1.45;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;box-shadow:0 8px 24px rgba(0,0,0,.45)
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.modal{
+  position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+  background:rgba(22,5,3,.84);padding:14px;
+}
+.modal.on{display:flex}
+.mbox{
+  width:100%;max-width:430px;max-height:92vh;overflow:auto;border-radius:10px;
+  border:2px solid var(--gold);background:#2a0b08;padding:12px;text-align:center;
+}
+.mbox img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid rgba(230,178,76,.4)}
+.mbtns{display:flex;gap:8px;margin-top:10px}
+.mbtns button{flex:1;min-height:48px;border-radius:6px;font-size:14px;font-weight:700}
+.mbtns .save{background:var(--red);color:#fff3d6;border:1px solid var(--gold)}
+.mbtns .close{background:transparent;color:var(--amber);border:1px solid rgba(230,178,76,.5)}
+.foot{text-align:center;font-size:11px;color:rgba(244,226,189,.55);padding:10px 0 4px}
+@media (min-width:620px){
+  .grid{gap:12px;padding:16px}
+  .slot{height:200px}
+  .slot .puppet svg{width:min(80%,132px)}
+  .slot .bubble{font-size:14px;min-height:38px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <button class="iconbtn" id="btnHome">← 目录</button>
+    <button class="brand" id="brand" title="点灯笼试试"><span class="lantern">🏮</span>皮影守岁</button>
+    <button class="iconbtn" id="btnSound">音效：开</button>
+  </header>
+
+  <section id="screenIntro" class="screen on">
+    <div class="panel hero">
+      <div class="seal">岁末限定 · 灯影戏台</div>
+      <h1>年兽退散局</h1>
+      <p class="sub">过年前最吓人的不是年兽，是亲戚的灵魂拷问。<br>点灯影里探头的年兽，把「工资多少」「有对象没」一句句怼回去，守住这盏守岁灯。</p>
+      <div class="rules">
+        <div class="rule"><b>点年兽</b><span>怼回一句赚灯油<br>连击翻倍加分</span></div>
+        <div class="rule"><b>别误伤</b><span>福字、财神、热饺子<br>点了要扣灯油</span></div>
+        <div class="rule"><b>守 45 秒</b><span>灯油熬干就散场<br>集齐八兽有彩蛋</span></div>
+      </div>
+      <button class="bigbtn" id="btnStart">点灯开戏</button>
+      <div class="codex">
+        <span>年兽图鉴 <b id="codexCount">0/8</b> · 最高分 <b id="bestScore">0</b></span>
+        <span class="pips" id="codexPips"></span>
+      </div>
+    </div>
+    <div class="foot">键盘 1–6 也能出招 · 手机直接点窗格</div>
+  </section>
+
+  <section id="screenPlay" class="screen">
+    <div class="hud">
+      <div class="cell"><span class="lab">剩余</span><span class="val" id="hudTime">45.0</span></div>
+      <div class="cell oil"><span class="lab">守岁灯油 <b id="hudOilTxt">100</b></span><div class="oilbar"><div class="oilfill" id="hudOil"></div></div></div>
+      <div class="cell"><span class="lab">得分</span><span class="val" id="hudScore">0</span></div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="bg"></canvas>
+      <div class="grid" id="grid"></div>
+      <canvas id="fx"></canvas>
+    </div>
+    <div class="stagebar"><span id="hudKind">已怼回 0 只年兽</span><span class="comboTag" id="hudCombo"></span></div>
+    <div class="replyline" id="replyLine"><b>灯影台</b>看准了再出手，别把财神爷拍跑了。</div>
+  </section>
+
+  <section id="screenOver" class="screen">
+    <div class="panel over">
+      <div class="seal">守岁结案 · 免疫证明</div>
+      <h2 id="overHead">守岁成功</h2>
+      <div class="titlepill" id="overTitle">年兽克星</div>
+      <div class="stats">
+        <div class="stat"><b id="stScore">0</b><span>总分</span></div>
+        <div class="stat"><b id="stCombo">0</b><span>最高连击</span></div>
+        <div class="stat"><b id="stKilled">0</b><span>怼退年兽</span></div>
+        <div class="stat"><b id="stKinds">0/8</b><span>本局年兽图鉴</span></div>
+      </div>
+      <div class="btnrow">
+        <button class="bigbtn" id="btnPoster">出免疫证</button>
+        <button class="altbtn" id="btnAgain">再来一局</button>
+      </div>
+      <div class="btnrow"><button class="bigbtn" id="btnCopy" style="font-size:14px;letter-spacing:1px">复制战报转发给亲戚</button></div>
+      <div class="quotes" id="quotes"></div>
+    </div>
+  </section>
+</div>
+
+<div id="toast"></div>
+<div class="modal" id="modal">
+  <div class="mbox">
+    <img id="posterImg" alt="过年免疫证">
+    <div class="mbtns">
+      <button class="save" id="btnDownload">保存免疫证 PNG</button>
+      <button class="close" id="btnModalClose">收起</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const ISSUE_DATE='2026-12-27';
+const ROUND_SEC=45, MAX_OIL=100, SLOT_N=6;
+const $=(id)=>document.getElementById(id);
+
+const BEASTS=[
+  {id:'salary',name:'问薪兽',icon:'¥',q:['工资多少啊？','一个月挣几万？','年终发了没？'],
+   a:['刚够给您的提问交咨询费','发的是福报，折现不了','比您想象中少，比我很久以前多','还没到我妈给我定的 KPI']},
+  {id:'marriage',name:'催婚兽',icon:'囍',q:['有对象了吗？','怎么还不带人回来？','要求别太高呀'],
+   a:['有啊，对象和自由，我选了自由','缘分正在取号，前面还有二十年','您要介绍的话，先过我这关面试','我对象叫「没空」，感情很稳定']},
+  {id:'house',name:'问房兽',icon:'屋',q:['买房了吗？','打算买哪一片？','贷款压力大吧'],
+   a:['买了，买在收藏夹里','正打算给钱包也租个窝','我住的是爸妈赞助的尊享合租套间','房价没跌，我先跌了']},
+  {id:'kid',name:'催生兽',icon:'娃',q:['什么时候要孩子？','一个不够，趁年轻多生'],
+   a:['先把我自己养明白再说','这题超纲，我问一下我钱包','排在计划第 8 位，前 7 位都是睡觉','我连盆栽都不敢轻易带回家']},
+  {id:'compare',name:'别人家兽',icon:'奖',q:['你看人家小王…','人家表哥一年存几十万'],
+   a:['小王是我失散多年的替身吗','那您去给小王拜年吧，我让位','小王大概也没空来挨这一句','别人家的孩子，我替他累']},
+  {id:'child',name:'熊孩子兽',icon:'闹',q:['零食全给我！','这个玩具我也要！'],
+   a:['可以，拿压岁钱来换','这袋是我过年的最后一道防线','我给你讲个故事：这袋没了','去问你妈，她管我']},
+  {id:'packet',name:'红包劫匪',icon:'包',q:['你的红包我先替你收着','压岁钱交给我保管'],
+   a:['替我收着＝再也不提了','这笔我按日息 3% 计息的','记小本上了，除夕连本带利','替我保管，保管到孩子十八岁']},
+  {id:'work',name:'年终追问兽',icon:'饼',q:['今年升职了吗？','年终奖发多少？'],
+   a:['升了，升到了「明年继续加油」','到账了，到账在精神层面','别问了，老板还在算我摸了几分钟鱼','发了，以饼的形式，管饱']}
+];
+const DECOYS=[
+  {id:'fu',name:'福字',icon:'福',q:'福到啦～',bad:'福被你一巴掌拍跑了…'},
+  {id:'caishen',name:'财神',icon:'财',q:'恭喜发财！',bad:'财神捂紧钱包，果断路过'},
+  {id:'dumpling',name:'热饺子',icon:'饺',q:'趁热吃呀',bad:'饺子：我招谁惹谁了'},
+  {id:'lantern',name:'红灯笼',icon:'灯',q:'灯还亮着',bad:'灯灭了半盏，守岁难度+1'}
+];
+const TITLES=[
+  {min:0,name:'灯下打盹人',note:'年兽还没进门，你先困了'},
+  {min:1200,name:'嘴皮子学徒',note:'能怼两句，但亲戚还在试探'},
+  {min:2600,name:'过年免疫体',note:'普通拷问已无法破防'},
+  {min:4200,name:'催婚终结者',note:'三句话让亲戚换了个话题'},
+  {min:6000,name:'皮影战神',note:'八只年兽连名带姓被送走'},
+  {min:8000,name:'守岁灯官',note:'这盏灯，今年归你守'}
+];
+const BEST_KEY='shadow_puppet_best_v1';
+
+const S={
+  phase:'intro',t:0,left:ROUND_SEC,score:0,combo:0,maxCombo:0,
+  oil:MAX_OIL,killed:0,species:{},quotes:[],spawnCd:.5,entries:[null,null,null,null,null,null],
+  sound:true,goldBurst:0,zodiac:0,lastTs:0,posterURL:null,brandClicks:[]
+};
+let ac=null,toastTimer=0,running=false,firstPaintDone=false;
+const parts=[];
+
+function loadSave(){
+  try{
+    const d=JSON.parse(localStorage.getItem(BEST_KEY)||'{}');
+    return {best:+d.best||0,codex:Array.isArray(d.codex)?d.codex:[]};
+  }catch(e){return {best:0,codex:[]}}
+}
+function writeSave(){
+  const d=loadSave(), set=new Set(d.codex.concat(Object.keys(S.species)));
+  try{localStorage.setItem(BEST_KEY,JSON.stringify({best:Math.max(d.best,S.score),codex:[...set]}))}catch(e){}
+}
+function renderCodex(){
+  const d=loadSave();
+  $('codexCount').textContent=d.codex.length+'/8';
+  $('bestScore').textContent=d.best;
+  $('codexPips').innerHTML=BEASTS.map(b=>'<span class="pip '+(d.codex.includes(b.id)?'got':'')+'" title="'+b.name+'">'+b.icon+'</span>').join('');
+}
+function show(id){
+  ['screenIntro','screenPlay','screenOver'].forEach(k=>$(k).classList.toggle('on',k===id));
+}
+function toast(msg,ms=1900){
+  const el=$('toast');el.textContent=msg;el.classList.add('on');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),ms);
+}
+function say(who,txt){
+  const el=$('replyLine');el.innerHTML='<b>'+who+'</b>'+txt;
+}
+
+/* 剪纸皮影 SVG：同一种兽头轮廓 + 每种专属镂空徽记 */
+function beastSVG(kind,gold){
+  const col=gold?'#b87911':'#21110c';
+  const cut=gold?'#fff0be':'#f2dfb6';
+  let icon='',extra='';
+  const map={salary:'¥',marriage:'囍',house:'屋',kid:'娃',compare:'奖',child:'闹',packet:'包',work:'饼'};
+  const ch=map[kind]||'兽';
+  if(kind==='salary') extra='<circle cx="60" cy="68" r="19" fill="none" stroke="'+cut+'" stroke-width="3"/>';
+  if(kind==='marriage') extra='<path d="M32 22 Q40 4 50 20 M70 20 Q80 4 88 22" fill="none" stroke="'+col+'" stroke-width="6" stroke-linecap="round"/>';
+  if(kind==='house') extra='<path d="M26 28 L60 6 L94 28 Z" fill="'+col+'"/>';
+  if(kind==='kid') extra='<circle cx="60" cy="10" r="8" fill="'+col+'"/><circle cx="36" cy="14" r="5" fill="'+col+'"/><circle cx="84" cy="14" r="5" fill="'+col+'"/>';
+  if(kind==='compare') extra='<path d="M42 20 L60 2 L78 20 Z" fill="'+col+'"/>';
+  if(kind==='child') extra='<path d="M28 20 L34 4 L44 16 L58 2 L72 16 L84 4 L92 20" fill="'+col+'"/>';
+  if(kind==='packet') extra='<rect x="36" y="8" width="48" height="18" rx="3" fill="'+col+'"/>';
+  if(kind==='work') extra='<rect x="48" y="6" width="24" height="16" rx="2" fill="'+col+'"/><path d="M54 22 L60 30 L66 22" fill="'+col+'"/>';
+  return '<svg viewBox="0 0 120 116" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'+
+    extra+
+    '<path d="M22 42 L10 26 L32 32 L36 16 L48 30 Q60 25 72 30 L84 16 L88 32 L110 26 L98 42 '+
+    'Q106 54 102 68 L108 80 L94 80 Q96 104 60 110 Q24 104 26 80 L12 80 L18 68 Q14 54 22 42 Z" fill="'+col+'"/>'+
+    '<path d="M38 56 Q46 48 54 56 Q46 64 38 56 Z M66 56 Q74 48 82 56 Q74 64 66 56 Z" fill="'+cut+'"/>'+
+    '<circle cx="46" cy="56" r="2.6" fill="'+col+'"/><circle cx="74" cy="56" r="2.6" fill="'+col+'"/>'+
+    '<path d="M40 82 Q60 96 80 82 L76 92 Q60 102 44 92 Z" fill="'+cut+'"/>'+
+    '<path d="M48 84 L52 92 L56 84 M64 84 L68 92 L72 84" fill="'+col+'"/>'+
+    '<circle cx="60" cy="72" r="13" fill="'+cut+'" opacity=".92"/>'+
+    '<text x="60" y="78" text-anchor="middle" font-size="16" font-weight="700" font-family="serif" fill="'+col+'">'+ch+'</text>'+
+    '</svg>';
+}
+function decoySVG(kind){
+  if(kind==='fu') return '<svg viewBox="0 0 120 116" xmlns="http://www.w3.org/2000/svg"><path d="M60 6 L112 58 L60 110 L8 58 Z" fill="#b5261c"/><path d="M60 14 L104 58 L60 102 L16 58 Z" fill="none" stroke="#f6d78e" stroke-width="3"/><text x="60" y="72" text-anchor="middle" font-size="46" font-weight="700" font-family="serif" fill="#ffe8ae">福</text></svg>';
+  if(kind==='caishen') return '<svg viewBox="0 0 120 116" xmlns="http://www.w3.org/2000/svg"><path d="M26 42 Q60 8 94 42 L86 50 L34 50 Z" fill="#a37616"/><circle cx="60" cy="28" r="8" fill="#f6d78e"/><path d="M30 56 Q60 46 90 56 L94 108 L26 108 Z" fill="#c83224"/><circle cx="60" cy="76" r="20" fill="#f6d78e"/><text x="60" y="84" text-anchor="middle" font-size="22" font-weight="700" font-family="serif" fill="#a37616">财</text></svg>';
+  if(kind==='dumpling') return '<svg viewBox="0 0 120 116" xmlns="http://www.w3.org/2000/svg"><path d="M14 86 Q18 42 60 34 Q102 42 106 86 Q60 104 14 86 Z" fill="#f8ecd0" stroke="#8c4a22" stroke-width="3"/><path d="M26 74 Q60 92 94 74 M30 60 Q60 78 90 60 M40 46 Q60 60 80 46" fill="none" stroke="#c69b63" stroke-width="2.5"/><path d="M40 36 Q60 20 80 36" fill="none" stroke="#8c4a22" stroke-width="3"/></svg>';
+  return '<svg viewBox="0 0 120 116" xmlns="http://www.w3.org/2000/svg"><line x1="60" y1="0" x2="60" y2="22" stroke="#8c4a22" stroke-width="4"/><ellipse cx="60" cy="64" rx="34" ry="42" fill="#c83224" stroke="#8c4a22" stroke-width="3"/><ellipse cx="60" cy="64" rx="22" ry="34" fill="#f6d78e"/><text x="60" y="74" text-anchor="middle" font-size="28" font-weight="700" font-family="serif" fill="#a11e15">灯</text><path d="M52 106 L68 106 L64 116 L56 116 Z" fill="#e6b24c"/></svg>';
+}
+function initGrid(){
+  $('grid').innerHTML=Array.from({length:SLOT_N},(_,i)=>
+    '<button class="slot" data-i="'+i+'" aria-label="第 '+(i+1)+' 个窗格"><div class="bubble"></div><div class="puppet"></div></button>'
+  ).join('');
+  [...$('grid').children].forEach((el,i)=>el.addEventListener('pointerdown',(e)=>{e.preventDefault();hitSlot(i)}));
+}
+function slotEl(i){return $('grid').children[i]}
+function clearSlot(i){
+  const el=slotEl(i);S.entries[i]=null;
+  el.classList.remove('show','decoy','gold','hitflash');
+  el.querySelector('.bubble').textContent='';
+  el.querySelector('.puppet').innerHTML='';
+}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+
+function spawn(forceIdx){
+  const free=[];for(let i=0;i<SLOT_N;i++)if(!S.entries[i])free.push(i);
+  if(!free.length)return null;
+  const idx=(forceIdx!=null&&!S.entries[forceIdx])?forceIdx:free[Math.floor(Math.random()*free.length)];
+  const decoy=Math.random()<0.17;
+  let entry;
+  if(decoy){
+    const d=pick(DECOYS);
+    entry={kind:'decoy',id:d.id,name:d.name,q:d.q,bad:d.bad,t:0,life:2.5,svg:decoySVG(d.id)};
+  }else{
+    const b=pick(BEASTS),gold=Math.random()<0.07;
+    entry={kind:'beast',id:b.id,name:b.name+(gold?' · 金':'')+(S.zodiac>0?' · 灶':'') ,
+           q:pick(b.q),a:pick(b.a),gold:gold,t:0,life:Math.max(1.55,2.75-S.t*0.012)+(gold?-.25:0),
+           svg:beastSVG(b.id,gold||S.zodiac>0)};
+  }
+  S.entries[idx]=entry;
+  const el=slotEl(idx);
+  el.classList.toggle('decoy',decoy);
+  el.classList.toggle('gold',!!entry.gold);
+  el.querySelector('.bubble').textContent=entry.q;
+  el.querySelector('.puppet').innerHTML=entry.svg;
+  el.classList.add('show');
+  return {idx,entry};
+}
+function burst(x,y,n,color){
+  for(let k=0;k<n;k++){
+    const a=Math.random()*Math.PI*2,sp=1.4+Math.random()*4.4;
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.2,life:1,col:color,sz:2+Math.random()*3.5});
+  }
+  if(parts.length>260)parts.splice(0,parts.length-260);
+}
+function slotCenter(i){
+  const r=slotEl(i).getBoundingClientRect(),sr=$('stage').getBoundingClientRect();
+  return {x:r.left-sr.left+r.width/2,y:r.top-sr.top+r.height*.62};
+}
+function firecracker(){
+  const sr=$('stage').getBoundingClientRect();
+  for(let k=0;k<8;k++)burst(Math.random()*sr.width,sr.height*(.2+Math.random()*.6),12,pick(['#ffd066','#e85436','#fff2c0','#e6b24c']));
+  beep('boom');
+}
+function beep(type){
+  if(!S.sound)return;
+  try{
+    if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime;
+    if(type==='hit'){
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.type='triangle';o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(260,t+.09);
+      g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13);
+    }else if(type==='bad'||type==='boom'){
+      const len=type==='boom'?.26:.14,sr=ac.sampleRate,buf=ac.createBuffer(1,Math.floor(sr*len),sr),d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);
+      const src=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter();
+      src.buffer=buf;f.type='lowpass';f.frequency.value=type==='boom'?1400:900;
+      g.gain.value=type==='boom'?.22:.16;
+      src.connect(f).connect(g).connect(ac.destination);src.start(t);
+    }
+  }catch(e){}
+}
+function hitSlot(i){
+  if(S.phase!=='play')return;
+  const e=S.entries[i];if(!e)return;
+  const c=slotCenter(i),el=slotEl(i);
+  el.classList.add('hitflash');
+  setTimeout(()=>el.classList.remove('hitflash'),280);
+  if(e.kind==='decoy'){
+    S.oil=Math.max(0,S.oil-12);S.combo=0;
+    burst(c.x,c.y,10,'#6b9b78');beep('bad');
+    say('误伤了',e.bad+'（灯油 −12）');
+    toast('别打自己人！'+e.bad,1400);
+  }else{
+    S.combo++;
+    S.maxCombo=Math.max(S.maxCombo,S.combo);
+    S.killed++;S.species[e.id]=true;
+    const mult=1+Math.min(5,Math.floor(S.combo/3))*.25;
+    let gain=Math.round(100*mult*(e.gold?2:1));
+    S.score+=gain;
+    S.oil=Math.min(MAX_OIL,S.oil+(S.zodiac>0?6:2));
+    burst(c.x,c.y,e.gold?24:14,e.gold?'#ffd76a':'#e85736');beep('hit');
+    S.quotes.push({q:e.q,a:e.a,name:e.name});
+    if(S.quotes.length>12)S.quotes.shift();
+    say(e.name+'被怼回去了','「'+e.a+'」 +'+gain);
+    if(S.combo>0&&S.combo%8===0){
+      S.score+=200;firecracker();toast('爆竹连响！连击 '+S.combo+'，额外 +200',1800);
+    }else if(Object.keys(S.species).length===8&&!S.allEightShown){
+      S.allEightShown=true;S.score+=500;firecracker();
+      toast('集齐八兽！解锁「春联护体」+500',2200);
+    }
+  }
+  clearSlot(i);
+  syncHUD();
+  if(S.oil<=0)finish(false);
+}
+function syncHUD(){
+  $('hudTime').textContent=Math.max(0,S.left).toFixed(1);
+  $('hudScore').textContent=S.score;
+  $('hudOilTxt').textContent=Math.ceil(S.oil);
+  const f=$('hudOil');f.style.width=Math.max(0,S.oil)+'%';f.classList.toggle('low',S.oil<35);
+  $('hudKind').textContent='已怼回 '+S.killed+' 只年兽';
+  $('hudCombo').textContent=S.combo>=2?'连击 ×'+S.combo:'';
+}
+function startGame(){
+  S.phase='play';S.t=0;S.left=ROUND_SEC;S.score=0;S.combo=0;S.maxCombo=0;
+  S.oil=MAX_OIL;S.killed=0;S.species={};S.quotes=[];S.spawnCd=.25;
+  S.goldBurst=0;S.zodiac=0;S.allEightShown=false;S.lastTs=0;parts.length=0;
+  for(let i=0;i<SLOT_N;i++)clearSlot(i);
+  show('screenPlay');
+  syncHUD();
+  say('灯影台','开戏！点年兽怼回去，别碰福字和财神。');
+  resizeCanvas();
+  if(!running){running=true;requestAnimationFrame(tick)}
+}
+function finish(win){
+  if(S.phase!=='play')return;
+  S.phase='over';
+  for(let i=0;i<SLOT_N;i++)clearSlot(i);
+  writeSave();renderCodex();
+  let title=TITLES[0];
+  for(const t of TITLES)if(S.score>=t.min)title=t;
+  if(Object.keys(S.species).length===8&&S.score<8000){title={name:'春联护体·全图鉴',note:'八只年兽一个不落，全被怼回去了'}}
+  $('overHead').textContent=win?'守岁成功 · 灯没灭':'灯油熬干 · 提前散场';
+  $('overTitle').textContent=title.name;
+  $('stScore').textContent=S.score;
+  $('stCombo').textContent=S.maxCombo;
+  $('stKilled').textContent=S.killed;
+  $('stKinds').textContent=Object.keys(S.species).length+'/8';
+  const recent=S.quotes.slice(-5).reverse();
+  $('quotes').innerHTML=recent.length?recent.map(x=>'<div class="q"><b>'+x.name+'：</b>「'+x.q+'」→「'+x.a+'」</div>').join(''):'<div class="q">这一局没跟年兽交手，明年再守吧。</div>';
+  show('screenOver');
+}
+/* 背景灯箱 + 粒子 */
+let bgCtx=null,fxCtx=null,dpr=1,W=0,H=0;
+function resizeCanvas(){
+  const st=$('stage'),r=st.getBoundingClientRect();
+  if(r.width<10||r.height<10)return;
+  dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;
+  [ $('bg'),$('fx') ].forEach(c=>{
+    c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);
+  });
+  bgCtx=$('bg').getContext('2d');fxCtx=$('fx').getContext('2d');
+  bgCtx.setTransform(dpr,0,0,dpr,0,0);fxCtx.setTransform(dpr,0,0,dpr,0,0);
+  drawBG();
+}
+function drawBG(){
+  if(!bgCtx)return;
+  const g=bgCtx.createRadialGradient(W/2,H*.4,10,W/2,H*.45,Math.max(W,H)*.75);
+  g.addColorStop(0,'#ffe7ad');g.addColorStop(.55,'#ebc483');g.addColorStop(1,'#c58a4e');
+  bgCtx.fillStyle=g;bgCtx.fillRect(0,0,W,H);
+  // 顶部帘幕与流苏剪影
+  bgCtx.fillStyle='rgba(120,26,18,.86)';
+  bgCtx.fillRect(0,0,W,10);
+  for(let x=14;x<W;x+=32){
+    bgCtx.beginPath();bgCtx.moveTo(x-9,10);bgCtx.quadraticCurveTo(x,26,x+9,10);bgCtx.closePath();bgCtx.fill();
+    bgCtx.fillRect(x-1,14,2,7);
+  }
+  // 两侧灯笼剪影
+  [W*.08,W*.92].forEach((x,idx)=>{
+    const y=24+idx*4,sc=Math.min(1,W/390);
+    bgCtx.save();bgCtx.translate(x,y);bgCtx.scale(sc,sc);
+    bgCtx.fillStyle='rgba(150,28,20,.32)';
+    bgCtx.beginPath();bgCtx.ellipse(0,22,15,19,0,0,Math.PI*2);bgCtx.fill();
+    bgCtx.fillRect(-7,43,14,3);bgCtx.fillRect(-1,46,2,12);
+    bgCtx.restore();
+  });
+  // 纸纹噪点（固定伪随机，不闪）
+  bgCtx.fillStyle='rgba(90,45,20,.045)';
+  let seed=12345;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  for(let i=0;i<Math.min(700,W*H/140);i++)bgCtx.fillRect(rnd()*W,rnd()*H,1.4,1.4);
+}
+function drawFX(dt){
+  if(!fxCtx)return;
+  fxCtx.clearRect(0,0,W,H);
+  for(let i=parts.length-1;i>=0;i--){
+    const p=parts[i];p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.vy+=.18*dt*60;p.life-=dt*1.4;
+    if(p.life<=0){parts.splice(i,1);continue}
+    fxCtx.globalAlpha=Math.max(0,p.life);fxCtx.fillStyle=p.col;
+    fxCtx.beginPath();fxCtx.arc(p.x,p.y,p.sz,0,Math.PI*2);fxCtx.fill();
+  }
+  fxCtx.globalAlpha=1;
+}
+function tick(ts){
+  requestAnimationFrame(tick);
+  if(!S.lastTs)S.lastTs=ts;
+  const dt=Math.min(.05,(ts-S.lastTs)/1000);S.lastTs=ts;
+  drawFX(dt);
+  if(S.phase!=='play')return;
+  S.t+=dt;S.left-=dt;
+  if(S.zodiac>0)S.zodiac=Math.max(0,S.zodiac-dt);
+  if(S.zodiac>0&&Math.random()<dt*2.2){
+    const active=[];for(let i=0;i<SLOT_N;i++)if(S.entries[i]&&S.entries[i].kind==='beast')active.push(i);
+    if(active.length)hitSlot(active[0]);
+  }
+  S.spawnCd-=dt;
+  if(S.spawnCd<=0){
+    spawn();
+    const pace=Math.max(.52,.98-S.t*.010);
+    S.spawnCd=pace*(.85+Math.random()*.3);
+  }
+  for(let i=0;i<SLOT_N;i++){
+    const e=S.entries[i];if(!e)continue;
+    e.t+=dt;
+    if(e.t>=e.life){
+      if(e.kind==='beast'){
+        S.oil=Math.max(0,S.oil-(S.zodiac>0?0:7));S.combo=0;
+        if(S.zodiac<=0)say('年兽溜了','「'+e.q+'」没接住，灯油 −7');
+      }
+      clearSlot(i);syncHUD();
+      if(S.oil<=0){finish(false);return}
+    }
+  }
+  syncHUD();
+  if(S.left<=0){S.left=0;syncHUD();finish(true)}
+}
+
+/* 海报：1080×1350 过年免疫证 */
+function wrapLines(ctx,txt,maxW,maxLines){
+  const lines=[];let cur='';
+  for(const ch of txt){
+    if(ctx.measureText(cur+ch).width>maxW&&cur){
+      // 避头点：标点不落行首
+      if('。，！？；：、」』）'.includes(ch)&&cur.length>1){
+        lines.push(cur.slice(0,-1));cur=cur.slice(-1)+ch;
+      }else{lines.push(cur);cur=ch}
+    }else cur+=ch;
+  }
+  if(cur)lines.push(cur);
+  if(lines.length>maxLines){
+    lines.length=maxLines;lines[maxLines-1]=lines[maxLines-1].slice(0,-1)+'…';
+  }
+  return lines;
+}
+function buildPoster(){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;
+  const x=c.getContext('2d');
+  const g=x.createRadialGradient(W/2,380,40,W/2,560,900);
+  g.addColorStop(0,'#fff1d0');g.addColorStop(.65,'#f0d6a4');g.addColorStop(1,'#d9ac6c');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  // 剪纸花边
+  x.strokeStyle='#9e1f16';x.lineWidth=10;x.strokeRect(36,36,W-72,H-72);
+  x.lineWidth=3;x.strokeRect(56,56,W-112,H-112);
+  x.fillStyle='rgba(158,31,22,.12)';
+  for(let i=0;i<14;i++){
+    x.beginPath();x.arc(96+i*66,80,10,0,Math.PI*2);x.fill();
+    x.beginPath();x.arc(96+i*66,H-80,10,0,Math.PI*2);x.fill();
+  }
+  // 顶部灯笼
+  x.save();x.translate(W/2,132);
+  x.fillStyle='#8c1d14';x.fillRect(-3,-66,6,24);
+  x.fillStyle='#b5261c';x.beginPath();x.ellipse(0,0,36,42,0,0,Math.PI*2);x.fill();
+  x.strokeStyle='#f6d78e';x.lineWidth=3;
+  x.beginPath();x.ellipse(0,0,36,42,0,0,Math.PI*2);x.stroke();
+  x.beginPath();x.ellipse(0,0,18,42,0,0,Math.PI*2);x.stroke();
+  x.fillStyle='#f6d78e';x.fillRect(-22,-46,44,9);x.fillRect(-22,37,44,9);
+  x.fillStyle='#8c1d14';x.fillRect(-3,46,6,22);
+  x.fillStyle='#e6b24c';for(let t=-9;t<=9;t+=6)x.fillRect(t-1,68,2,16);
+  x.restore();
+  x.textAlign='center';x.fillStyle='#9e1f16';
+  x.font='bold 78px "Songti SC","SimSun",serif';x.fillText('过年免疫证',W/2,278);
+  x.font='24px "Songti SC","SimSun",serif';x.fillStyle='#6d452e';
+  x.fillText('皮影守岁 · 年兽退散局  |  '+ISSUE_DATE+'  |  NO.PS-'+String(S.score).padStart(5,'0'),W/2,326);
+  // 称号框
+  let title=TITLES[0];for(const t of TITLES)if(S.score>=t.min)title=t;
+  if(Object.keys(S.species).length===8&&S.score<8000)title={name:'春联护体·全图鉴',note:'八只年兽一个不落'};
+  x.fillStyle='rgba(158,31,22,.92)';x.fillRect(140,362,W-280,96);
+  x.strokeStyle='#e6b24c';x.lineWidth=3;x.strokeRect(148,370,W-296,80);
+  x.fillStyle='#ffe8b6';x.font='bold 48px "Songti SC","SimSun",serif';
+  x.fillText('称号 · '+title.name,W/2,424);
+  // 四项数据
+  const data=[['总分',String(S.score)],['最高连击',String(S.maxCombo)],['怼退年兽',String(S.killed)+' 只'],['图鉴',Object.keys(S.species).length+'/8']];
+  data.forEach((d,i)=>{
+    const bx=120+(i%2)*430,by=490+Math.floor(i/2)*132;
+    x.fillStyle='rgba(255,250,235,.62)';x.fillRect(bx,by,410,112);
+    x.strokeStyle='rgba(158,31,22,.5)';x.lineWidth=2;x.strokeRect(bx,by,410,112);
+    x.textAlign='left';x.fillStyle='#6d452e';x.font='24px "Songti SC","SimSun",serif';
+    x.fillText(d[0],bx+28,by+42);
+    x.fillStyle='#9e1f16';x.font='bold 48px "Songti SC","SimSun",serif';
+    x.fillText(d[1],bx+28,by+94);
+  });
+  // 年兽图鉴
+  x.textAlign='center';x.fillStyle='#9e1f16';x.font='bold 30px "Songti SC","SimSun",serif';
+  x.fillText('八兽图鉴',W/2,802);
+  const got=loadSave().codex;
+  BEASTS.forEach((b,i)=>{
+    const bx=132+(i%4)*212,by=832+Math.floor(i/4)*84;
+    const on=got.includes(b.id);
+    x.fillStyle=on?'#9e1f16':'rgba(120,70,40,.15)';
+    x.beginPath();x.arc(bx,by+22,24,0,Math.PI*2);x.fill();
+    x.fillStyle=on?'#ffe8b6':'#8c6a50';x.font='bold 24px "Songti SC","SimSun",serif';
+    x.fillText(b.icon,bx,by+30);
+    x.fillStyle=on?'#9e1f16':'#8c6a50';x.font='20px "Songti SC","SimSun",serif';
+    x.fillText(b.name,bx,by+64);
+  });
+  // 神回复摘录
+  let quote=S.quotes.length?('「'+S.quotes[S.quotes.length-1].q+'」→『'+S.quotes[S.quotes.length-1].a+'』'):'「工资多少啊？」→『刚够给您的提问交咨询费』';
+  x.fillStyle='rgba(255,250,235,.68)';x.fillRect(110,1014,W-220,142);
+  x.strokeStyle='rgba(158,31,22,.45)';x.setLineDash([8,6]);x.lineWidth=2;x.strokeRect(110,1014,W-220,142);x.setLineDash([]);
+  x.fillStyle='#6d452e';x.font='23px "Songti SC","SimSun",serif';
+  const ql=wrapLines(x,'本局最响亮的一句：'+quote,W-280,3);
+  ql.forEach((ln,i)=>x.fillText(ln,W/2,1054+i*36));
+  // 印章（固定区域，不压正文）
+  x.save();x.translate(900,1190);x.rotate(-.16);
+  x.strokeStyle='#b5261c';x.lineWidth=6;x.strokeRect(-82,-42,164,84);
+  x.fillStyle='#b5261c';x.font='bold 34px "Songti SC","SimSun",serif';
+  x.fillText('免疫认证',0,12);x.restore();
+  x.textAlign='left';x.fillStyle='#6d452e';x.font='22px "Songti SC","SimSun",serif';
+  x.fillText(title.note,120,1178);
+  x.font='20px "Songti SC","SimSun",serif';
+  x.fillText('https://hulinkang9527.github.io/daily-mini-apps/2026-12-27.html',120,1218);
+  x.font='22px "Songti SC","SimSun",serif';
+  x.fillText('把这张证发给你过年最怕的那个人',120,1258);
+  return c.toDataURL('image/png');
+}
+function shareText(){
+  let title=TITLES[0];for(const t of TITLES)if(S.score>=t.min)title=t;
+  return '我在《皮影守岁 · 年兽退散局》怼退了 '+S.killed+' 只过年年兽，最高连击 '+S.maxCombo+'，拿下「'+title.name+'」称号，守岁灯没灭！今年亲戚再问工资，我把免疫证甩过去 → https://hulinkang9527.github.io/daily-mini-apps/2026-12-27.html';
+}
+function copyShare(){
+  const txt=shareText();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>toast('战报已复制，发群里吧！'),()=>fallbackCopy(txt));
+  }else fallbackCopy(txt);
+}
+function fallbackCopy(txt){
+  const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');toast('战报已复制，发群里吧！')}catch(e){toast('复制失败，请手动长按选中')}
+  ta.remove();
+}
+
+/* 事件绑定 */
+$('btnStart').addEventListener('click',startGame);
+$('btnAgain').addEventListener('click',startGame);
+$('btnHome').addEventListener('click',()=>{
+  if(S.phase==='play')finish(false);
+  S.phase='intro';show('screenIntro');renderCodex();
+});
+$('btnSound').addEventListener('click',()=>{
+  S.sound=!S.sound;$('btnSound').textContent='音效：'+(S.sound?'开':'关');
+});
+$('brand').addEventListener('click',()=>{
+  const now=Date.now();S.brandClicks=S.brandClicks.filter(t=>now-t<3000);S.brandClicks.push(now);
+  if(S.brandClicks.length>=5){
+    S.brandClicks=[];
+    if(S.phase==='play'){
+      S.zodiac=5;S.oil=MAX_OIL;syncHUD();firecracker();
+      toast('灶王爷上身！5 秒自动怼年兽，灯油回满',2200);
+    }else{
+      toast('灶王爷说：先点灯开戏，再替你出手',1800);
+    }
+  }
+});
+$('btnPoster').addEventListener('click',()=>{
+  S.posterURL=buildPoster();$('posterImg').src=S.posterURL;$('modal').classList.add('on');
+});
+$('btnModalClose').addEventListener('click',()=>$('modal').classList.remove('on'));
+$('modal').addEventListener('click',(e)=>{if(e.target===$('modal'))$('modal').classList.remove('on')});
+$('btnDownload').addEventListener('click',()=>{
+  const a=document.createElement('a');a.href=S.posterURL||buildPoster();a.download='皮影守岁-过年免疫证-'+ISSUE_DATE+'.png';a.click();
+});
+$('btnCopy').addEventListener('click',copyShare);
+document.addEventListener('keydown',(e)=>{
+  if(S.phase==='play'&&e.key>='1'&&e.key<='6'){e.preventDefault();hitSlot(+e.key-1)}
+  if(e.key==='Escape')$('modal').classList.remove('on');
+});
+window.addEventListener('resize',()=>{resizeCanvas();if(!firstPaintDone){firstPaintDone=true}});
+
+initGrid();renderCodex();
+resizeCanvas();
+window.__ps={S,spawn,hitSlot,startGame,finish,buildPoster,shareText,beastSVG,decoySVG,BEASTS,DECOYS,TITLES};
+})();
+</script>
+</body>
+</html>
