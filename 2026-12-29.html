@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>蓝晒家谱 · 三姑六婆称呼机</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230e3c6b'/%3E%3Cpath d='M32 12v14M16 40V26h32v14M16 40h32' stroke='%23eaf4ff' stroke-width='3' fill='none'/%3E%3Ccircle cx='32' cy='12' r='5' fill='%23eaf4ff'/%3E%3Ccircle cx='16' cy='44' r='4' fill='%23eaf4ff'/%3E%3Ccircle cx='48' cy='44' r='4' fill='%23eaf4ff'/%3E%3C/svg%3E">
+<style>
+:root{--blue:#0e3c6b;--blue2:#123f70;--blue3:#092948;--ink:#eaf4ff;--dim:#a9c9e8;--line:rgba(224,242,255,.34);--gold:#f3d492;--seal:#d96b5c;--card:rgba(255,255,255,.055)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{min-height:100vh;background:var(--blue);color:var(--ink);font-family:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;line-height:1.6;overflow-x:hidden;
+  background-image:radial-gradient(ellipse at 20% 8%,rgba(255,255,255,.10),transparent 52%),radial-gradient(ellipse at 88% 92%,rgba(0,0,0,.25),transparent 55%),repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 1px,transparent 1px 5px),repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 1px,transparent 1px 6px);}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;box-shadow:inset 0 0 90px rgba(3,20,40,.55);border:8px solid rgba(234,244,255,.13)}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 54px;position:relative;z-index:2}
+header{padding:6px 0 14px;text-align:center;border-bottom:1px double var(--line);margin-bottom:16px}
+.kicker{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.24em;color:var(--dim);text-transform:uppercase}
+h1{margin:6px 0 2px;font-size:clamp(19px,4.7vw,30px);letter-spacing:.04em;font-weight:700;color:#fff;text-shadow:0 0 18px rgba(190,225,255,.24);cursor:pointer;user-select:none;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px}
+h1 .sun{font-size:.72em;color:var(--gold)}
+.sub{font-size:13px;color:var(--dim);margin:0}
+.sexbar{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sexbar .lb{font-size:12px;color:var(--dim)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.04)}
+.seg button{min-height:44px;padding:0 18px;border:0;background:transparent;color:var(--dim);font-family:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--blue3);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:15px 14px;margin-bottom:14px;position:relative}
+.card::before{content:"";position:absolute;inset:4px;border:1px dashed rgba(234,244,255,.12);border-radius:5px;pointer-events:none}
+.card-t{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.16em;color:var(--gold);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card-t span.r{color:var(--dim);letter-spacing:.06em}
+.pathbox{display:flex;gap:8px;align-items:stretch}
+input#path{flex:1;min-width:0;min-height:50px;padding:0 12px;background:rgba(4,26,49,.55);border:1px solid var(--line);border-radius:6px;color:#fff;font-family:inherit;font-size:17px;letter-spacing:.04em;outline:none}
+input#path:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(243,212,146,.16)}
+.btn{min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:6px;background:rgba(234,244,255,.10);color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s}
+.btn:hover{background:rgba(234,244,255,.18)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--gold);color:var(--blue3);border-color:var(--gold);font-weight:700}
+.btn.primary:hover{background:#f8e2b4}
+.btn.sm{min-height:44px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.actrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.group{margin-top:12px}
+.glabel{font-size:11px;color:var(--dim);font-family:ui-monospace,Consolas,monospace;letter-spacing:.12em;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:5px;background:rgba(255,255,255,.035);color:var(--ink);font-family:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:3px}
+.chip:hover,.chip:active{background:rgba(234,244,255,.16);border-color:var(--gold)}
+.chip .plus{color:var(--gold);font-family:ui-monospace,monospace;font-size:12px}
+.hint{font-size:12px;color:var(--dim);margin:10px 0 0}
+#result{display:none}
+#result.on{display:block}
+.hero{text-align:center;padding:10px 4px 12px;border-bottom:1px solid var(--line)}
+.badge{display:inline-block;font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.12em;color:var(--gold);border:1px solid rgba(243,212,146,.45);padding:2px 9px;border-radius:999px;margin-bottom:6px}
+.term{font-size:clamp(38px,10vw,62px);line-height:1.2;font-weight:700;color:#fff;letter-spacing:.1em;text-shadow:0 0 22px rgba(190,225,255,.35);word-break:break-all}
+.alt{font-size:13px;color:var(--dim);margin-top:4px;min-height:20px}
+.meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:12px;color:var(--ink);border:1px solid var(--line);padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.05)}
+.canvaswrap{margin:14px 0 6px;border:1px solid var(--line);border-radius:6px;background:rgba(4,26,49,.42);overflow:hidden}
+#tree{display:block;width:100%;height:auto}
+.kv{border-top:1px dashed var(--line);padding:12px 2px 4px}
+.kv .k{font-family:ui-monospace,Consolas,monospace;font-size:11px;letter-spacing:.14em;color:var(--gold);margin-bottom:3px}
+.kv .v{font-size:15px;color:#f4f9ff}
+.kv .v.big{font-size:19px;font-weight:700;letter-spacing:.05em}
+.kv .small{font-size:12px;color:var(--dim);margin-top:3px}
+.resbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.defense{display:none;margin-top:10px;border:1px solid rgba(217,107,92,.6);background:rgba(217,107,92,.12);border-radius:6px;padding:9px 11px;font-size:13px;color:#ffd9cf}
+.defense.on{display:block}
+.defense b{color:#ff9e8c}
+#eggbar{display:none;margin-top:8px;font-size:12px;color:var(--gold);text-align:center}
+#eggbar.on{display:block}
+.recent{font-size:13px}
+.rlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ritem{min-height:44px;padding:0 11px;border:1px solid var(--line);border-radius:5px;background:rgba(255,255,255,.04);color:var(--ink);font-family:inherit;font-size:13px;cursor:pointer}
+.ritem:hover{border-color:var(--gold)}
+footer{text-align:center;font-size:11px;color:var(--dim);font-family:ui-monospace,Consolas,monospace;letter-spacing:.08em;padding-top:8px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,180%);background:var(--ink);color:var(--blue3);padding:10px 18px;border-radius:6px;font-size:14px;font-weight:700;z-index:20;transition:transform .25s;max-width:90vw;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.35)}
+#toast.on{transform:translate(-50%,0)}
+@media(max-width:420px){.pathbox{flex-wrap:wrap}.pathbox input{flex-basis:100%}.pathbox .btn{flex:1}.actrow .btn{flex:1;min-width:calc(50% - 4px)}h1 .sun{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">CYANOTYPE KINSHIP ARCHIVE · NO.29</div>
+  <h1 id="title"><span class="sun">☼</span>蓝晒家谱 · 三姑六婆称呼机<span class="sun">☼</span></h1>
+  <p class="sub">把关系一层层拼出来，今年过年再也不怕叫错人</p>
+  <div class="sexbar">
+    <span class="lb">我是</span>
+    <div class="seg" id="sexSeg"><button class="on" data-sex="m">男生</button><button data-sex="f">女生</button></div>
+    <span class="lb">· 称谓会自动跟着变</span>
+  </div>
+</header>
+
+<div class="card">
+  <p class="card-t">01 · 关系拼接台 <span class="r">点词块追加「的…」</span></p>
+  <div class="pathbox">
+    <input id="path" value="我爸的姐姐的儿子" placeholder="例如：我妈的兄弟的儿子" autocomplete="off" spellcheck="false">
+    <button class="btn primary" id="goBtn">查称呼</button>
+  </div>
+  <div class="actrow">
+    <button class="btn sm" id="backBtn">← 退一步</button>
+    <button class="btn sm" id="clearBtn">清空重拼</button>
+    <button class="btn sm" id="randBtn">🎲 随机一条</button>
+  </div>
+  <div class="group"><div class="glabel">往上一辈 / 长辈</div><div class="chips" id="chipsUp"></div></div>
+  <div class="group"><div class="glabel">平辈 / 另一半</div><div class="chips" id="chipsSame"></div></div>
+  <div class="group"><div class="glabel">往下一辈 / 晚辈</div><div class="chips" id="chipsDown"></div></div>
+  <p class="hint">小提示：称呼里「堂 / 表」「伯 / 叔」「哥 / 弟」常取决于排行与年龄，结果会给出备选与开关。</p>
+</div>
+
+<div class="card" id="result">
+  <p class="card-t">02 · 家谱鉴定结果 <span class="r" id="resNo">ARCHIVE #001</span></p>
+  <div class="hero">
+    <div class="badge" id="kind">旁系血亲</div>
+    <div class="term" id="term">表哥</div>
+    <div class="alt" id="alt"></div>
+    <div class="alt" id="note" style="font-size:12px;color:var(--gold);min-height:0"></div>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div class="canvaswrap"><canvas id="tree" width="720" height="220"></canvas></div>
+  <div class="kv"><div class="k">反向称呼 · TA 该怎么叫你</div><div class="v big" id="rev">表弟 / 表妹</div><div class="small" id="revTip"></div></div>
+  <div class="kv"><div class="k">开口不尬 · 拜年话术</div><div class="v" id="speech"></div></div>
+  <div class="defense" id="defense"><b>催婚防御已开启：</b><span id="defTxt"></span></div>
+  <div class="resbtns">
+    <button class="btn primary" id="posterBtn">🖼 生成称呼速查卡</button>
+    <button class="btn" id="copyBtn">复制转发语</button>
+    <button class="btn" id="ageBtn">TA 比你大 / 小：自动</button>
+  </div>
+</div>
+
+<div class="card">
+  <p class="card-t">03 · 过年高频速查 <span class="r">点一下直接查</span></p>
+  <div class="chips" id="quick"></div>
+</div>
+
+<div class="card">
+  <p class="card-t">04 · 最近鉴定 <span class="r" id="badgeTxt">已鉴定 0 种称谓</span></p>
+  <div class="recent"><div class="rlist" id="recentList"><span class="hint">还没有记录，先拼一条关系吧</span></div></div>
+  <div id="eggbar">☼ 家族外交官徽章已点亮：集齐 10 种不同称谓</div>
+</div>
+
+<footer>蓝晒工艺 · 单文件离线可用 · 关系链仅在本地计算</footer>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var ISSUE_DATE='2026-12-29';
+var BASE='https://hulinkang9527.github.io/daily-mini-apps/'+ISSUE_DATE+'.html';
+var $=function(id){return document.getElementById(id)};
+var toastT=null;
+function toast(s){var el=$('toast');el.textContent=s;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('on')},2400)}
+function rng(seed){var a=seed>>>0;return function(){a+=0x6D2B79F5;var t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+
+/* ---- 词表：把中文亲属词拆成原子步骤 ---- */
+var ATOM={
+  F:['爸','爸爸','父亲','老爸','爹'],
+  M:['妈','妈妈','母亲','老妈','娘'],
+  // 复合 grandparents 直接展开为原子 F/M 链
+  OB:['哥哥','哥','兄'], LB:['弟弟','弟'],
+  OS:['姐姐','姐'], LS:['妹妹','妹'],
+  S:['儿子','儿'], D:['女儿','闺女'],
+  H:['老公','丈夫','先生'], W:['老婆','妻子','媳妇']
+};
+var DICT={};
+Object.keys(ATOM).forEach(function(k){ATOM[k].forEach(function(w){DICT[w]=[k]})});
+DICT['爷爷']=['F','F'];DICT['祖父']=['F','F'];DICT['爷']=['F','F'];
+DICT['奶奶']=['F','M'];DICT['祖母']=['F','M'];DICT['婆']=['F','M'];
+DICT['外公']=['M','F'];DICT['姥爷']=['M','F'];DICT['外祖父']=['M','F'];
+DICT['外婆']=['M','M'];DICT['姥姥']=['M','M'];DICT['外祖母']=['M','M'];
+DICT['伯伯']=['FB','older'];DICT['伯父']=['FB','older'];DICT['大伯']=['FB','older'];
+DICT['叔叔']=['FB','younger'];DICT['叔父']=['FB','younger'];DICT['小叔']=['FB','younger'];
+DICT['姑姑']=['FS'];DICT['姑妈']=['FS'];DICT['姑母']=['FS'];DICT['姑']=['FS'];
+DICT['舅舅']=['MB'];DICT['舅父']=['MB'];DICT['舅']=['MB'];
+DICT['姨妈']=['MS'];DICT['姨母']=['MS'];DICT['姨']=['MS'];DICT['阿姨']=['MS'];
+DICT['孙女']=['S','D'];DICT['孙子']=['S','S'];DICT['外孙']=['D','S'];DICT['外孙女']=['D','D'];
+DICT['侄子']=['OB','S'];DICT['侄女']=['OB','D'];
+DICT['外甥']=['OS','S'];DICT['外甥女']=['OS','D'];
+DICT['表哥']=['COUSIN','m','表'];DICT['表弟']=['COUSIN','m','表'];
+DICT['表姐']=['COUSIN','f','表'];DICT['表妹']=['COUSIN','f','表'];
+DICT['堂哥']=['PCOUSIN','m','堂'];DICT['堂弟']=['PCOUSIN','m','堂'];
+DICT['堂姐']=['PCOUSIN','f','堂'];DICT['堂妹']=['PCOUSIN','f','堂'];
+
+/* ---- 虚拟家谱：节点 + 父母/子女/配偶 ---- */
+function Family(egoGender){
+  var seq=0;
+  function node(g,order){return{id:'n'+(++seq),g:g||'u',order:order||2,parents:[],children:[],spouse:null,tag:null,vague:false}}
+  var ego=node('u',2);ego.g=egoGender;ego.isEgo=true;
+  function par(n,which){
+    var idx=which==='F'?0:1;
+    if(!n.parents[idx]){
+      var p=node(which==='F'?'m':'f',2);
+      n.parents[idx]=p;p.children.push(n);
+      if(n.spouse&&n.spouse.parents[idx]){p.spouse=n.spouse.parents[idx];n.spouse.parents[idx].spouse=p}
+    }
+    return n.parents[idx];
+  }
+  function kid(n,g,relOrder){
+    var c=node(g,n.children.length+1);
+    c.parents[0]=n;n.children.push(c);
+    if(n.spouse){c.parents[1]=n.spouse;n.spouse.children.push(c)}
+    if(relOrder)c.order=n.order+relOrder;
+    return c;
+  }
+  function sib(n,g,older){
+    var p=n.parents[0]||par(n,'F');
+    if(!n.parents[1])par(n,'M');
+    var c=kid(p,g,older?-1:1);
+    c.order=n.order+(older?-1:1);
+    c.parents[1]=n.parents[1];n.parents[1].children.push(c);
+    return c;
+  }
+  function spouse(n,g){
+    if(n.spouse)return n.spouse;
+    var s=node(g,2);n.spouse=s;s.spouse=n;
+    return s;
+  }
+  function allAncestors(n){
+    var out=[],seen={},q=[{node:n,path:[n]}];
+    seen[n.id]=true;
+    while(q.length){
+      var cur=q.shift(),d=cur.path.length-1;
+      out.push({id:cur.node.id,node:cur.node,dist:d,path:cur.path});
+      cur.node.parents.forEach(function(p){
+        if(p&&!seen[p.id]){seen[p.id]=true;q.push({node:p,path:cur.path.concat([p])})}
+      });
+    }
+    return out;
+  }
+  function ancestors(n){return allAncestors(n).map(function(x){return x.node})}
+  return {ego:ego,par:par,kid:kid,sib:sib,spouse:spouse,ancestors:ancestors,allAncestors:allAncestors,node:node};
+}
+
+function step(fam,cur,code,arg1,arg2){
+  switch(code){
+    case 'F':return fam.par(cur,'F');
+    case 'M':return fam.par(cur,'M');
+    case 'OB':return fam.sib(cur,'m',true);
+    case 'LB':return fam.sib(cur,'m',false);
+    case 'OS':return fam.sib(cur,'f',true);
+    case 'LS':return fam.sib(cur,'f',false);
+    case 'S':return fam.kid(cur,'m');
+    case 'D':return fam.kid(cur,'f');
+    case 'H':return fam.spouse(cur,'m');
+    case 'W':return fam.spouse(cur,'f');
+    case 'FB':return fam.sib(fam.par(cur,'F'),'m',arg1==='older');
+    case 'FS':return fam.sib(fam.par(cur,'F'),'f',false);
+    case 'MB':return fam.sib(fam.par(cur,'M'),'m',false);
+    case 'MS':return fam.sib(fam.par(cur,'M'),'f',false);
+    case 'COUSIN':{var c=fam.sib(fam.par(cur,'F'),'f',false);var k=fam.kid(c,arg1);k.tag=arg2;k.vague=true;return k}
+    case 'PCOUSIN':{var c2=fam.sib(fam.par(cur,'F'),'m',true);var k2=fam.kid(c2,arg1);k2.tag=arg2;k2.vague=true;return k2}
+  }
+  return cur;
+}
+
+/* ---- 解析路径 ---- */
+function parsePath(text){
+  var s=String(text||'').replace(/\s+/g,'');
+  if(s.indexOf('我')!==0)s='我'+s;
+  var body=s.slice(1).replace(/^的+/,'');
+  if(!body)return{ok:false,reason:'empty',steps:[],labels:['我']};
+  var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
+  var steps=[],labels=['我'],pref='',full='我',unknown=null;
+  var segs=body.split('的').filter(function(x){return x.length>0});
+  for(var si=0;si<segs.length&&!unknown;si++){
+    var seg=segs[si],pos=0,guard=0;
+    while(pos<seg.length&&guard++<12){
+      var hit=null;
+      for(var i=0;i<keys.length;i++){if(seg.substr(pos,keys[i].length)===keys[i]){hit=keys[i];break}}
+      if(!hit){unknown=seg.slice(pos,pos+4);break}
+      var code=DICT[hit].slice();
+      var prev=steps.length?steps[steps.length-1].code[0]:'';
+      if(hit==='兄弟')code=prev==='M'?['MB']:['FB','older'];
+      if(hit==='姐妹')code=prev==='M'?['MS']:['FS'];
+      steps.push({word:hit,code:code});
+      pref=(pref?pref+'的':'')+hit;labels.push(pref);
+      full+='的'+hit;
+      pos+=hit.length;
+    }
+  }
+  return{ok:!unknown&&steps.length>0,reason:unknown?'unknown':'ok',steps:steps,labels:labels,full:full,unknown:unknown};
+}
+
+/* ---- 核心命名 ---- */
+function pickAge(older,younger,ageBias,ordA,ordB){
+  if(ageBias==='older')return older;
+  if(ageBias==='younger')return younger;
+  if(typeof ordA==='number'&&typeof ordB==='number'&&ordA!==ordB)return ordA<ordB?older:younger;
+  return null;
+}
+function joinAlt(a,b){if(!a)return b;if(!b||a===b)return a;return a+' / '+b}
+function genderEnd(g,m,f){return g==='m'?m:(g==='f'?f:(m+'/'+f))}
+
+function descTerm(ego,T,d,ageBias,childOfE){
+  if(d===1)return genderEnd(T.g,'儿子','女儿');
+  if(d===2)return childOfE.g==='m'?genderEnd(T.g,'孙子','孙女'):genderEnd(T.g,'外孙','外孙女');
+  if(d===3)return childOfE.g==='m'?genderEnd(T.g,'曾孙','曾孙女'):genderEnd(T.g,'外曾孙','外曾孙女');
+  return genderEnd(T.g,'玄孙','玄孙女');
+}
+function ancTerm(ego,T,d,p1,p2){
+  if(d===1)return T.g==='m'?'爸爸':'妈妈';
+  var g1=p1.g;
+  if(d===2)return g1==='m'?(T.g==='m'?'爷爷':'奶奶'):(T.g==='m'?'外公':'外婆');
+  if(d===3){
+    if(g1==='m'){
+      if(p2.g==='m')return T.g==='m'?'曾祖父':'曾祖母';
+      return T.g==='m'?'曾外祖父':'曾外祖母';
+    }
+    if(p2.g==='m')return T.g==='m'?'外曾祖父':'外曾祖母';
+    return T.g==='m'?'外曾外祖父':'外曾外祖母';
+  }
+  return T.g==='m'?'高祖父':'高祖母';
+}
+var SPOUSE_MAP=[
+  ['表姐','表姐夫'],['表哥','表嫂'],['堂姐','堂姐夫'],['堂哥','堂嫂'],
+  ['哥哥','嫂子'],['弟弟','弟妹'],['姐姐','姐夫'],['妹妹','妹夫'],
+  ['儿子','儿媳'],['女儿','女婿'],['伯父','伯母'],['叔叔','婶婶'],
+  ['姑姑','姑父'],['舅舅','舅妈'],['姨妈','姨父'],['侄子','侄媳'],
+  ['侄女','侄女婿'],['外甥','外甥媳'],['外甥女','外甥女婿'],
+  ['爷爷','奶奶'],['奶奶','爷爷'],['外公','外婆'],['外婆','外公'],
+  ['爸爸','妈妈'],['妈妈','爸爸']
+];
+function inLawName(fam,T,ageBias,E){
+  if(T.spouse&&T.spouse.id!==E.id){
+    var x=kinName(fam,T.spouse,ageBias,E,true);
+    if(x.term&&!x.fail){
+      for(var i=0;i<SPOUSE_MAP.length;i++){
+        if(x.term.indexOf(SPOUSE_MAP[i][0])>=0)return{term:SPOUSE_MAP[i][1],gen:x.gen,blood:'姻亲',branch:'配偶一方'};
+      }
+      return{term:x.term+'的'+(T.g==='m'?'丈夫':'妻子'),gen:x.gen,blood:'姻亲',branch:'配偶一方'};
+    }
+  }
+  if(E.spouse){
+    var anc=fam.ancestors(E.spouse);
+    var d=anc.findIndex(function(x){return x.id===T.id});
+    if(d===1){
+      var w=E.spouse.g==='f';
+      return{term:w?(T.g==='m'?'岳父':'岳母'):(T.g==='m'?'公公':'婆婆'),gen:-1,blood:'姻亲',branch:'另一半的长辈'};
+    }
+    if(d===2){
+      var w2=E.spouse.g==='f';
+      return{term:w2?'岳祖'+(T.g==='m'?'父':'母'):'祖'+(T.g==='m'?'公公':'婆婆'),gen:-2,blood:'姻亲',branch:'另一半的长辈'};
+    }
+  }
+  if(E.spouse){
+    var sp=E.spouse,spAnc=fam.ancestors(sp);
+    var sibOfSp=fam.ancestors(T);
+    if(spAnc.length>1&&sibOfSp.length>1&&sibOfSp[1].id===spAnc[1].id&&T.id!==sp.id){
+      var maleSp=sp.g==='m';
+      return{term:maleSp?(T.g==='m'?'小叔子':'小姑子'):(T.g==='m'?'小舅子':'小姨子'),gen:0,blood:'姻亲',branch:'另一半的兄弟姐妹'};
+    }
+  }
+  if(T.spouse){
+    var anc2=fam.ancestors(T.spouse);
+    var d2=anc2.findIndex(function(x){return x.id===E.id});
+    if(d2===1)return{term:T.spouse.g==='f'?'女婿':'儿媳',gen:1,blood:'姻亲',branch:'另一半的长辈'};
+  }
+  return null;
+}
+function kinName(fam,T,ageBias,egoNode,noInLaw){
+  var E=egoNode||fam.ego;
+  var AE=fam.allAncestors(E),AT=fam.allAncestors(T);
+  var mapE={},mapT={};
+  AE.forEach(function(x){if(!mapE[x.id])mapE[x.id]=x});
+  AT.forEach(function(x){if(!mapT[x.id])mapT[x.id]=x});
+  var il=noInLaw?null:inLawName(fam,T,ageBias,E);
+  if(mapE[T.id]){
+    var pA=mapE[T.id].path;
+    return{term:ancTerm(E,T,mapE[T.id].dist,pA[1],pA[2]),gen:-mapE[T.id].dist,blood:'直系血亲',branch:'直系'};
+  }
+  if(mapT[E.id]){
+    var pD=mapT[E.id].path;
+    return{term:descTerm(E,T,mapT[E.id].dist,ageBias,pD[pD.length-2]),gen:mapT[E.id].dist,blood:'直系血亲',branch:'直系'};
+  }
+  var best=null;
+  Object.keys(mapE).forEach(function(id){
+    if(!mapT[id])return;
+    var a=mapE[id],b=mapT[id];
+    if(a.dist<1||b.dist<1)return;
+    var score=a.dist+b.dist;
+    if(!best||score<best.score)best={score:score,dE:a.dist,dT:b.dist,N:a.node,cE:a.path[a.dist-1],cT:b.path[b.dist-1]};
+  });
+  if(!best){if(il)return il;return{term:'',gen:0,blood:'远房亲戚',branch:'远房',fail:true}}
+  var dE=best.dE,dT=best.dT,N=best.N,cE=best.cE,cT=best.cT,term='',alt='';
+  var gen=dT-dE;
+  if(dE===1&&dT===1){
+    var a=pickAge('哥哥','弟弟',ageBias,cT.order,E.order);
+    var b=pickAge('姐姐','妹妹',ageBias,cT.order,E.order);
+    term=genderEnd(cT.g,a||'哥/弟',b||'姐/妹');
+    alt=(a&&b)?'':joinAlt(a,b);
+    return{term:term,alt:alt,gen:0,blood:'旁系血亲',branch:'亲兄弟姐妹'};
+  }
+  if(dE===1&&dT>=2){
+    var stem=cT.g==='m'?'侄':'外甥';
+    var k=dT-1;
+    if(stem==='外甥'){
+      if(k===1)term=genderEnd(T.g,'外甥','外甥女');
+      else if(k===2)term=genderEnd(T.g,'外甥孙','外甥孙女');
+      else term=genderEnd(T.g,'外甥曾孙','外甥曾孙女');
+    }else{
+      if(k===1)term=stem+genderEnd(T.g,'子','女');
+      else if(k===2)term=stem+'孙'+genderEnd(T.g,'','女');
+      else term=stem+'曾孙'+genderEnd(T.g,'','女');
+    }
+    return{term:term,gen:gen,blood:'旁系血亲',branch:'兄弟姐妹的后代'};
+  }
+  if(dE===2&&dT===1){
+    if(cE.g==='m'){
+      if(cT.g==='m'){
+        var older=pickAge('伯父','叔叔',ageBias,cT.order,cE.order);
+        term=older||'伯父 / 叔叔';alt=older?'':'按在爷爷家的排行叫';
+      }else term='姑姑';
+    }else{
+      term=cT.g==='m'?'舅舅':'姨妈';
+    }
+    return{term:term,alt:alt,gen:-1,blood:'旁系血亲',branch:'父母的兄弟姐妹'};
+  }
+  if(dE===2&&dT===2||(dE===3&&dT===3)){
+    var tang=(cE.g==='m'&&cT.g==='m'&&N.g==='m');
+    var pre=tang?'堂':'表';
+    if(T.vague&&T.tag){term=T.tag+(T.g==='m'?'哥 / '+T.tag+'弟':'姐 / '+T.tag+'妹');return{term:term,alt:'具体是姑/舅/姨那头，得再往下问一层',gen:0,blood:'旁系血亲',branch:pre+'亲'}}
+    var a2=pickAge(pre+'哥',pre+'弟',ageBias,null,null);
+    var b2=pickAge(pre+'姐',pre+'妹',ageBias,null,null);
+    term=genderEnd(T.g,a2||(pre+'哥 / '+pre+'弟'),b2||(pre+'姐 / '+pre+'妹'));
+    alt=(a2&&b2)?'':'看 TA 比你大还是小';
+    return{term:term,alt:alt,gen:gen,blood:'旁系血亲',branch:tang?'堂亲':'表亲'};
+  }
+  if(dE===2&&dT>=3){
+    var tang2=(cE.g==='m'&&cT.g==='m'&&N.g==='m');
+    var pre2=tang2?'堂':'表';
+    var st=cT.g==='m'?'侄':'外甥';
+    if(dT===3)term=pre2+st+genderEnd(T.g,'子','女');
+    else term=pre2+st+'孙'+genderEnd(T.g,'','女');
+    return{term:term,gen:gen,blood:'旁系血亲',branch:pre2+'亲晚辈'};
+  }
+  if(dE===3&&dT===1){
+    var pOfE=E.parents[0]||E.parents[1];
+    var maternal=(pOfE.g==='f'),wai=maternal?'外':'';
+    if(cE.g==='m'){
+      if(cT.g==='m'){
+        var o=pickAge('伯祖父','叔祖父',ageBias,cT.order,cE.order);
+        term=wai+(o||'伯祖父 / 叔祖父');alt=o?'':'按在曾祖家的排行叫';
+      }else term=wai+'姑祖母';
+    }else{
+      term=cT.g==='m'?wai+'舅祖父':wai+'姨祖母';
+    }
+    return{term:term,alt:alt,gen:-2,blood:'旁系血亲',branch:'祖辈的兄弟姐妹'};
+  }
+  if(dE===3&&dT===2){
+    var pOfE2=E.parents[0]||E.parents[1];
+    var maternal2=pOfE2.g==='f';
+    var pre3=(!maternal2&&cT.g==='m'&&cE.g==='m')?'堂':'表';
+    var suf;
+    if(T.g==='m')suf=pickAge('伯','叔',ageBias,null,null)||'伯 / 叔';
+    else suf=(cT.g==='m'||pOfE2.g==='m')?'姑':'姨';
+    term=pre3+suf;
+    return{term:term,gen:-1,blood:'旁系血亲',branch:'父母的表亲'};
+  }
+  if(il)return il;
+  return{term:'',gen:gen,blood:'远房亲戚',branch:'家谱边缘',fail:true};
+}
+
+/* ---- 话术与彩蛋 ---- */
+var SPEECH={
+  elder:[
+    '「{T}新年好！给您拜年啦，祝您身体倍儿棒、麻将场场赢～」',
+    '「{T}，好久没见啦，今年的好事儿都排着队来找您！」',
+    '「{T}过年好～这杯我先敬您，您多保重身体，开开心心最要紧」',
+    '「{T}新年快乐！听说您最近气色特别好，看着就让人踏实」'
+  ],
+  same:[
+    '「{T}，过年好啊！今年咱们约顿饭，别光在群里发红包」',
+    '「哎{T}！可算见着了，来来来先碰一个，聊聊这一年的瓜」',
+    '「{T}新年快乐，祝你暴富、暴瘦、假期管够！」',
+    '「{T}，今年带我飞啊，我负责捧场你负责发财」'
+  ],
+  young:[
+    '「{T}来啦，压岁钱备好了，叫声好听的～」',
+    '「{T}过年好！长得又高了一截，年底奖状没少拿吧？」',
+    '「小{T}新年快乐，吃好喝好，作业慢慢写别着急」',
+    '「{T}最乖了，来，这个大红包归你」'
+  ],
+  far:[
+    '「{T}过年好！咱俩这关系我得先在心里排一遍，排好了再敬茶～」',
+    '「{T}新年快乐！反正都是一家人，叫错了您也多担待哈」',
+    '「{T}好！今年头一回见，我先自报家门，咱们重新认识一下」'
+  ]
+};
+var DEFENSE={
+  elder:['「您说得对，我正认真攒钱/找对象呢，有好消息第一个告诉您」','「婚礼肯定请您坐主桌，先让我把今年这关过了呗～」'],
+  same:['「别提了，我对象正在路上堵车呢（指年终奖）」','「咱俩谁也别笑谁，先把各自的 KPI 过完再说」'],
+  young:['「我还小呢，催我干嘛，先催我写作业～」','「等我长大，一定带个对象来给你发红包」'],
+  far:['「叔/姨您消息真灵通，我回头一定向组织汇报」','「今年先立个 flag：早日让全家都放心」']
+};
+function pickFrom(arr,seed){return arr[Math.floor(rng(seed)()*arr.length)]}
+function funkyNote(path,r){
+  if(/狗|猫|宠物|闺蜜|邻居|老板|同事|网友|前任|相亲/.test(path))return{title:'家谱管辖范围外',text:'这位严格来说不在族谱里，但过年坐一桌照样得打招呼：笑一下，递杯茶，保平安。'};
+  if(path.length>=22)return{title:'关系已盘成毛线团',text:'六代以上旁系，建议直接叫「叔 / 姨 / 哥 / 姐」+ 礼貌微笑，出错率最低。'};
+  if(r.fail)return{title:'家谱打结了',text:'这条关系岔得太远，族谱管理员正在补线。保险起见：长辈叫「叔姨伯舅」，平辈叫「哥姐」，晚辈叫「名字」＋「来，吃块糖」。'};
+  if(/老公|老婆|丈夫|妻子/.test(path))return{title:'姻亲支路',text:'另一半那头的亲戚跟着对方叫就对了，实在拿不准就一起喊「爸妈/叔姨」，显得特别懂事。'};
+  if(/伯父 \/ 叔叔|哥 \/ 弟|姐 \/ 妹/.test(r.term))return{title:'排行待确认',text:'同一条关系可能对应两个称呼，用下面的「比你大 / 小」开关，或直接按家里排行选。'};
+  return null;
+}
+
+/* ---- 渲染家谱链图（蓝晒线稿） ---- */
+function drawTree(labels,term){
+  var cv=$('tree'),W=720,H=220,dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width='100%';cv.style.height='auto';
+  var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='rgba(234,244,255,.09)';ctx.lineWidth=1;
+  for(var x=0;x<W;x+=24){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(var y=0;y<H;y+=24){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  var n=labels.length;
+  // 最多显示末 5 个节点，避免窄屏文字挤压
+  var show=n>5?labels.slice(n-5):labels.slice();
+  var offset=n-show.length;
+  var gapX=(W-80)/Math.max(1,show.length-1);
+  var sx=40;
+  var midY=112;
+  ctx.strokeStyle='rgba(234,244,255,.62)';ctx.lineWidth=1.6;
+  if(show.length>1){ctx.beginPath();ctx.moveTo(sx,midY);ctx.lineTo(sx+gapX*(show.length-1),midY);ctx.stroke()}
+  show.forEach(function(lb,idx){
+    var cx=sx+gapX*idx;
+    var isLast=idx===show.length-1;
+    ctx.beginPath();ctx.arc(cx,midY,isLast?11:7,0,Math.PI*2);
+    ctx.fillStyle=isLast?'#f3d492':'#eaf4ff';ctx.fill();
+    ctx.strokeStyle='#0e3c6b';ctx.lineWidth=2;ctx.stroke();
+    var short=lb;
+    if(short.length>11)short='…'+short.slice(-10);
+    ctx.font=(isLast?'bold 15px':'13px')+' "Songti SC",Georgia,serif';
+    ctx.textAlign='center';
+    ctx.fillStyle=isLast?'#f3d492':'#eaf4ff';
+    ctx.fillText(short,cx,midY+(idx%2===0?-24:38));
+    ctx.font='10px ui-monospace,monospace';ctx.fillStyle='rgba(234,244,255,.55)';
+    ctx.fillText('0'+(offset+idx+1),cx,midY+(idx%2===0?-40:54));
+  });
+  ctx.textAlign='left';ctx.font='11px ui-monospace,monospace';ctx.fillStyle='rgba(243,212,146,.8)';
+  ctx.fillText('LINEAGE / '+labels.length+' NODES',16,20);
+  ctx.fillText(term||'?',16,H-14);
+  if(offset>0){ctx.textAlign='right';ctx.fillStyle='rgba(234,244,255,.6)';ctx.fillText('… 省略前 '+offset+' 层',W-16,20)}
+}
+
+/* ---- 状态 ---- */
+var S={sex:'m',ageBias:'auto',defense:false,titleTap:0,count:0,terms:{},last:null};
+var KEY='cyanotype_kinship_1229';
+function save(){try{localStorage.setItem(KEY,JSON.stringify({count:S.count,terms:S.terms,recent:S.recent||[]}))}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||'{}');S.count=d.count||0;S.terms=d.terms||{};S.recent=d.recent||[]}catch(e){}}
+
+function resolve(text){
+  var p=parsePath(text);
+  if(!p.ok){
+    if(p.reason==='empty')return{ok:false,msg:'先拼一条关系吧，比如「我爸的姐姐的儿子」'};
+    return{ok:false,msg:'「'+(p.unknown||text)+'」这个词蓝晒图谱里没有，试试拆成「爸爸 / 妈妈 / 哥哥 / 姐姐」这类基本称呼～'};
+  }
+  var fam=Family(S.sex),cur=fam.ego;
+  var SPECIAL={FB:1,FS:1,MB:1,MS:1,COUSIN:1,PCOUSIN:1};
+  p.steps.forEach(function(st){
+    if(SPECIAL[st.code[0]])cur=step(fam,cur,st.code[0],st.code[1],st.code[2]);
+    else st.code.forEach(function(c){cur=step(fam,cur,c)});
+  });
+  var r=kinName(fam,cur,S.ageBias);
+  // 反向称呼
+  var rev=kinName(fam,fam.ego,S.ageBias==='older'?'younger':(S.ageBias==='younger'?'older':'auto'),cur);
+  return{ok:true,p:p,r:r,rev:rev,target:cur,fam:fam,note:funkyNote(text,r)};
+}
+function speechOf(res){
+  var g=res.r.gen;
+  var cat=g<0?'elder':(g>0?'young':(res.r.branch==='远房'?'far':'same'));
+  var text=pickFrom(SPEECH[cat],hash(res.p.labels.join('|'))+S.count);
+  text=text.replace(/\{T\}/g,res.r.term.split(' / ')[0]);
+  var def=pickFrom(DEFENSE[cat],hash(res.p.labels.join('|'))+3);
+  return{cat:cat,text:text,def:def};
+}
+function shareText(res,sp){
+  return '【过年不叫错人】'+res.p.full+' = '+res.r.term+'！'
+    +'TA 叫你「'+(res.rev.term||'看排行')+'」\n开口话术：'+sp.text+'\n蓝晒家谱速查，转给家族群存着 👉 '+BASE;
+}
+function render(text){
+  var res=resolve(text);
+  if(!res.ok){toast(res.msg);return null}
+  S.last=res;
+  S.count++;
+  var t=res.r.term||'（待考证）';
+  S.terms[t]=(S.terms[t]||0)+1;
+  S.recent=[{p:text,t:t}].concat((S.recent||[]).filter(function(x){return x.p!==text})).slice(0,10);
+  save();
+  $('result').classList.add('on');
+  $('resNo').textContent='ARCHIVE #'+String(S.count).padStart(3,'0');
+  $('kind').textContent=res.r.blood+(res.r.branch?' · '+res.r.branch:'');
+  $('term').textContent=t;
+  $('alt').textContent=res.r.alt||res.p.labels[res.p.labels.length-1];
+  $('meta').innerHTML='<span class="tag">辈分：'+(res.r.gen<0?'长一辈':(res.r.gen>0?'小一辈':'同辈'))+'</span><span class="tag">我是'+(S.sex==='m'?'男生':'女生')+'</span><span class="tag">'+res.p.steps.length+' 层关系</span>';
+  drawTree(res.p.labels,t);
+  $('rev').textContent=res.rev.term||'家谱待补';
+  $('revTip').textContent=S.sex==='m'?'按「我是男生」推算；若年龄排行不同请按家里实际叫法':'按「我是女生」推算；若年龄排行不同请按家里实际叫法';
+  var sp=speechOf(res);
+  $('speech').textContent=sp.text;
+  $('defTxt').textContent=sp.def;
+  $('defense').classList.toggle('on',S.defense);
+  $('note').textContent=res.note?(res.note.title+'：'+res.note.text):'';
+  renderRecent();
+  $('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+  return res;
+}
+function renderRecent(){
+  var box=$('recentList');
+  $('badgeTxt').textContent='已鉴定 '+Object.keys(S.terms).length+' 种称谓';
+  $('eggbar').classList.toggle('on',Object.keys(S.terms).length>=10);
+  if(!(S.recent&&S.recent.length)){box.innerHTML='<span class="hint">还没有记录，先拼一条关系吧</span>';return}
+  box.innerHTML='';
+  S.recent.forEach(function(it){
+    var b=document.createElement('button');b.className='ritem';b.type='button';
+    b.textContent=it.p+' → '+it.t;
+    b.onclick=function(){$('path').value=it.p;render(it.p)};
+    box.appendChild(b);
+  });
+}
+
+/* ---- 海报：1080×1350 蓝晒速查卡 ---- */
+function buildPoster(){
+  var res=S.last||resolve($('path').value);
+  if(!res||!res.ok){toast('先查一条关系再出卡');return null}
+  var sp=speechOf(res),W=1080,H=1350;
+  var c=document.createElement('canvas');c.width=W;c.height=H;
+  var ctx=c.getContext('2d');
+  var g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0d3e70');g.addColorStop(1,'#082643');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(234,244,255,.10)';ctx.lineWidth=1;
+  for(var x=0;x<W;x+=36){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+  for(var y=0;y<H;y+=36){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  ctx.strokeStyle='rgba(234,244,255,.65)';ctx.lineWidth=3;ctx.strokeRect(36,36,W-72,H-72);
+  ctx.lineWidth=1;ctx.strokeRect(50,50,W-100,H-100);
+  ctx.textAlign='center';
+  ctx.fillStyle='#a9c9e8';ctx.font='20px ui-monospace,monospace';
+  ctx.fillText('CYANOTYPE KINSHIP ARCHIVE · '+ISSUE_DATE,W/2,104);
+  ctx.fillStyle='#eaf4ff';ctx.font='bold 40px "Songti SC",Georgia,serif';
+  ctx.fillText('蓝晒家谱 · 过年称呼速查卡',W/2,166);
+  ctx.strokeStyle='rgba(243,212,146,.6)';ctx.beginPath();ctx.moveTo(140,196);ctx.lineTo(W-140,196);ctx.stroke();
+  // 关系链
+  var chain=res.p.full;
+  ctx.fillStyle='#a9c9e8';ctx.font='22px "Songti SC",Georgia,serif';
+  wrapText(ctx,'关系：'+chain,W/2,252,W-160,34,2);
+  // 大字称呼
+  var term=res.r.term||'待考证';
+  var fs=term.length>10?62:(term.length>6?84:110);
+  ctx.fillStyle='#fff';ctx.font='bold '+fs+'px "Songti SC",Georgia,serif';
+  wrapText(ctx,term,W/2,392,W-140,fs*1.16,2);
+  var bot=Math.min(560,392+(term.length>10?fs*1.2:0)+55);
+  ctx.fillStyle='#f3d492';ctx.font='24px "Songti SC",Georgia,serif';
+  ctx.fillText('TA 叫你：'+(res.rev.term||'看排行'),W/2,bot);
+  ctx.fillStyle='#a9c9e8';ctx.font='20px "Songti SC",Georgia,serif';
+  ctx.fillText('我是'+(S.sex==='m'?'男生':'女生')+' · '+res.r.blood+' · 辈分'+(res.r.gen<0?'长一辈':(res.r.gen>0?'小一辈':'同辈')),W/2,bot+40);
+  // 框内话术
+  var bx=110,by=bot+86,bw=W-220,bh=240;
+  ctx.fillStyle='rgba(255,255,255,.06)';ctx.fillRect(bx,by,bw,bh);
+  ctx.strokeStyle='rgba(234,244,255,.4)';ctx.lineWidth=1.5;ctx.strokeRect(bx,by,bw,bh);
+  ctx.textAlign='left';ctx.fillStyle='#f3d492';ctx.font='20px ui-monospace,monospace';
+  ctx.fillText('开口不尬 · 拜年话术',bx+26,by+42);
+  ctx.fillStyle='#eaf4ff';ctx.font='26px "Songti SC",Georgia,serif';
+  wrapText(ctx,sp.text,bx+26,by+94,bw-52,40,4);
+  // 关系链蓝晒线稿
+  var dy=by+bh+46;
+  ctx.textAlign='left';ctx.fillStyle='#f3d492';ctx.font='20px ui-monospace,monospace';
+  ctx.fillText('关系链 · BLUEPRINT',110,dy);
+  var cl=res.p.labels.slice(-5),off=res.p.labels.length-cl.length;
+  var gx=(W-220)/Math.max(1,cl.length-1),sx=110,cy=dy+66;
+  ctx.strokeStyle='rgba(234,244,255,.65)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(sx,cy);ctx.lineTo(sx+gx*(cl.length-1),cy);ctx.stroke();
+  cl.forEach(function(lb,idx){
+    var px=sx+gx*idx,last=idx===cl.length-1;
+    ctx.beginPath();ctx.arc(px,cy,last?10:6,0,Math.PI*2);
+    ctx.fillStyle=last?'#f3d492':'#eaf4ff';ctx.fill();
+    ctx.strokeStyle='#0e3c6b';ctx.lineWidth=2;ctx.stroke();
+    var s=lb.length>9?'…'+lb.slice(-8):lb;
+    ctx.font=(last?'bold 18px':'16px')+' "Songti SC",Georgia,serif';
+    ctx.textAlign='center';ctx.fillStyle=last?'#f3d492':'#eaf4ff';
+    ctx.fillText(s,Math.min(W-100,Math.max(100,px)),cy+(idx%2===0?-22:38));
+  });
+  if(off>0){ctx.textAlign='right';ctx.font='16px ui-monospace,monospace';ctx.fillStyle='rgba(234,244,255,.6)';ctx.fillText('… 省略前 '+off+' 层',W-110,dy)}
+  // 家族群常考小抄
+  ctx.textAlign='left';ctx.fillStyle='#f3d492';ctx.font='19px ui-monospace,monospace';
+  ctx.fillText('顺手背几条 · 家族群常考',110,dy+146);
+  var mini=[['我爸的姐姐的儿子','表哥 / 表弟'],['我妈的兄弟','舅舅'],['我哥的儿子','侄子'],['我姐的女儿','外甥女']];
+  mini.forEach(function(m,i){
+    var mx=110+(i%2)*440,my=dy+180+Math.floor(i/2)*36;
+    ctx.font='18px "Songti SC",Georgia,serif';ctx.fillStyle='rgba(234,244,255,.72)';ctx.fillText(m[0],mx,my);
+    ctx.fillStyle='#f3d492';ctx.fillText('= '+m[1],mx+190,my);
+  });
+  // 底部：印章 + 说明 + URL
+  ctx.save();ctx.translate(W-190,1200);ctx.rotate(-0.16);
+  ctx.strokeStyle='#d96b5c';ctx.lineWidth=4;ctx.strokeRect(-92,-42,184,84);
+  ctx.fillStyle='#d96b5c';ctx.font='bold 30px "Songti SC",Georgia,serif';ctx.textAlign='center';
+  ctx.fillText('家谱认证',0,10);ctx.restore();
+  ctx.textAlign='left';ctx.fillStyle='#a9c9e8';ctx.font='20px "Songti SC",Georgia,serif';
+  wrapText(ctx,'转给家族群，今年过年不叫错人 ～',110,1170,W-380,30,2);
+  ctx.font='18px ui-monospace,monospace';ctx.fillStyle='#eaf4ff';
+  ctx.fillText(BASE,110,1244);
+  ctx.fillStyle='rgba(234,244,255,.5)';ctx.font='16px ui-monospace,monospace';
+  ctx.fillText('NO.'+String(S.count).padStart(3,'0')+' / DAILY MINI APPS',110,1280);
+  return c.toDataURL('image/png');
+}
+function wrapText(ctx,text,x,y,maxW,lh,maxLines){
+  var line='',lines=[],arr=String(text).split('');
+  for(var i=0;i<arr.length;i++){
+    if(ctx.measureText(line+arr[i]).width>maxW&&line){lines.push(line);line=arr[i];if(lines.length>=maxLines)break}
+    else line+=arr[i];
+  }
+  if(lines.length<maxLines&&line)lines.push(line);
+  lines.forEach(function(l,k){ctx.fillText(l,x,y+k*lh)});
+  return lines.length;
+}
+
+/* ---- UI 装配 ---- */
+var UP=['爸','妈妈','爷爷','奶奶','外公','外婆','伯伯','叔叔','姑姑','舅舅','姨妈'];
+var SAME=['哥哥','弟弟','姐姐','妹妹','老公','老婆','表哥','表姐','堂哥'];
+var DOWN=['儿子','女儿','侄子','侄女','外甥','外甥女','孙子','孙女','外孙'];
+var QUICK=['我爸的姐姐的儿子','我妈的兄弟','我爸的妹妹','我妈的姐妹','我爷爷的弟弟','我哥的儿子','我姐的女儿','我表哥的女儿','我爸的哥哥的儿子','我儿子的女儿','我奶奶的弟弟','我老婆的妈妈'];
+function fillChips(box,arr){
+  arr.forEach(function(w){
+    var b=document.createElement('button');b.className='chip';b.type='button';
+    b.innerHTML='<span class="plus">+</span>'+w;
+    b.onclick=function(){
+      var cur=$('path').value.trim().replace(/的$/,'');
+      if(!cur||cur==='我')cur='我'+w;
+      else if(cur.indexOf('我')!==0)cur='我'+cur+'的'+w;
+      else cur=cur+'的'+w;
+      $('path').value=cur;
+      $('path').focus();
+    };
+    box.appendChild(b);
+  });
+}
+fillChips($('chipsUp'),UP);fillChips($('chipsSame'),SAME);fillChips($('chipsDown'),DOWN);
+QUICK.forEach(function(q){
+  var b=document.createElement('button');b.className='chip';b.type='button';b.textContent=q;
+  b.onclick=function(){$('path').value=q;render(q)};
+  $('quick').appendChild(b);
+});
+$('goBtn').onclick=function(){render($('path').value)};
+$('path').addEventListener('keydown',function(e){if(e.key==='Enter')render($('path').value)});
+$('backBtn').onclick=function(){
+  var v=$('path').value.trim().replace(/的$/,'');
+  var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
+  for(var i=0;i<keys.length;i++){if(v.endsWith(keys[i])){v=v.slice(0,-keys[i].length).replace(/的$/,'')||'我';break}}
+  $('path').value=v;
+};
+$('clearBtn').onclick=function(){$('path').value='';$('path').focus();toast('已清空，从词块开始拼吧')};
+$('randBtn').onclick=function(){
+  var a=['我爸的','我妈的','我爷爷的','我奶奶的','我哥的','我姐的','我表哥的','我舅舅的'];
+  var b=['姐姐的儿子','兄弟的女儿','妹妹','弟弟','哥哥','儿子','女儿','妈妈','爸爸'];
+  do{var q='我'+(a[Math.floor(Math.random()*a.length)].replace(/^我/,''))+b[Math.floor(Math.random()*b.length)];
+  }while(q===$('path').value);
+  $('path').value=q;render(q);
+};
+$('sexSeg').addEventListener('click',function(e){
+  var b=e.target.closest('button[data-sex]');if(!b)return;
+  S.sex=b.dataset.sex;
+  Array.prototype.forEach.call($('sexSeg').querySelectorAll('button'),function(x){x.classList.toggle('on',x===b)});
+  if($('result').classList.contains('on'))render($('path').value);
+});
+$('ageBtn').onclick=function(){
+  var order=['auto','older','younger'],names={auto:'自动',older:'TA 比你大',younger:'TA 比你小'};
+  S.ageBias=order[(order.indexOf(S.ageBias)+1)%3];
+  $('ageBtn').textContent='TA 比你大 / 小：'+names[S.ageBias];
+  if($('result').classList.contains('on'))render($('path').value);
+};
+$('posterBtn').onclick=function(){
+  var url=buildPoster();if(!url)return;
+  var a=document.createElement('a');a.href=url;a.download='蓝晒家谱速查卡-'+ISSUE_DATE+'.png';a.click();
+  toast('速查卡已生成，发家族群正合适');
+};
+$('copyBtn').onclick=function(){
+  var res=S.last;if(!res){toast('先查一条关系');return}
+  var txt=shareText(res,speechOf(res));
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){toast('转发语已复制')},function(){toast('复制失败，请长按选中文字复制')});
+  }else toast('当前环境不支持自动复制');
+};
+$('title').onclick=function(){
+  S.titleTap++;
+  if(S.titleTap>=5){S.titleTap=0;S.defense=!S.defense;$('defense').classList.toggle('on',S.defense);toast(S.defense?'☼ 催婚防御话术已开启':'防御模式已收起')}
+  setTimeout(function(){if(S.titleTap<5)S.titleTap=0},2200);
+};
+load();renderRecent();
+// 暴露给自测
+window.__kin={parsePath:parsePath,Family:Family,step:step,kinName:kinName,resolve:resolve,buildPoster:buildPoster,shareText:shareText,S:S,render:render};
+})();
+</script>
+</body>
+</html>
