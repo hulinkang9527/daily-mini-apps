@@ -166,6 +166,7 @@ var DICT={};
 Object.keys(ATOM).forEach(function(k){ATOM[k].forEach(function(w){DICT[w]=[k]})});
 DICT['爷爷']=['F','F'];DICT['祖父']=['F','F'];DICT['爷']=['F','F'];
 DICT['奶奶']=['F','M'];DICT['祖母']=['F','M'];DICT['婆']=['F','M'];
+DICT['爸妈']=['PAR'];DICT['父母']=['PAR'];DICT['老两口']=['PAR'];
 DICT['外公']=['M','F'];DICT['姥爷']=['M','F'];DICT['外祖父']=['M','F'];
 DICT['外婆']=['M','M'];DICT['姥姥']=['M','M'];DICT['外祖母']=['M','M'];
 DICT['伯伯']=['FB','older'];DICT['伯父']=['FB','older'];DICT['大伯']=['FB','older'];
@@ -235,6 +236,7 @@ function step(fam,cur,code,arg1,arg2){
   switch(code){
     case 'F':return fam.par(cur,'F');
     case 'M':return fam.par(cur,'M');
+    case 'PAR':return fam.par(cur,'F');
     case 'OB':return fam.sib(cur,'m',true);
     case 'LB':return fam.sib(cur,'m',false);
     case 'OS':return fam.sib(cur,'f',true);
@@ -247,7 +249,7 @@ function step(fam,cur,code,arg1,arg2){
     case 'FS':return fam.sib(fam.par(cur,'F'),'f',false);
     case 'MB':return fam.sib(fam.par(cur,'M'),'m',false);
     case 'MS':return fam.sib(fam.par(cur,'M'),'f',false);
-    case 'COUSIN':{var c=fam.sib(fam.par(cur,'F'),'f',false);var k=fam.kid(c,arg1);k.tag=arg2;k.vague=true;return k}
+    case 'COUSIN':{var c=fam.sib(fam.par(cur,'F'),'f',false);var k=fam.kid(c,arg1);k.parents[0]=fam.spouse(c,'m');k.parents[1]=c;k.tag=arg2;k.vague=true;return k}
     case 'PCOUSIN':{var c2=fam.sib(fam.par(cur,'F'),'m',true);var k2=fam.kid(c2,arg1);k2.tag=arg2;k2.vague=true;return k2}
   }
   return cur;
@@ -782,7 +784,7 @@ $('title').onclick=function(){
   if(S.titleTap>=5){S.titleTap=0;S.defense=!S.defense;$('defense').classList.toggle('on',S.defense);toast(S.defense?'☼ 催婚防御话术已开启':'防御模式已收起')}
   setTimeout(function(){if(S.titleTap<5)S.titleTap=0},2200);
 };
-load();renderRecent();
+load();renderRecent();render($('path').value);
 // 暴露给自测
 window.__kin={parsePath:parsePath,Family:Family,step:step,kinName:kinName,resolve:resolve,buildPoster:buildPoster,shareText:shareText,S:S,render:render};
 })();
