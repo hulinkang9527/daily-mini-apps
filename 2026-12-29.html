@@ -430,9 +430,12 @@ function kinName(fam,T,ageBias,egoNode,noInLaw){
   if(dE===2&&dT>=3){
     var tang2=(cE.g==='m'&&cT.g==='m'&&N.g==='m');
     var pre2=tang2?'堂':'表';
-    var st=cT.g==='m'?'侄':'外甥';
-    if(dT===3)term=pre2+st+genderEnd(T.g,'子','女');
-    else term=pre2+st+'孙'+genderEnd(T.g,'','女');
+    var midG=(T.parents&&T.parents[0]&&T.parents[0].g)?T.parents[0].g:cT.g;
+    var st=midG==='m'?'侄':'外甥';
+    if(dT===3){
+      if(st==='侄')term=T.g==='m'?pre2+'侄':(T.g==='f'?pre2+'侄女':pre2+'侄 / '+pre2+'侄女');
+      else term=T.g==='m'?pre2+'外甥':(T.g==='f'?pre2+'外甥女':pre2+'外甥 / '+pre2+'外甥女');
+    }else term=pre2+st+'孙'+genderEnd(T.g,'','女');
     return{term:term,gen:gen,blood:'旁系血亲',branch:pre2+'亲晚辈'};
   }
   if(dE===3&&dT===1){
@@ -580,7 +583,7 @@ function shareText(res,sp){
 }
 function render(text){
   var res=resolve(text);
-  if(!res.ok){toast(res.msg);return null}
+  if(!res.ok){S.last=null;$('result').classList.remove('on');toast(res.msg);return null}
   S.last=res;
   S.count++;
   var t=res.r.term||'（待考证）';
@@ -728,6 +731,7 @@ function fillChips(box,arr){
       else if(cur.indexOf('我')!==0)cur='我'+cur+'的'+w;
       else cur=cur+'的'+w;
       $('path').value=cur;
+      S.last=null;$('result').classList.remove('on');
       $('path').focus();
     };
     box.appendChild(b);
@@ -741,13 +745,14 @@ QUICK.forEach(function(q){
 });
 $('goBtn').onclick=function(){render($('path').value)};
 $('path').addEventListener('keydown',function(e){if(e.key==='Enter')render($('path').value)});
+$('path').addEventListener('input',function(){S.last=null;$('result').classList.remove('on')});
 $('backBtn').onclick=function(){
   var v=$('path').value.trim().replace(/的$/,'');
   var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
   for(var i=0;i<keys.length;i++){if(v.endsWith(keys[i])){v=v.slice(0,-keys[i].length).replace(/的$/,'')||'我';break}}
   $('path').value=v;
 };
-$('clearBtn').onclick=function(){$('path').value='';$('path').focus();toast('已清空，从词块开始拼吧')};
+$('clearBtn').onclick=function(){$('path').value='';S.last=null;$('result').classList.remove('on');$('path').focus();toast('已清空，从词块开始拼吧')};
 $('randBtn').onclick=function(){
   var a=['我爸的','我妈的','我爷爷的','我奶奶的','我哥的','我姐的','我表哥的','我舅舅的'];
   var b=['姐姐的儿子','兄弟的女儿','妹妹','弟弟','哥哥','儿子','女儿','妈妈','爸爸'];
