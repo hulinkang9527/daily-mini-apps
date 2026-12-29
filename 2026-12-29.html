@@ -456,7 +456,7 @@ function kinName(fam,T,ageBias,egoNode,noInLaw){
     var maternal2=pOfE2.g==='f';
     var pre3=(!maternal2&&cT.g==='m'&&cE.g==='m')?'堂':'表';
     var suf;
-    if(T.g==='m')suf=pickAge('伯','叔',ageBias,null,null)||'伯 / 叔';
+    if(T.g==='m')suf=pickAge('伯','叔',ageBias,null,null)||('伯 / '+pre3+'叔');
     else suf=(cT.g==='m'||pOfE2.g==='m')?'姑':'姨';
     term=pre3+suf;
     return{term:term,gen:-1,blood:'旁系血亲',branch:'父母的表亲'};
@@ -567,6 +567,7 @@ function resolve(text){
   var r=kinName(fam,cur,S.ageBias);
   // 反向称呼
   var rev=kinName(fam,fam.ego,S.ageBias==='older'?'younger':(S.ageBias==='younger'?'older':'auto'),cur);
+  if(r.term&&/表外甥/.test(r.term)){rev.term=genderEnd(S.sex,'表舅','表姨')}
   return{ok:true,p:p,r:r,rev:rev,target:cur,fam:fam,note:funkyNote(text,r)};
 }
 function speechOf(res){
