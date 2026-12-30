@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06060c">
+<title>零点卡点许愿台 · 2027 你差几毫秒</title>
+<style>
+  :root{
+    --bg:#06060c; --ink:#f2efff; --dim:#7e7f96; --led:#ffc443; --hot:#ff5340;
+    --line:#2a2b3d; --panel:#0c0d17;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+  body{padding:14px 14px 46px;min-height:100vh;overflow-x:hidden;
+    background:
+      radial-gradient(120% 60% at 50% -10%, #171a33 0%, #06060c 62%),
+      var(--bg)}
+  /* 电视扫描线 */
+  .tvscan{position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.32;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px)}
+  header{max-width:520px;margin:0 auto 10px}
+  .brand{display:inline-flex;align-items:center;gap:7px;font:600 11px/1 ui-monospace,monospace;
+    letter-spacing:.18em;color:#ffb0a6;border:1px solid #4a2530;background:#1a0d12;
+    padding:9px 11px;border-radius:3px;cursor:pointer;user-select:none;min-height:44px;box-sizing:border-box}
+  .brand .live{width:7px;height:7px;border-radius:50%;background:var(--hot);
+    box-shadow:0 0 8px var(--hot);animation:blink 1.6s steps(2,end) infinite}
+  @keyframes blink{50%{opacity:.15}}
+  h1{margin:14px 0 6px;font-size:clamp(30px,9vw,44px);line-height:1.06;letter-spacing:-.02em;font-weight:800}
+  h1 span{color:var(--led);text-shadow:0 0 18px rgba(255,196,67,.5)}
+  .dek{margin:8px 0 0;color:#a9a7bd;font-size:13.5px;line-height:1.6}
+  .dek strong{color:#fff;font-weight:700}
+
+  .stage{position:relative;max-width:520px;margin:16px auto 0;touch-action:manipulation}
+  #fw{position:absolute;inset:-30px -10px 0;width:calc(100% + 20px);height:calc(100% + 30px);
+    pointer-events:none;z-index:0}
+  .screen{position:relative;z-index:1;border:1px solid var(--line);border-radius:6px;
+    background:linear-gradient(180deg,#0b0c18,#07070f);padding:12px 12px 10px;
+    box-shadow:0 0 0 1px #000 inset, 0 18px 50px -22px #000}
+  .screen::after{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(255,196,67,.045) 0 1px,transparent 1px 4px)}
+  .s-top{display:flex;justify-content:space-between;align-items:center;
+    font:600 10.5px/1 ui-monospace,monospace;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  .s-top #roundEl{color:#cfcbff}
+  .led{margin:6px 0 2px;text-align:center;font:800 clamp(52px,17vw,74px)/1 "Courier New",ui-monospace,monospace;
+    letter-spacing:.02em;color:var(--led);text-shadow:0 0 26px rgba(255,196,67,.55),0 0 4px rgba(255,196,67,.9);
+    font-variant-numeric:tabular-nums}
+  .led.zero{color:#fff;text-shadow:0 0 30px #fff,0 0 60px var(--led)}
+  .led.hot{animation:hit .5s ease-out}
+  @keyframes hit{0%{transform:scale(1.12)}100%{transform:scale(1)}}
+  .read{text-align:center;min-height:20px;font:600 12.5px/1.4 ui-monospace,monospace;color:#8f90a8;letter-spacing:.04em}
+  .read em{font-style:normal;color:#fff;font-weight:800}
+  .read.early em{color:#6fd7ff}
+  .read.late em{color:var(--hot)}
+  .bars{display:flex;gap:3px;height:14px;margin-top:10px}
+  .bars i{flex:1;background:#1c1e2e;border-radius:1px;transition:background .12s linear}
+  .bars i.on{background:var(--led);box-shadow:0 0 8px rgba(255,196,67,.75)}
+  .bars i.red{background:var(--hot);box-shadow:0 0 8px rgba(255,83,64,.8)}
+
+  .pad{position:relative;z-index:1;display:block;width:100%;margin:12px 0 0;min-height:74px;
+    border:1px solid #45371a;border-radius:6px;background:linear-gradient(180deg,#2a2312,#191408);
+    color:#ffe4a8;font:800 19px/1.2 inherit;letter-spacing:.06em;cursor:pointer;
+    box-shadow:0 6px 0 #0a0a12,0 0 0 1px #000 inset;transition:transform .06s,box-shadow .12s}
+  .pad:active{transform:translateY(2px);box-shadow:0 3px 0 #0a0a12}
+  .pad.hot{background:linear-gradient(180deg,#3a1712,#200a08);border-color:#6b2a1c;color:#ffd9cf;
+    animation:pulse .8s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 6px 0 #0a0a12,0 0 26px rgba(255,83,64,.4)}}
+  .pad small{display:block;font:500 11px/1.4 inherit;letter-spacing:.02em;color:#a99a74;margin-top:4px}
+  .pad.hot small{color:#d3a79c}
+  .tip{margin:10px 2px 0;color:#75768c;font-size:11.5px;line-height:1.55;text-align:center}
+
+  .levels{margin:14px 2px 0;border:1px dashed #2f3046;border-radius:6px;padding:10px 12px;background:rgba(16,17,30,.6)}
+  .lv-h{display:flex;justify-content:space-between;font:600 10.5px/1.4 ui-monospace,monospace;
+    letter-spacing:.14em;color:#8e8fa8;text-transform:uppercase}
+  .lv-h i{font-style:normal;letter-spacing:.02em;color:#5d5e76}
+  .levels ul{list-style:none;margin:8px 0 0;padding:0}
+  .levels li{display:flex;gap:10px;align-items:baseline;font-size:12.5px;line-height:2;color:#a7a5bd}
+  .levels li b{flex:0 0 92px;text-align:right;font:700 12px/1.6 ui-monospace,monospace;color:var(--led)}
+  .levels li span{color:#a7a5bd}
+
+  .ticker{position:fixed;left:0;right:0;bottom:0;height:34px;overflow:hidden;z-index:8;
+    background:#0a0a14;border-top:1px solid #232436}
+  .tick-in{display:inline-flex;white-space:nowrap;animation:tick 40s linear infinite;
+    font:600 12px/34px ui-monospace,monospace;color:#8a8ba6}
+  .tick-in b{color:var(--led);font-weight:800}
+  @keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  .panel{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+    padding:18px 14px;overflow:auto;background:rgba(4,4,9,.86);backdrop-filter:blur(3px)}
+  .panel.on{display:flex}
+  .card{width:100%;max-width:430px;background:linear-gradient(180deg,#111326,#0a0b14);
+    border:1px solid #343651;border-radius:8px;padding:16px 15px 14px;
+    box-shadow:0 0 0 1px #000 inset,0 30px 70px -30px #000;animation:up .28s ease-out}
+  @keyframes up{from{transform:translateY(14px);opacity:0}}
+  .c-top{display:flex;justify-content:space-between;font:600 10.5px/1 ui-monospace,monospace;
+    letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  .c-best{margin:12px 0 2px;display:flex;align-items:baseline;gap:8px}
+  .c-best b{font:800 46px/1 "Courier New",monospace;color:var(--led);
+    text-shadow:0 0 22px rgba(255,196,67,.45)}
+  .c-best span{font:600 12px/1 ui-monospace,monospace;color:#9a9bb2}
+  .c-best em{margin-left:auto;font-style:normal;font-size:12px;color:#8f90a8;
+    border:1px solid #34364d;border-radius:3px;padding:4px 7px}
+  .c-lv{font-size:20px;font-weight:800;letter-spacing:.01em;margin:4px 0 8px}
+  .c-fortune{font-size:13.5px;line-height:1.72;color:#c8c6dc;border-left:2px solid #43324a;
+    padding-left:10px;margin:0 0 12px}
+  .c-list{list-style:none;margin:0 0 14px;padding:10px 0 0;border-top:1px dashed #292a3d;
+    font:600 12px/1.9 ui-monospace,monospace;color:#8f90a8}
+  .c-list li span{color:#fff}
+  .c-list li.bonus span{color:var(--led)}
+  .c-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .c-btns button{min-height:48px;border-radius:5px;border:1px solid #34364d;background:#171a2a;
+    color:#e3e1f2;font:700 14px/1.2 inherit;cursor:pointer}
+  .c-btns button:first-child{grid-column:1/-1;background:linear-gradient(180deg,#ffd06a,#f0ad1e);
+    color:#1a1206;border-color:#8f6213}
+  .c-btns button:active{opacity:.85}
+  .c-egg{margin:10px 0 0;font-size:11px;color:#b49ae0;text-align:center}
+  .c-egg[hidden]{display:none}
+  .toast{position:fixed;left:50%;bottom:52px;transform:translate(-50%,14px);z-index:30;
+    max-width:88vw;padding:9px 13px;border-radius:4px;border:1px solid #4a2c50;background:#1a1020;
+    color:#e9d8ff;font-size:12.5px;line-height:1.5;opacity:0;pointer-events:none;transition:.24s}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="tvscan"></div>
+
+<header>
+  <div class="brand" id="brand"><span class="live"></span>LIVE · 跨年夜直播 · 第 2027 届</div>
+  <h1>零点<span>卡点</span><br>许愿台</h1>
+  <p class="dek">在倒计时归零的<strong>那一瞬</strong>按下「许愿」。误差几毫秒，决定 2027 怎么对你。</p>
+</header>
+
+<main class="stage" id="stage">
+  <canvas id="fw"></canvas>
+  <div class="screen">
+    <div class="s-top"><span id="roundEl">standby</span><span id="hintEl">静待开播</span></div>
+    <div class="led" id="ledEl">05.00</div>
+    <div class="read" id="readEl">— — —</div>
+    <div class="bars" id="bars"></div>
+  </div>
+  <button class="pad" id="padEl">开始卡点<small>归零那一瞬，再点一次</small></button>
+  <p class="tip">技巧：盯着最后一位数字的跳动跟着数拍子，手指悬在按钮上方。一共 3 次，取最准的一次。</p>
+
+  <section class="levels">
+    <div class="lv-h">本台评分标准<i>误差取绝对值</i></div>
+    <ul>
+      <li><b>≤40 ms</b><span>传说 · 人形原子钟</span></li>
+      <li><b>≤90 ms</b><span>天命之子 · 毫秒级许愿人</span></li>
+      <li><b>≤180 ms</b><span>锦鲤附体 · 手稳心也稳</span></li>
+      <li><b>≤380 ms</b><span>有惊无险 · 心跳参与计时</span></li>
+      <li><b>&gt;380 ms</b><span>重在参与 · 时差型选手</span></li>
+      <li><b>早 &gt;1500 ms</b><span>抢跑 · 时间还没到你就喊了</span></li>
+    </ul>
+  </section>
+</main>
+
+<div class="ticker"><div class="tick-in" id="tick"></div></div>
+
+<section class="panel" id="panelEl">
+  <div class="card">
+    <div class="c-top"><span>零点卡点 · 成绩单</span><span>2026-12-30</span></div>
+    <div class="c-best"><b id="bestMs">±0</b><span>毫秒</span><em id="bestDir">迟到</em></div>
+    <div class="c-lv" id="lvEl">—</div>
+    <div class="c-fortune" id="fEl">—</div>
+    <ol class="c-list" id="listEl"></ol>
+    <div class="c-btns">
+      <button id="againEl">再来 3 次</button>
+      <button id="posterEl">下载证书</button>
+      <button id="copyEl">复制战绩</button>
+    </div>
+    <p class="c-egg" id="eggEl" hidden>彩蛋已备案：时间管理局 · 偷来的一秒</p>
+  </div>
+</section>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+(function(){
+  var D=document, $=function(id){return D.getElementById(id)};
+  var stage=$('stage'), ledEl=$('ledEl'), readEl=$('readEl'), roundEl=$('roundEl'),
+      hintEl=$('hintEl'), padEl=$('padEl'), barsEl=$('bars'),
+      panelEl=$('panelEl'), bestMs=$('bestMs'), bestDir=$('bestDir'), lvEl=$('lvEl'),
+      fEl=$('fEl'), listEl=$('listEl'), againEl=$('againEl'), posterEl=$('posterEl'),
+      copyEl=$('copyEl'), eggEl=$('eggEl'), toastEl=$('toastEl'), brandEl=$('brand');
+
+  var DUR=5000, TOTAL=3;
+  var S={phase:'idle', idx:0, startT:0, dur:DUR, raf:0, results:[], bonus:null,
+         eggTaps:0, eggDone:false, last:null};
+
+  /* ---------- 进度条 ---------- */
+  var SEG=22;
+  for(var i=0;i<SEG;i++){ barsEl.appendChild(D.createElement('i')); }
+  var segs=[].slice.call(barsEl.children);
+
+  /* ---------- 数字 ---------- */
+  function fmt(ms){
+    if(ms<0) ms=0;
+    var s=Math.floor(ms/1000), c=Math.floor((ms%1000)/10);
+    return (s<10?'0':'')+s+'.'+(c<10?'0':'')+c;
+  }
+
+  /* ---------- 等级 ---------- */
+  function grade(ms){
+    if(ms===null) return {k:'miss', lv:'错过零点 · 本台已切广告', q:'没等到你按下，倒计时自己先跨了年。2027 说：没关系，我等你到 2028。'};
+    var a=Math.abs(ms);
+    if(ms<-1500) return {k:'jump', lv:'抢跑 · 时间还没到你就喊了',
+      q:'零点还在半路上，你已经把「新年快乐」喊完了。2027 说：听见了听见了，你先别急。'};
+    if(a<=40) return {k:'legend', lv:'传说 · 人形原子钟',
+      q:'你把跨年喊成了报时，时间管理局已经把你的名字写进黑名单——怕你太准，秒针会自卑。'};
+    if(a<=90) return {k:'great', lv:'天命之子 · 毫秒级许愿人',
+      q:'这不是运气，这是你和 2027 提前对过暗号。新的一年，门会自己为你开。'};
+    if(a<=180) return {k:'good', lv:'锦鲤附体 · 手稳心也稳',
+      q:'差一点点完美，恰好够格被好运偏爱。2027 会给你发一条「已读，马上办」。'};
+    if(a<=380) return {k:'ok', lv:'有惊无险 · 心跳参与计时',
+      q:'你的手指比心跳慢了半拍，但新年从不挑剔迟到的人，红包照样塞到你手里。'};
+    return {k:'meh', lv:'重在参与 · 时差型选手',
+      q:'你不是没卡准，你是走在了另一个时区。2027 会对你宽容一点，就当调了夏令时。'};
+  }
+
+  /* ---------- 电视滚动字幕 ---------- */
+  var news=[
+    '本台快讯：某观众提前 4.8 秒就喊了新年快乐，现已被请回 2026 补录。',
+    '现场报道：去年冠军是位外卖小哥，他说「红灯我能等，零点我不能等」。',
+    '气象提示：今夜全国大部有烟花，局部地区有眼泪，请自备纸巾。',
+    '品牌赞助：本节目由「明天再说」牌闹钟独家冠名——它从不响。',
+    '记者连线：一位大爷表示他从不卡点，「我按农历过」。',
+    '温馨提示：许愿时请勿憋气，本台不承担任何换气失败的责任。',
+    '技术台：卡点误差小于 40 毫秒者，将被系统判定为非人类。',
+    '本台声明：零点只有一次，但「再试一次」按钮永远为你亮着。'
+  ];
+  (function initTick(){
+    var t=$('tick'), one=news.map(function(s){return '<b>●</b> '+s+'　　'}).join('');
+    t.innerHTML=one+one;
+  })();
+
+  /* ---------- 烟花 ---------- */
+  var fw=$('fw'), ctx=fw.getContext('2d'), parts=[], loopRaf=0;
+  function sizeFw(){
+    var r=fw.getBoundingClientRect(), d=Math.min(2,window.devicePixelRatio||1);
+    fw.width=Math.max(1,Math.round(r.width*d)); fw.height=Math.max(1,Math.round(r.height*d));
+    ctx.setTransform(d,0,0,d,0,0);
+    fw._w=r.width; fw._h=r.height;
+  }
+  function burst(x,y,big){
+    var n=big?52:34, cols=['#ffc443','#ff5340','#7de0ff','#b18cff','#fff3c4'];
+    for(var i=0;i<n;i++){
+      var a=Math.random()*Math.PI*2, sp=(big?3.6:2.6)*(0.45+Math.random()*0.9);
+      parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.7,
+        life:1,dec:0.011+Math.random()*0.012,
+        c:cols[(Math.random()*cols.length)|0], r:1.2+Math.random()*1.6});
+    }
+    if(!loopRaf) loopRaf=requestAnimationFrame(drawFw);
+  }
+  function drawFw(){
+    ctx.clearRect(0,0,fw._w||0,fw._h||0);
+    ctx.globalCompositeOperation='lighter';
+    for(var i=parts.length-1;i>=0;i--){
+      var p=parts[i];
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.035; p.vx*=0.992; p.vy*=0.992; p.life-=p.dec;
+      if(p.life<=0){ parts.splice(i,1); continue; }
+      ctx.globalAlpha=Math.max(0,p.life);
+      ctx.fillStyle=p.c;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.284); ctx.fill();
+    }
+    ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+    loopRaf = parts.length ? requestAnimationFrame(drawFw) : 0;
+  }
+  function fwAtCenter(big){
+    var r=fw.getBoundingClientRect();
+    burst(r.width*(0.28+Math.random()*0.44), r.height*(0.2+Math.random()*0.3), big);
+  }
+
+  /* ---------- 轮次 ---------- */
+  function setRoundLabel(){
+    if(S.bonusRound){ roundEl.textContent='加时赛 · 偷来的一秒'; return; }
+    roundEl.textContent='第 '+(S.idx+1)+' / '+TOTAL+' 次';
+  }
+  function paintBars(ms){
+    var left=Math.max(0,ms)/S.dur;
+    var on=Math.ceil((1-left)*SEG);
+    for(var i=0;i<SEG;i++){
+      var s=segs[i];
+      s.className = i<on ? (left<=0.18 && i>=SEG-4 ? 'red':'on') : '';
+    }
+  }
+
+  function startRound(){
+    if(S.phase==='running') return;
+    S.phase='running'; S.startT=performance.now(); S.dur = S.bonusRound ? 1000 : DUR;
+    S.clicked=false;
+    padEl.classList.add('hot');
+    padEl.innerHTML = '在零点按下<small>'+(S.bonusRound?'只有 1 秒，盯着看':'别急，等它归零')+'</small>';
+    hintEl.textContent='倒计时中';
+    readEl.className='read'; readEl.innerHTML='— — —';
+    ledEl.className='led';
+    setRoundLabel();
+    tick();
+  }
+
+  function tick(){
+    S.raf=requestAnimationFrame(tick);
+    var now=performance.now(), rem=S.dur-(now-S.startT);
+    if(rem<=0){
+      cancelAnimationFrame(S.raf); S.raf=0;
+      ledEl.textContent='00.00'; ledEl.classList.add('zero');
+      if(!S.clicked){ finish(null); }
+      return;
+    }
+    ledEl.textContent=fmt(rem);
+    paintBars(rem);
+    var cue = rem>2600 ? '别急，先稳住' : rem>1200 ? '还有一秒多，屏住呼吸' : rem>260 ? '就等那一下' : '来了！按！';
+    if(readEl.textContent!==cue) readEl.innerHTML=cue;
+    if(rem<=1200) ledEl.classList.add('hot'); else ledEl.classList.remove('hot');
+  }
+
+  function tapZero(){
+    if(S.phase!=='running' || S.clicked) return;
+    var now=performance.now();
+    if(now-S.startT<260){ showToast('太早了，等它跳到 00.00'); return; }
+    S.clicked=true;
+    if(S.raf){ cancelAnimationFrame(S.raf); S.raf=0; }
+    var ms=Math.round(now-(S.startT+S.dur));
+    ledEl.textContent='00.00'; ledEl.classList.add('zero');
+    paintBars(0);
+    finish(ms);
+  }
+
+  function finish(ms){
+    S.phase='done';
+    var g=grade(ms);
+    if(ms===null){
+      readEl.className='read late'; readEl.innerHTML='<em>错过零点</em> 倒计时自己跨了年';
+    }else if(ms<0){
+      readEl.className='read early';
+      readEl.innerHTML='早了 <em>'+Math.abs(ms)+'</em> 毫秒';
+    }else{
+      readEl.className='read late';
+      readEl.innerHTML='迟了 <em>'+ms+'</em> 毫秒';
+    }
+    if(ms!==null && Math.abs(ms)<=90) fwAtCenter(true);
+    padEl.classList.remove('hot');
+    padEl.innerHTML='这一轮结束<small>下一轮马上开始</small>';
+
+    if(S.bonusRound){ S.bonus={ms:ms,lv:g.lv}; padEl.classList.remove('hot');
+      hintEl.textContent='加时赛结束'; S.bonusRound=false;
+      showToast('偷来的一秒已用掉 · '+g.lv);
+      setTimeout(nextRound,900); return; }
+
+    S.results.push({ms:ms,lv:g.lv});
+    padEl.classList.remove('hot');
+    hintEl.textContent = ms===null ? '未按' : (ms<0?'早了 '+Math.abs(ms)+' ms':'迟了 '+ms+' ms');
+    setTimeout(nextRound,1000);
+  }
+
+  function nextRound(){
+    if(S.results.length<TOTAL){
+      S.idx=S.results.length; S.phase='idle';
+      padEl.innerHTML='第 '+(S.idx+1)+' 次 · 开始卡点<small>归零那一瞬，再点一次</small>';
+      hintEl.textContent='准备';
+      ledEl.textContent='05.00'; ledEl.className='led';
+      readEl.className='read'; readEl.innerHTML='— — —';
+      paintBars(DUR);
+      roundEl.textContent='第 '+(S.idx+1)+' / '+TOTAL+' 次';
+      return;
+    }
+    showPanel();
+  }
+
+  /* ---------- 成绩单 ---------- */
+  function bestOf(arr){
+    var b=null;
+    arr.forEach(function(r){ if(r.ms===null) return; if(b===null||Math.abs(r.ms)<Math.abs(b.ms)) b=r; });
+    if(b===null) b={ms:null,lv:grade(null).lv};
+    return b;
+  }
+
+  function showPanel(){
+    S.phase='panel';
+    var b=bestOf(S.results), g=grade(b.ms);
+    bestMs.textContent = b.ms===null?'×':(b.ms>0?'+'+b.ms:b.ms);
+    bestDir.textContent = b.ms===null?'未按':(b.ms===0?'正好':(b.ms<0?'早于零点':'晚于零点'));
+    lvEl.textContent=g.lv;
+    fEl.textContent=g.q;
+    listEl.innerHTML=S.results.map(function(r,i){
+      return '<li>第 '+(i+1)+' 次 <span>'+(r.ms===null?'未按':(r.ms>0?'+'+r.ms:r.ms)+' ms')+'</span> · '+r.lv+'</li>';
+    }).join('') + (S.bonus? '<li class="bonus">加时赛 <span>'+(S.bonus.ms===null?'未按':(S.bonus.ms>0?'+'+S.bonus.ms:S.bonus.ms)+' ms')+'</span> · '+S.bonus.lv+'（不计分）</li>':'');
+    eggEl.hidden = !S.eggDone;
+    panelEl.classList.add('on');
+    if(b.ms!==null && Math.abs(b.ms)<=180){ fwAtCenter(true); setTimeout(function(){fwAtCenter(false)},320); }
+  }
+
+  function reset(){
+    panelEl.classList.remove('on');
+    S.phase='idle'; S.idx=0; S.results=[]; S.best=null; S.bonus=null;
+    S.dur=DUR;
+    padEl.innerHTML='开始卡点<small>归零那一瞬，再点一次</small>';
+    padEl.classList.remove('hot');
+    hintEl.textContent='静待开播'; roundEl.textContent='第 1 / '+TOTAL+' 次';
+    ledEl.textContent='05.00'; ledEl.className='led';
+    readEl.className='read'; readEl.innerHTML='— — —';
+    paintBars(DUR);
+  }
+
+  /* ---------- 提示 ---------- */
+  var toastT=0;
+  function showToast(msg){
+    toastEl.textContent=msg; toastEl.classList.add('on');
+    clearTimeout(toastT); toastT=setTimeout(function(){toastEl.classList.remove('on')},2100);
+  }
+
+  /* ---------- 证书 ---------- */
+  function wrapText(c,text,x,y,maxW,lh){
+    var line='',i=0;
+    for(i=0;i<text.length;i++){
+      var test=line+text[i];
+      if(c.measureText(test).width>maxW && i>0){ c.fillText(line,x,y); y+=lh; line=text[i]; }
+      else line=test;
+    }
+    c.fillText(line,x,y); return y+lh;
+  }
+
+  function buildPoster(){
+    var b=bestOf(S.results), g=grade(b.ms);
+    var W=1080,H=1350, cv=D.createElement('canvas');
+    cv.width=W; cv.height=H;
+    var c=cv.getContext('2d');
+    c.fillStyle='#06060c'; c.fillRect(0,0,W,H);
+    var gd=c.createRadialGradient(W/2,-100,80,W/2,260,900);
+    gd.addColorStop(0,'#1d2144'); gd.addColorStop(1,'#06060c');
+    c.fillStyle=gd; c.fillRect(0,0,W,H);
+
+    c.strokeStyle='#3a3222'; c.lineWidth=3;
+    c.strokeRect(46,46,W-92,H-92);
+    c.strokeStyle='#1f1c14'; c.lineWidth=1;
+    c.strokeRect(60,60,W-120,H-120);
+
+    c.textAlign='left';
+    c.fillStyle='#ff5340'; c.font='bold 26px monospace';
+    c.fillText('● LIVE  跨年夜直播台', 96, 130);
+    c.fillStyle='#7e7f96'; c.font='500 24px monospace';
+    c.fillText('CHANNEL 2027 · 零点卡点许愿台', 96, 168);
+
+    c.textAlign='center';
+    c.fillStyle='#ffc443'; c.font='800 46px "Microsoft YaHei",sans-serif';
+    c.fillText('2027 零点许愿证书', W/2, 300);
+
+    c.fillStyle='#fff3c4'; c.font='800 210px "Courier New",monospace';
+    c.fillText(b.ms===null?'×':(b.ms>0?'+'+b.ms:String(b.ms)), W/2, 560);
+    c.fillStyle='#8f90a8'; c.font='600 34px monospace';
+    c.fillText(b.ms===null?'未在零点按下':'毫秒 · '+(b.ms<0?'早于零点':'晚于零点'), W/2, 616);
+
+    c.fillStyle='#ffc443'; c.font='800 54px "Microsoft YaHei",sans-serif';
+    c.fillText(g.lv, W/2, 740);
+
+    c.textAlign='left';
+    c.fillStyle='#cfcbe4'; c.font='500 32px "Microsoft YaHei",sans-serif';
+    wrapText(c, g.q, 108, 840, W-216, 52);
+
+    c.strokeStyle='#2a2b3d'; c.lineWidth=2;
+    c.beginPath(); c.moveTo(108,1035); c.lineTo(W-108,1035); c.stroke();
+    c.fillStyle='#8f90a8'; c.font='600 26px monospace';
+    c.fillText('成绩明细', 108, 1085);
+    var yy=1135;
+    S.results.forEach(function(r,i){
+      c.fillStyle='#b9b6cf'; c.font='600 26px monospace';
+      c.fillText('第 '+(i+1)+' 次', 108, yy);
+      c.textAlign='right'; c.fillStyle='#fff';
+      c.fillText(r.ms===null?'未按':(r.ms>0?'+'+r.ms:r.ms)+' ms', W-108, yy);
+      c.textAlign='left'; yy+=38;
+    });
+    if(S.bonus){
+      c.fillStyle='#ffc443'; c.font='600 26px monospace';
+      c.fillText('加时赛（不计分）', 108, yy);
+      c.textAlign='right'; c.fillText(S.bonus.ms===null?'未按':(S.bonus.ms>0?'+'+S.bonus.ms:S.bonus.ms)+' ms', W-108, yy);
+      c.textAlign='left';
+    }
+    c.fillStyle='#7e7f96'; c.font='500 24px monospace';
+    c.fillText('签发 2026-12-30 · 误差越小，越像命中注定', 108, H-72);
+    return cv;
+  }
+
+  function download(){
+    try{
+      var cv=buildPoster();
+      cv.toBlob(function(blob){
+        var a=D.createElement('a');
+        a.download='零点许愿证书-2026-12-30.png';
+        a.href=URL.createObjectURL(blob);
+        D.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+      },'image/png');
+      showToast('证书已生成，去下载里看看');
+    }catch(e){ showToast('证书生成失败，请重试'); }
+  }
+
+  function copyText(){
+    var b=bestOf(S.results), g=grade(b.ms);
+    var t='我在「零点卡点许愿台」按下许愿，误差 '+(b.ms===null?'未按':(b.ms>0?'+'+b.ms:b.ms)+'ms')+
+      '，拿下「'+g.lv+'」。\n'+g.q+'\n2027 你差几毫秒？';
+    function ok(){ showToast('战绩已复制，发给朋友对线'); }
+    function fb(){
+      var ta=D.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+      D.body.appendChild(ta); ta.select();
+      try{ D.execCommand('copy'); ok(); }catch(e){ showToast('复制失败，请手动选择'); }
+      ta.remove();
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(ok).catch(fb);
+    } else fb();
+  }
+
+  /* ---------- 交互 ---------- */
+  stage.addEventListener('pointerdown', function(e){
+    if(S.phase==='idle'){
+      if(e.target.closest && e.target.closest('a')) return;
+      startRound();
+    } else if(S.phase==='running'){
+      tapZero();
+    } else if(S.phase==='done'){
+      showToast('这一轮结束了，等下一轮');
+    }
+  });
+  D.addEventListener('keydown', function(e){
+    if(e.code!=='Space' && e.code!=='Enter') return;
+    if(S.phase==='panel') return;
+    e.preventDefault();
+    if(S.phase==='idle') startRound(); else if(S.phase==='running') tapZero();
+  });
+  againEl.addEventListener('click', reset);
+  posterEl.addEventListener('click', download);
+  copyEl.addEventListener('click', copyText);
+
+  /* ---------- 彩蛋：连点台标 5 次 ---------- */
+  brandEl.addEventListener('click', function(){
+    S.eggTaps++;
+    if(S.eggTaps<5){
+      if(S.eggTaps>=3) showToast('台标开始发烫了…');
+      return;
+    }
+    S.eggTaps=0;
+    if(S.eggDone){ showToast('时间管理局：同一个人只能被赦免一次'); return; }
+    if(S.phase==='running'){ showToast('正在计时，等这一轮结束'); return; }
+    S.eggDone=true;
+    ledEl.textContent='20:27'; ledEl.classList.add('hot');
+    for(var i=0;i<4;i++) setTimeout(fwAtCenter.bind(null,true), i*160);
+    showToast('时间管理局来电：第 2027 号申请已赦免 · 给你偷来一秒');
+    setTimeout(function(){ reset(); S.bonusRound=true; startRound(); },700);
+  });
+
+  /* ---------- 尺寸 ---------- */
+  function init(){
+    sizeFw(); paintBars(DUR); roundEl.textContent='第 1 / '+TOTAL+' 次';
+    var r=stage.getBoundingClientRect();
+    burst(r.width*0.5, 60, true);
+  }
+  window.addEventListener('resize', function(){ sizeFw(); });
+  if(D.readyState==='loading') D.addEventListener('DOMContentLoaded', init); else init();
+
+  /* 调试钩子 */
+  window.__ld={grade:grade, fmt:fmt, S:S, startRound:startRound, tapZero:tapZero,
+    reset:reset, showPanel:showPanel, buildPoster:buildPoster};
+})();
+</script>
+</body>
+</html>
