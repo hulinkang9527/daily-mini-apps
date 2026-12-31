@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>旧年焚化炉 · 烧掉 2026 最后一件破事</title>
+<meta name="description" content="写下 2026 最想丢掉的一件破事，投进炉子看它烧成灰，灰上会长出一片 2027 的叶子。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314100e'/%3E%3Cpath d='M32 12c7 9 11 15 11 22a11 11 0 0 1-22 0c0-7 4-13 11-22z' fill='%23ff7a2f'/%3E%3Cpath d='M32 30c3 4 5 6 5 10a5 5 0 0 1-10 0c0-4 2-6 5-10z' fill='%23ffd27a'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#0f0c0b; --iron:#211b19; --iron2:#2e2623;
+  --paper:#f3e9d4; --paper2:#e7d9bf; --line:#463a34;
+  --amber:#ff8a3d; --ember:#ff4a24; --gold:#ffcf7a;
+  --txt:#e9dcc9; --dim:#9b897a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:
+    radial-gradient(120% 70% at 50% 108%, rgba(255,90,30,.20), rgba(255,90,30,0) 62%),
+    radial-gradient(80% 40% at 50% -10%, rgba(255,180,90,.06), rgba(0,0,0,0) 60%),
+    var(--ink);
+  color:var(--txt);
+  font-family:"Songti SC","Noto Serif SC",Georgia,"Times New Roman",serif;
+  min-height:100%;
+  padding:22px 16px 40px;
+  display:flex;justify-content:center;
+  overflow-x:hidden;
+}
+#ambient{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.55}
+.wrap{position:relative;z-index:1;width:100%;max-width:520px}
+
+/* ---------- header ---------- */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:16px}
+.brandline{display:flex;align-items:center;gap:8px;font:500 11px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.spark{width:7px;height:7px;border-radius:50%;background:var(--ember);box-shadow:0 0 10px 2px rgba(255,74,36,.7);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.1)}}
+h1{font-size:34px;line-height:1.06;margin:6px 0 0;letter-spacing:.02em;font-weight:700}
+h1 em{font-style:normal;color:var(--gold);text-shadow:0 0 22px rgba(255,138,61,.35)}
+.sub{margin:8px 0 0;color:var(--dim);font-size:13.5px;line-height:1.7}
+.mute{margin-left:auto;flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--dim);font-size:17px;cursor:pointer}
+.mute[data-on="1"]{color:var(--gold);border-color:rgba(255,138,61,.45)}
+
+/* ---------- letter ---------- */
+.paper{
+  position:relative;margin:18px 0 0;padding:18px 18px 14px;
+  background:
+    repeating-linear-gradient(0deg, rgba(80,60,40,.05) 0 1px, rgba(0,0,0,0) 1px 26px),
+    linear-gradient(178deg,var(--paper),var(--paper2));
+  color:#2a231d;border-radius:3px;
+  box-shadow:0 18px 40px rgba(0,0,0,.55), 0 2px 0 rgba(255,255,255,.35) inset;
+  transform:rotate(-.5deg);
+  transform-origin:50% 100%;
+  transition:transform .5s cubic-bezier(.5,-0.2,.4,1), opacity .5s;
+}
+.paper::after{content:"";position:absolute;inset:0;border-radius:3px;pointer-events:none;
+  background:linear-gradient(200deg,rgba(255,255,255,.5),rgba(255,255,255,0) 35%);mix-blend-mode:screen;opacity:.5}
+.paper.fold{transform:rotate(-8deg) translateY(46px) scale(.34);opacity:0}
+.paper .cap{font-size:11.5px;letter-spacing:.22em;color:#8a7866;font-family:ui-monospace,Menlo,monospace;display:flex;justify-content:space-between}
+textarea{
+  width:100%;min-height:96px;resize:none;border:0;outline:none;background:transparent;
+  font:400 17px/1.78 inherit;color:#221c17;padding:10px 2px 4px;
+}
+textarea::placeholder{color:#a2927e}
+.count{font:400 11px/1 ui-monospace,Menlo,monospace;color:#a2927e;text-align:right;padding-top:2px}
+.paper .base{display:flex;gap:10px;margin-top:6px}
+
+/* ---------- buttons ---------- */
+button{font-family:inherit;cursor:pointer;border:0}
+.btn{min-height:48px;border-radius:10px;font-size:15.5px;letter-spacing:.02em;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,background .2s,box-shadow .2s}
+.btn:active{transform:translateY(1px) scale(.995)}
+.btn-main{flex:1;background:linear-gradient(180deg,#ff9b4f,#f2671f);color:#241206;font-weight:700;box-shadow:0 10px 22px rgba(242,103,31,.28), 0 1px 0 rgba(255,255,255,.4) inset}
+.btn-ghost{flex:0 0 auto;min-width:96px;background:rgba(42,36,32,.06);color:#5d4f42;border:1px solid rgba(90,72,56,.35);font-size:14px}
+.btn-dark{background:linear-gradient(180deg,#3a302c,#241d1a);color:var(--gold);border:1px solid rgba(255,138,61,.28);font-weight:600}
+
+/* ---------- furnace ---------- */
+.furnace{
+  position:relative;margin:26px auto 0;width:100%;max-width:420px;aspect-ratio:1/.82;transition:aspect-ratio .5s;
+  border-radius:16px 16px 10px 10px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.03) 0 2px, rgba(0,0,0,0) 2px 7px),
+    linear-gradient(180deg,#352c28,#1b1512 60%,#120d0b);
+  border:1px solid #4a3d37;
+  box-shadow:0 30px 60px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.07), inset 0 -30px 50px rgba(0,0,0,.5);
+  padding:16px;
+  display:flex;flex-direction:column;
+}
+.gauge{display:flex;justify-content:space-between;align-items:center;font:500 10.5px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#9c8878}
+.gauge .live{color:var(--ember)}
+.furnace.done{aspect-ratio:1/.40}
+.furnace.done .mercy{display:none}
+.furnace.done .window{border-color:#332824}
+.window{position:relative;flex:1;margin-top:10px;border-radius:8px;overflow:hidden;border:1px solid #3d312b;
+  background:radial-gradient(72% 38% at 50% 102%, rgba(255,96,26,.26), rgba(255,96,26,0) 70%), radial-gradient(120% 80% at 50% 50%, #120a06, #070403 70%);
+  box-shadow:inset 0 0 44px rgba(255,80,20,.14)}
+.window canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.grate{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg, rgba(0,0,0,.55) 0 3px, rgba(0,0,0,0) 3px 19px);
+  opacity:.18;mix-blend-mode:multiply}
+.window .inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px}
+.slotnote{color:#6b5a4e;font-size:12.5px;line-height:1.7;text-align:center;padding:0 8px}
+.drawer{height:22px;margin-top:10px;border-radius:6px;background:linear-gradient(180deg,#3a312c,#1f1815);border:1px solid #4a3d37;display:flex;align-items:center;justify-content:center}
+.drawer::after{content:"";width:66px;height:5px;border-radius:3px;background:#0d0908;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+
+/* burning paper inside furnace */
+#paper{position:relative;width:92%;min-height:76%;max-height:100%;overflow:hidden;color:#2a231d;
+  background:linear-gradient(178deg,#f3e9d4,#e3d3b6);border-radius:2px;padding:12px 12px 14px;
+  font-size:13.5px;line-height:1.72;box-shadow:0 6px 18px rgba(0,0,0,.5), 0 0 46px rgba(255,96,26,.35);display:none}
+#paper.on{display:block}
+#paper .ch{transition:color .25s, opacity .45s, transform .5s;display:inline}
+#paper .ch.burnt{color:#1b1310;opacity:.15;transform:translateY(-2px) scale(.92);text-shadow:0 0 6px rgba(255,90,20,.9)}
+#scorch{position:absolute;left:0;right:0;bottom:0;height:0%;pointer-events:none;
+  background:linear-gradient(to top, rgba(10,5,3,.98) 0%, rgba(26,12,5,.94) 42%, rgba(70,24,8,.62) 76%, rgba(255,110,30,0) 100%);
+  border-top:2px solid rgba(255,120,40,.85);box-shadow:0 -6px 22px rgba(255,90,20,.6)}
+
+/* mercy */
+.mercy{min-height:44px;margin-top:10px;width:100%;background:rgba(255,255,255,.03);border:1px dashed #4e4038;border-radius:8px;color:#b39c88;font-size:13px;display:none}
+.mercy.on{display:flex;align-items:center;justify-content:center;gap:6px}
+
+/* ---------- ash ---------- */
+.ashwrap{position:relative;margin:22px 0 0;text-align:center;display:none}
+.ashwrap.on{display:block}
+.heap{position:relative;margin:0 auto;width:250px;height:92px;cursor:pointer}
+.heap::before{content:"";position:absolute;left:6px;right:6px;bottom:4px;height:74px;
+  clip-path:polygon(50% 2%, 68% 9%, 84% 22%, 95% 44%, 100% 74%, 96% 100%, 4% 100%, 0 74%, 5% 44%, 16% 22%, 32% 9%);
+  background:
+    radial-gradient(circle at 30% 40%, rgba(255,255,255,.04) .7px, rgba(0,0,0,0) 1.4px) 0 0/8px 8px,
+    radial-gradient(circle at 70% 60%, rgba(0,0,0,.2) .8px, rgba(0,0,0,0) 1.6px) 3px 4px/10px 10px,
+    radial-gradient(40% 30% at 34% 46%, rgba(120,108,98,.55), rgba(0,0,0,0) 70%),
+    radial-gradient(46% 34% at 66% 34%, rgba(104,92,84,.5), rgba(0,0,0,0) 70%),
+    linear-gradient(180deg,#4b403a,#2a2320 46%,#15100e);
+  box-shadow:0 -8px 26px rgba(255,90,20,.24);
+  filter:saturate(.9)}
+.heap::after{content:"";position:absolute;left:50%;top:6px;width:96px;height:22px;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side, rgba(255,120,36,.5), rgba(255,120,36,0));filter:blur(4px);animation:emberbreathe 3.6s ease-in-out infinite}
+@keyframes emberbreathe{0%,100%{opacity:.45}50%{opacity:.9}}
+.sprout{position:relative;margin:-46px auto 0;width:132px;height:120px;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+.sprout svg{width:100%;height:100%;overflow:visible}
+.stem{stroke:#8cbb6f;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-dasharray:120;stroke-dashoffset:120;transition:stroke-dashoffset 1.1s ease .15s}
+.ashwrap.on .stem{stroke-dashoffset:0}
+.leaf{fill:#8dbd6d;opacity:0;transform-box:fill-box;transform-origin:0% 50%;transform:scale(.2);transition:opacity .5s, transform .6s cubic-bezier(.2,1.4,.4,1)}
+.ashwrap.on .leaf{opacity:1;transform:scale(1)}
+.ashwrap.on .leaf.d1{transition-delay:.55s}
+.ashwrap.on .leaf.d2{transition-delay:.72s}
+.ashwrap.on .leaf.d3{transition-delay:.9s}
+.bless{margin:6px 10px 0;color:var(--gold);font-size:16px;line-height:1.9;min-height:26px;opacity:0;transition:opacity .8s .8s}
+.bless.on{opacity:1}
+.small{color:#8d7b6c;font-size:12px;line-height:1.7;margin-top:8px}
+.stats{font:500 11px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.1em;color:#7c6a5c;margin-top:12px}
+.again{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.again .btn{min-height:48px}
+.wide{grid-column:1/-1}
+
+/* ---------- postscript egg ---------- */
+.note{margin:16px 0 0;padding:14px;border-radius:4px;background:linear-gradient(178deg,#e9dcc2,#dccbaa);color:#2c241d;
+  transform:rotate(.7deg);display:none;box-shadow:0 14px 30px rgba(0,0,0,.5)}
+.note.on{display:block;animation:noteIn .5s ease}
+@keyframes noteIn{from{opacity:0;transform:rotate(2deg) translateY(-8px) scale(.96)}to{opacity:1;transform:rotate(.7deg)}}
+.note .h{font-size:13px;color:#7c6a58;letter-spacing:.06em;margin-bottom:6px}
+.note input{width:100%;min-height:44px;border:0;border-bottom:1px solid rgba(90,72,56,.45);background:transparent;font:400 15px/1.6 inherit;color:#231c15;outline:none}
+.note input::placeholder{color:#a3907c}
+.note .row{display:flex;gap:8px;margin-top:10px}
+.note .row .btn{flex:1;min-height:44px;font-size:14px;background:rgba(60,45,32,.1);color:#4a3a2c;border:1px solid rgba(90,72,56,.4)}
+.note .row .btn.dark{background:#2a211b;color:var(--gold);border-color:#2a211b}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);z-index:9;max-width:88%;
+  padding:12px 16px;border-radius:10px;background:rgba(28,20,17,.96);border:1px solid rgba(255,138,61,.32);
+  color:#f2e5d2;font-size:14px;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+.foot{margin-top:26px;color:#6c5c50;font-size:11.5px;line-height:1.8;text-align:center;font-family:ui-monospace,Menlo,monospace}
+.foot b{color:#9a8474;font-weight:500}
+</style>
+</head>
+<body>
+<canvas id="ambient"></canvas>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brandline"><span class="spark"></span>FURNACE No.2026 · 全年无休</div>
+      <h1>旧年<em>焚化炉</em></h1>
+      <p class="sub">2026 的最后一件破事，投进来，就别带走。<br>烧完灰里会长东西。</p>
+    </div>
+    <button class="mute" id="muteEl" data-on="1" aria-label="声音开关">🔊</button>
+  </header>
+
+  <section class="paper" id="paperWrap">
+    <div class="cap"><span>投料单 · 2026</span><span id="sheetNo">№ 0001</span></div>
+    <textarea id="ta" maxlength="120" placeholder="写下一件你想留在 2026 的事，比如：那个只在要帮忙时才想起我的人。"></textarea>
+    <div class="count"><span id="cnt">0</span>/120</div>
+    <div class="base">
+      <button class="btn btn-main" id="burnBtn">投进炉子 🔥</button>
+      <button class="btn btn-ghost" id="diceBtn">随便来一件</button>
+    </div>
+  </section>
+
+  <section class="furnace" id="furnace">
+    <div class="gauge"><span>炉温 <span id="tempEl">24</span>°C</span><span class="live" id="stateEl">待投料</span></div>
+    <div class="window">
+      <canvas id="fireCanvas"></canvas>
+      <div class="inner" id="innerEl">
+        <div class="slotnote" id="slotNote">炉膛空着。<br>把它写下来，才烧得掉。</div>
+        <div id="paper"><div id="paperText"></div><div id="scorch"></div></div>
+      </div>
+      <div class="grate"></div>
+    </div>
+    <button class="mercy" id="mercyBtn">等等，我反悔了</button>
+    <div class="drawer" aria-hidden="true"></div>
+  </section>
+
+  <section class="ashwrap" id="ashWrap">
+    <div class="heap" id="heap" aria-label="灰堆，点它试试"></div>
+    <div class="sprout" id="sprout">
+      <svg viewBox="0 0 120 112" aria-hidden="true">
+        <path class="stem" d="M62 112 C62 88 58 68 63 40"/>
+        <path class="leaf d1" d="M63 60 C51 56 43 49 40 38 C53 38 60 47 63 60 Z"/>
+        <path class="leaf d2" d="M63 46 C76 46 87 38 90 26 C77 25 66 33 63 46 Z"/>
+        <path class="leaf d3" d="M63 34 C54 30 49 21 51 11 C60 16 64 24 63 34 Z"/>
+      </svg>
+    </div>
+    <p class="bless" id="blessEl"></p>
+    <p class="small" id="ashHint">灰上冒了芽。这件破事，2027 收下了。</p>
+    <p class="stats" id="statsEl">本次已焚 1 件 · 灰上 1 片叶子</p>
+    <div class="again">
+      <button class="btn btn-dark" id="posterBtn">下载焚化记录</button>
+      <button class="btn btn-dark" id="copyBtn">复制战绩</button>
+      <button class="btn btn-main wide" id="againBtn">再烧一件</button>
+    </div>
+    <div class="note" id="noteEl">
+      <div class="h">灰里翻出一张没烧尽的字条 —— 你还有一句没说完</div>
+      <input id="psInput" maxlength="40" placeholder="那句没敢说出口的，补上（可留空跳过）">
+      <div class="row">
+        <button class="btn" id="psSkip">算了</button>
+        <button class="btn dark" id="psSave">收进 2027</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">2026-12-31 · 旧年焚化炉 <b>No.2026</b><br>hulinkang9527.github.io/daily-mini-apps</p>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $=function(id){return document.getElementById(id);};
+
+  var S={phase:'idle',text:'',mercyUsed:false,burns:0,leaves:0,blessing:'',
+         ps:'',ashTaps:0,ashTapT:0,sound:true,sheet:1};
+
+  /* ---------- utils ---------- */
+  function toast(msg){
+    var t=$('toast'); t.textContent=msg; t.classList.add('on');
+    clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove('on');},2200);
+  }
+  function rand(a){return a[Math.floor(Math.random()*a.length)];}
+  function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;}return Math.abs(h);}
+
+  /* ---------- audio (WebAudio, only after gesture) ---------- */
+  var AC=null;
+  function ac(){ if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } } return AC; }
+  function whoosh(dur){
+    if(!S.sound) return; var c=ac(); if(!c) return;
+    var len=Math.floor(c.sampleRate*dur), buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<len;i++){ var k=i/len; d[i]=(Math.random()*2-1)*Math.pow(1-k,1.6)*(0.35+0.65*Math.sin(k*3.1)); }
+    var src=c.createBufferSource(); src.buffer=buf;
+    var f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=1400;
+    var g=c.createGain(); g.gain.value=.22;
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+  }
+  function crackle(){
+    if(!S.sound) return; var c=ac(); if(!c) return;
+    var len=Math.floor(c.sampleRate*.09), buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+    for(var i=0;i<len;i++){ d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3); }
+    var src=c.createBufferSource(); src.buffer=buf;
+    var f=c.createBiquadFilter(); f.type='highpass'; f.frequency.value=1800;
+    var g=c.createGain(); g.gain.value=.16;
+    src.connect(f); f.connect(g); g.connect(c.destination); src.start();
+  }
+
+  /* ---------- ambient floating ash ---------- */
+  (function ambient(){
+    var cv=$('ambient'), ctx=cv.getContext('2d'), W=0,H=0,ps=[];
+    function size(){
+      var d=window.devicePixelRatio||1;
+      W=cv.clientWidth; H=cv.clientHeight;
+      cv.width=Math.floor(W*d); cv.height=Math.floor(H*d);
+      ctx.setTransform(d,0,0,d,0,0);
+      var n=Math.max(24,Math.min(54,Math.floor(W/9)));
+      ps=[]; for(var i=0;i<n;i++){ ps.push({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.7,vy:-.08-Math.random()*.26,vx:(Math.random()-.5)*.18,a:.12+Math.random()*.4,w:Math.random()*6.28}); }
+    }
+    size(); window.addEventListener('resize',size);
+    (function loop(){
+      ctx.clearRect(0,0,W,H);
+      for(var i=0;i<ps.length;i++){
+        var p=ps[i]; p.y+=p.vy; p.x+=p.vx+Math.sin(p.w+=.02)*.16;
+        if(p.y<-8){p.y=H+8;p.x=Math.random()*W;}
+        if(p.x<-8)p.x=W+8; if(p.x>W+8)p.x=-8;
+        ctx.beginPath(); ctx.fillStyle='rgba(255,150,80,'+p.a+')';
+        ctx.arc(p.x,p.y,p.r,0,6.2832); ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    })();
+  })();
+
+  /* ---------- fire canvas ---------- */
+  var FC={ctx:null,W:0,H:0,ps:[],on:false,intensity:1,raf:0};
+  function fireSize(){
+    var cv=$('fireCanvas'), d=window.devicePixelRatio||1;
+    FC.W=cv.clientWidth||300; FC.H=cv.clientHeight||220;
+    cv.width=Math.floor(FC.W*d); cv.height=Math.floor(FC.H*d);
+    FC.ctx=cv.getContext('2d'); FC.ctx.setTransform(d,0,0,d,0,0);
+  }
+  function spawn(){
+    var n=Math.round(1.6*FC.intensity)+1;
+    for(var i=0;i<n;i++){
+      var r=9+Math.random()*17;
+      FC.ps.push({x:FC.W*.5+(Math.random()-.5)*FC.W*.92, y:FC.H-4-Math.random()*10,
+        vx:(Math.random()-.5)*.45, vy:-(1.5+Math.random()*2.6), life:1,
+        r:r, ry:r*(1.6+Math.random()*1.3)});
+    }
+  }
+  function fireLoop(){
+    var c=FC.ctx; if(!c) return;
+    c.globalCompositeOperation='source-over';
+    c.fillStyle='rgba(7,4,3,'+(FC.on?0.40:0.55)+')'; c.fillRect(0,0,FC.W,FC.H);
+    c.globalCompositeOperation='lighter';
+    if(FC.on){
+      var bg=c.createRadialGradient(FC.W*.5,FC.H+14,4,FC.W*.5,FC.H+14,FC.W*.8);
+      bg.addColorStop(0,'rgba(255,116,36,.10)');
+      bg.addColorStop(.45,'rgba(240,70,20,.07)');
+      bg.addColorStop(1,'rgba(180,40,10,0)');
+      c.fillStyle=bg; c.fillRect(0,FC.H*.28,FC.W,FC.H*.72);
+      spawn();
+    }
+    for(var i=FC.ps.length-1;i>=0;i--){
+      var p=FC.ps[i];
+      p.x+=p.vx+Math.sin((p.life*7+p.r)*1.3)*.22;
+      p.y+=p.vy; p.vy*=1.0015; p.life-=.012; p.r*=.992;
+      if(p.life<=0||p.y<-40){ FC.ps.splice(i,1); continue; }
+      var l=p.life;
+      var g=c.createRadialGradient(p.x,p.y+p.ry*.25,0,p.x,p.y,p.ry);
+      g.addColorStop(0,'rgba(255,'+Math.floor(168+52*l)+',88,'+(.05+.085*l)+')');
+      g.addColorStop(.4,'rgba(255,'+Math.floor(106+44*l)+',30,'+(.045+.07*l)+')');
+      g.addColorStop(1,'rgba(150,40,8,0)');
+      c.fillStyle=g;
+      c.beginPath(); c.ellipse(p.x,p.y,p.r,p.ry,0,0,6.2832); c.fill();
+    }
+    if(FC.on || FC.ps.length){ FC.raf=requestAnimationFrame(fireLoop); }
+    else { c.globalCompositeOperation='source-over'; }
+  }
+  function fireStart(){
+    if(!FC.ctx) fireSize();
+    FC.on=true; FC.intensity=1; FC.ps.length=0;
+    cancelAnimationFrame(FC.raf); fireLoop();
+  }
+  function fireStop(){
+    FC.on=false; FC.intensity=0;
+    setTimeout(function(){ if(!FC.on){ cancelAnimationFrame(FC.raf); FC.ps.length=0; var c=FC.ctx; if(c){c.clearRect(0,0,FC.W,FC.H);} } },1300);
+  }
+  window.addEventListener('resize',function(){ if(FC.ctx){ fireSize(); } });
+
+  /* ---------- dice pool ---------- */
+  var POOL=[
+    '那个只在要帮忙时才想起我的人',
+    '投了三十多份简历，全是自动回复',
+    '说好一起健身的朋友，办完卡就消失了',
+    '方案改到第九版，最后用了第一版',
+    '凌晨两点改完的 PPT，开会时没人翻到那一页',
+    '老师说"再想想"，我想了三个月，还是那句"再想想"',
+    '健身年卡，一共去了三次',
+    '说"明天开始早睡"，说了三百个明天',
+    '手机剩 1% 电，充电宝也没电',
+    '外卖备注"不要香菜"，打开一层香菜',
+    '追了四十集的剧，结局烂尾',
+    '开会被点名，我刚好在神游',
+    '理发时说"修一下"，师傅已经推下去了',
+    '新买的鞋，第一天就下雨',
+    '跨年倒数时，我在找信号',
+    '那句"我没事"，其实有事',
+    '一直没敢投的那份申请',
+    '借出去的钱和借出去的书，都没回来',
+    '体检报告上一个箭头，我查了三天',
+    '每次想说的话，都卡在"算了"两个字上'
+  ];
+
+  /* ---------- render helpers ---------- */
+  function renderPaper(text, keepBurnt){
+    var box=$('paperText'); box.textContent='';
+    var n=(text||'').length;
+    box.style.fontSize = n>100 ? '11px' : (n>64 ? '12px' : '13.5px');
+    box.style.lineHeight = n>64 ? '1.62' : '1.72';
+    var chars=Array.prototype.slice.call(text);
+    for(var i=0;i<chars.length;i++){
+      var ch=chars[i];
+      if(ch==='\n'){ box.appendChild(document.createElement('br')); continue; }
+      var sp=document.createElement('span'); sp.className='ch'; sp.textContent=ch;
+      if(keepBurnt && keepBurnt[i]) sp.classList.add('burnt');
+      box.appendChild(sp);
+    }
+    $('scorch').style.height='0%';
+  }
+  function updateStats(){
+    $('statsEl').textContent='本次已焚 '+S.burns+' 件 · 灰上 '+S.leaves+' 片叶子';
+  }
+  function setState(label,temp){
+    $('stateEl').textContent=label; if(temp!=null) $('tempEl').textContent=temp;
+  }
+  function bumpTemp(){
+    var t=24+Math.round(50*Math.random()), el=$('tempEl'), id=setInterval(function(){
+      t=Math.max(24,t-6); el.textContent=t; if(t<=24) clearInterval(id);
+    },260);
+    el.textContent=24+Math.round(50*Math.random());
+  }
+
+  /* ---------- burn flow ---------- */
+  var burnTimers=[];
+  function clearBurnTimers(){ for(var i=0;i<burnTimers.length;i++) clearTimeout(burnTimers[i]); burnTimers=[]; }
+
+  function startBurn(){
+    var raw=$('ta').value.replace(/\s+$/,'');
+    if(raw.replace(/\s/g,'').length<4){ toast('至少写四个字。炉子不烧空气。'); return; }
+    S.text=raw;
+    whoosh(1.1);
+    clearBurnTimers();
+    $('paperWrap').classList.add('fold');
+    setState('投料中','90');
+    burnTimers.push(setTimeout(function(){
+      $('paperWrap').classList.add('hidden');
+      $('paperWrap').style.display='none';
+      $('slotNote').style.display='none';
+      $('paper').classList.add('on');
+      renderPaper(S.text);
+      $('mercyBtn').classList.add('on');
+      $('mercyBtn').textContent = S.mercyUsed ? '这次火不认账了' : '等等，我反悔了';
+      S.phase='burning';
+      setState('燃烧中','640');
+      fireStart();
+      var chars=$('paperText').querySelectorAll('.ch'), n=chars.length, DUR=2500;
+      for(var i=0;i<n;i++){
+        (function(i){
+          var t=DUR*(1-i/Math.max(1,n));
+          burnTimers.push(setTimeout(function(){ if(chars[i]) chars[i].classList.add('burnt'); },t));
+        })(i);
+      }
+      $('scorch').style.transition='height 2.5s linear';
+      $('scorch').style.height='100%';
+      burnTimers.push(setTimeout(function(){ crackle(); },700));
+      burnTimers.push(setTimeout(function(){ crackle(); },1500));
+      burnTimers.push(setTimeout(function(){ crackle(); },2050));
+      burnTimers.push(setTimeout(function(){ finishBurn(); },2700));
+    },560));
+  }
+
+  function finishBurn(){
+    clearBurnTimers();
+    fireStop();
+    $('paper').classList.remove('on');
+    $('mercyBtn').classList.remove('on');
+    S.phase='ash';
+    S.burns++; S.leaves=Math.min(9,S.burns);
+    S.blessing=pickBlessing(S.text);
+    $('blessEl').textContent='「'+S.blessing+'」';
+    $('furnace').classList.add('done');
+    setTimeout(function(){ cancelAnimationFrame(FC.raf); FC.on=false; FC.ps.length=0; fireSize(); var c=FC.ctx; if(c) c.clearRect(0,0,FC.W,FC.H); },560);
+    $('slotNote').style.display=''; $('slotNote').textContent='炉膛已清空 · 灰在下面';
+    $('ashWrap').classList.add('on');
+    $('blessEl').classList.add('on');
+    $('ashHint').textContent='灰上冒了芽。这件破事，2027 收下了。';
+    var lf=document.querySelectorAll('.sprout .leaf');
+    for(var li=0;li<lf.length;li++){ lf[li].style.opacity = li<Math.min(3,S.leaves) ? '1' : '0'; }
+    updateStats(); setState('已焚化','120');
+    setTimeout(function(){ bumpTemp(); },100);
+    $('sheetNo').textContent='№ '+('000'+(++S.sheet)).slice(-4);
+    $('ashWrap').scrollIntoView({behavior:'smooth',block:'center'});
+  }
+
+  function echoBlessing(text){
+    var base=[
+      '烧掉的那件，2027 不会再派同一个快递员送来。',
+      '灰是肥料，不是遗物。',
+      '你松手的速度，比你以为的快。',
+      '炉子称了称：这东西重 0.3 克，占了你好几百天，不划算。',
+      '2027 的值班表上，没有这一项。',
+      '纸烧得掉，你学会的那点东西烧不掉。',
+      '别急着谢我，谢你自己先松的手。',
+      '明年今天，你多半想不起来烧的是哪一件——这挺好。'
+    ];
+    return base[hash(text)%base.length];
+  }
+  function pickBlessing(text){ return echoBlessing(text); }
+
+  /* ---------- mercy ---------- */
+  function mercy(){
+    if(S.phase!=='burning'){ toast('现在没在烧。'); return; }
+    if(S.mercyUsed){ toast('这次火不认账了，烧吧。'); return; }
+    S.mercyUsed=true;
+    clearBurnTimers(); fireStop();
+    S.phase='idle';
+    var chars=$('paperText').querySelectorAll('.ch'), keep={};
+    for(var i=0;i<chars.length;i++){ if(chars[i].classList.contains('burnt')) keep[i]=1; }
+    $('mercyBtn').classList.remove('on');
+    $('paper').classList.remove('on');
+    $('scorch').style.transition='none'; $('scorch').style.height='0%';
+    $('slotNote').style.display='';
+    $('paperWrap').style.display='';
+    $('paperWrap').classList.remove('fold','hidden');
+    $('ta').value=S.text; $('cnt').textContent=S.text.length;
+    S.phase='idle'; setState('已灭火','210');
+    toast('火灭了。2026 说：你再想想。');
+  }
+
+  /* ---------- ash easter egg ---------- */
+  function tapHeap(){
+    if(S.phase==='mercy') return;
+    var now=Date.now();
+    if(now-S.ashTapT>1600) S.ashTaps=0;
+    S.ashTapT=now; S.ashTaps++;
+    if(S.ashTaps>=5 && !$('noteEl').classList.contains('on')){
+      $('noteEl').classList.add('on');
+      $('noteEl').scrollIntoView({behavior:'smooth',block:'nearest'});
+      toast('灰堆底下的字条，还热着。');
+    }
+  }
+
+  /* ---------- poster ---------- */
+  function wrapLines(ctx,text,maxW,font){
+    ctx.font=font;
+    var out=[],line='';
+    for(var i=0;i<text.length;i++){
+      var ch=text[i];
+      if(ch==='\n'){ out.push(line); line=''; continue; }
+      var test=line+ch;
+      if(ctx.measureText(test).width>maxW && line){ out.push(line); line=ch; }
+      else line=test;
+    }
+    if(line) out.push(line);
+    return out;
+  }
+  function buildPoster(){
+    var W=1080,H=1350,cv=document.createElement('canvas');
+    cv.width=W; cv.height=H; var c=cv.getContext('2d');
+    var SER='"Songti SC","Noto Serif SC",Georgia,serif';
+    var MONO='ui-monospace,SFMono-Regular,Menlo,monospace';
+
+    c.fillStyle='#100d0b'; c.fillRect(0,0,W,H);
+    var g=c.createRadialGradient(W*.5,H+120,30,W*.5,H,760);
+    g.addColorStop(0,'rgba(255,96,26,.14)'); g.addColorStop(1,'rgba(255,96,26,0)');
+    c.fillStyle=g; c.fillRect(0,H*.5,W,H*.5);
+    // watermark
+    c.save(); c.globalAlpha=.04; c.fillStyle='#ffd9a8'; c.font='700 230px '+SER;
+    c.translate(W-70,H-300); c.rotate(-Math.PI/2); c.textAlign='left'; c.fillText('2026',0,0); c.restore();
+    c.textAlign='left';
+    // frame
+    c.strokeStyle='rgba(255,138,61,.32)'; c.lineWidth=2; c.strokeRect(46,46,W-92,H-92);
+
+    c.fillStyle='#8d7a68'; c.font='500 24px '+MONO;
+    c.fillText('FURNACE No.2026 · 焚化记录', 82, 124);
+    c.fillStyle='#ffcf7a'; c.font='700 76px '+SER;
+    c.fillText('旧年焚化炉', 80, 218);
+    c.strokeStyle='rgba(255,138,61,.26)'; c.beginPath(); c.moveTo(82,254); c.lineTo(W-82,254); c.stroke();
+
+    var y=306;
+    // section: burned text
+    c.fillStyle='#8d7a68'; c.font='500 23px '+MONO; c.fillText('烧 掉 的', 82, y);
+    var tf='400 40px '+SER;
+    var tl=wrapLines(c,S.text||'（什么都没写）',W-164,tf);
+    var show=tl.slice(0,4);
+    if(tl.length>4){ show[3]=show[3].slice(0,-1)+'……'; }
+    c.font=tf; c.fillStyle='#f2e8d5';
+    for(var i=0;i<show.length;i++){ c.fillText(show[i],82,y+58+i*54); }
+    y=y+58+show.length*54+58;
+
+    // section: blessing
+    c.strokeStyle='rgba(255,138,61,.14)'; c.beginPath(); c.moveTo(82,y-34); c.lineTo(W-82,y-34); c.stroke();
+    c.fillStyle='#8d7a68'; c.font='500 23px '+MONO; c.fillText('2027 的 批 注', 82, y);
+    var bf='400 37px '+SER;
+    var bl=wrapLines(c,'「'+S.blessing+'」',W-164,bf).slice(0,3);
+    c.font=bf; c.fillStyle='#ffcf7a';
+    for(var j=0;j<bl.length;j++){ c.fillText(bl[j],82,y+52+j*50); }
+    y=y+52+bl.length*50+46;
+
+    // section: postscript
+    if(S.ps){
+      c.strokeStyle='rgba(255,138,61,.14)'; c.beginPath(); c.moveTo(82,y-30); c.lineTo(W-82,y-30); c.stroke();
+      c.fillStyle='#8d7a68'; c.font='500 23px '+MONO; c.fillText('灰 里 翻 出 的 一 句', 82, y);
+      var pf='400 32px '+SER;
+      var pl=wrapLines(c,'「'+S.ps+'」',W-164,pf).slice(0,2);
+      c.font=pf; c.fillStyle='#dccdb3';
+      for(var m=0;m<pl.length;m++){ c.fillText(pl[m],82,y+46+m*44); }
+      y=y+46+pl.length*44+40;
+    }
+
+    // illustration: mound + sprout
+    var cy=Math.max(940,Math.min(y+110,1010));
+    c.save(); c.translate(W/2,cy);
+    // glow
+    var gg=c.createRadialGradient(0,-60,10,0,-60,240);
+    gg.addColorStop(0,'rgba(255,120,40,.18)'); gg.addColorStop(1,'rgba(255,120,40,0)');
+    c.fillStyle=gg; c.fillRect(-260,-260,520,330);
+    // mound
+    c.beginPath(); c.moveTo(-190,74); c.bezierCurveTo(-160,-6,-50,-50,0,-52);
+    c.bezierCurveTo(56,-50,164,-4,190,74); c.closePath();
+    var mg=c.createLinearGradient(0,-52,0,74);
+    mg.addColorStop(0,'#4a3f39'); mg.addColorStop(.5,'#2a2320'); mg.addColorStop(1,'#15100e');
+    c.fillStyle=mg; c.fill();
+    c.strokeStyle='rgba(255,140,70,.18)'; c.lineWidth=2; c.stroke();
+    // stem
+    c.strokeStyle='#8cbb6f'; c.lineWidth=7; c.lineCap='round';
+    c.beginPath(); c.moveTo(2,-34); c.bezierCurveTo(4,-90,-6,-140,2,-196); c.stroke();
+    // leaves
+    var ln=Math.min(4,Math.max(2,S.leaves));
+    var pos=[[-4,-120,-1],[6,-146,1],[-2,-168,-1],[4,-186,1]];
+    for(var k=0;k<ln;k++){
+      var p0=pos[k%4], dir=p0[2];
+      c.save(); c.translate(p0[0],p0[1]); c.rotate(dir*(0.5-k*0.05));
+      c.fillStyle=k%2?'#9ac976':'#7fae64';
+      c.beginPath(); c.ellipse(dir*30,-4,31,13,dir*0.12,0,6.2832); c.fill();
+      c.restore();
+    }
+    c.restore();
+
+    c.fillStyle='#e9dcc9'; c.font='500 30px '+SER;
+    c.textAlign='center'; c.fillText('灰上 '+Math.max(1,S.leaves)+' 片叶子', W/2, cy+148);
+    if(!S.ps){
+      c.fillStyle='#7f6d5f'; c.font='400 22px '+MONO;
+      c.fillText('2026 → 2027 · 烧掉的那件，别再带走', W/2, cy+186);
+    }
+    c.textAlign='left';
+
+    // footer
+    c.strokeStyle='rgba(255,138,61,.2)'; c.beginPath(); c.moveTo(82,H-186); c.lineTo(W-82,H-186); c.stroke();
+    c.fillStyle='#8d7a68'; c.font='400 24px '+MONO;
+    c.fillText('2026-12-31 · 投料单 №'+('000'+S.sheet).slice(-4), 82, H-142);
+    c.fillStyle='#6c5c50'; c.font='400 22px '+MONO;
+    c.fillText('hulinkang9527.github.io/daily-mini-apps', 82, H-104);
+    return cv;
+  }
+  function downloadPoster(){
+    try{
+      var cv=buildPoster();
+      cv.toBlob(function(blob){
+        var a=document.createElement('a');
+        a.href=URL.createObjectURL(blob);
+        a.download='焚化记录-2026-12-31.png';
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+        toast('图存好了，去相册看看。');
+      },'image/png');
+    }catch(e){ toast('出图失败，换个浏览器试试。'); }
+  }
+  function copyResult(){
+    var line='2026 焚化记录｜烧掉：'+(S.text||'—')+'｜2027 批注：'+S.blessing+'｜灰上 '+S.leaves+' 片叶子';
+    var url='https://hulinkang9527.github.io/daily-mini-apps/2026-12-31.html';
+    var full=line+'\n'+url;
+    function fallback(){
+      var ta=document.createElement('textarea'); ta.value=full;
+      ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta);
+      ta.select(); var ok=false;
+      try{ ok=document.execCommand('copy'); }catch(e){ ok=false; }
+      ta.remove(); toast(ok?'复制好了，去群里甩给朋友。':'复制不了，长按上面的文字手动选吧。');
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(full).then(function(){ toast('复制好了，去群里甩给朋友。'); },fallback);
+    } else fallback();
+  }
+
+  /* ---------- reset ---------- */
+  function reset(){
+    clearBurnTimers(); fireStop();
+    S.phase='idle'; S.text=''; S.ps='';
+    $('furnace').classList.remove('done');
+    $('ashWrap').classList.remove('on'); $('blessEl').classList.remove('on'); $('blessEl').textContent='';
+    $('noteEl').classList.remove('on'); $('psInput').value=''; $('psInput').blur();
+    $('paper').classList.remove('on'); $('slotNote').style.display=''; $('slotNote').textContent='炉膛空着。\n把它写下来，才烧得掉。';
+    $('mercyBtn').classList.remove('on');
+    $('scorch').style.transition='none'; $('scorch').style.height='0%';
+    $('paperWrap').style.display=''; $('paperWrap').classList.remove('fold','hidden');
+    $('ta').value=''; $('cnt').textContent='0';
+    setState('待投料','24');
+    $('paperWrap').scrollIntoView({behavior:'smooth',block:'center'});
+    $('ta').focus({preventScroll:true});
+  }
+
+  /* ---------- bind ---------- */
+  $('ta').addEventListener('input',function(){ $('cnt').textContent=this.value.length; });
+  $('burnBtn').addEventListener('click',function(){ ac(); startBurn(); });
+  $('diceBtn').addEventListener('click',function(){
+    $('ta').value=rand(POOL); $('cnt').textContent=$('ta').value.length; toast('给你抽了一件，不满意再抽。');
+  });
+  $('mercyBtn').addEventListener('click',mercy);
+  $('heap').addEventListener('click',tapHeap);
+  $('posterBtn').addEventListener('click',downloadPoster);
+  $('copyBtn').addEventListener('click',copyResult);
+  $('againBtn').addEventListener('click',reset);
+  $('psSkip').addEventListener('click',function(){ $('noteEl').classList.remove('on'); toast('那就让它在灰里待着。'); });
+  $('psSave').addEventListener('click',function(){
+    var v=$('psInput').value.replace(/^\s+|\s+$/g,'');
+    S.ps=v;
+    $('noteEl').classList.remove('on');
+    toast(v?'收好了。下次出图会带上这句。':'留白也是回答。');
+    $('ashHint').textContent = v ? ('灰里那句，收进 2027 了。') : $('ashHint').textContent;
+  });
+  $('muteEl').addEventListener('click',function(){
+    S.sound=!S.sound; this.textContent=S.sound?'🔊':'🔇'; this.dataset.on=S.sound?'1':'0';
+    toast(S.sound?'火声开着。':'静音了，火还在烧。');
+  });
+
+  /* ---------- debug hook ---------- */
+  window.__fz={S:S,startBurn:startBurn,mercy:mercy,finishBurn:finishBurn,reset:reset,buildPoster:buildPoster,tapHeap:tapHeap};
+
+  // pre-fill sample hint for first-time users (not stored)
+  $('sheetNo').textContent='№ 0001';
+})();
+</script>
+</body>
+</html>
