@@ -456,6 +456,7 @@ button{font-family:inherit;cursor:pointer;border:0}
   function finishBurn(){
     clearBurnTimers();
     fireStop();
+    if(FC.ctx){ FC.ps.length=0; FC.ctx.clearRect(0,0,FC.W,FC.H); }
     $('paper').classList.remove('on');
     $('mercyBtn').classList.remove('on');
     S.phase='ash';
