@@ -38,7 +38,7 @@ body{
 h1{font-size:34px;line-height:1.06;margin:6px 0 0;letter-spacing:.02em;font-weight:700}
 h1 em{font-style:normal;color:var(--gold);text-shadow:0 0 22px rgba(255,138,61,.35)}
 .sub{margin:8px 0 0;color:var(--dim);font-size:13.5px;line-height:1.7}
-.mute{margin-left:auto;flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--dim);font-size:17px;cursor:pointer}
+.mute{margin-left:auto;flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--dim);font-size:12px;letter-spacing:.06em;cursor:pointer;font-family:inherit}
 .mute[data-on="1"]{color:var(--gold);border-color:rgba(255,138,61,.45)}
 
 /* ---------- letter ---------- */
@@ -182,7 +182,7 @@ button{font-family:inherit;cursor:pointer;border:0}
       <h1>旧年<em>焚化炉</em></h1>
       <p class="sub">2026 的最后一件破事，投进来，就别带走。<br>烧完灰里会长东西。</p>
     </div>
-    <button class="mute" id="muteEl" data-on="1" aria-label="声音开关">🔊</button>
+    <button class="mute" id="muteEl" data-on="1" aria-label="声音开关">声音</button>
   </header>
 
   <section class="paper" id="paperWrap">
@@ -703,7 +703,7 @@ button{font-family:inherit;cursor:pointer;border:0}
     $('ashHint').textContent = v ? ('灰里那句，收进 2027 了。') : $('ashHint').textContent;
   });
   $('muteEl').addEventListener('click',function(){
-    S.sound=!S.sound; this.textContent=S.sound?'🔊':'🔇'; this.dataset.on=S.sound?'1':'0';
+    S.sound=!S.sound; this.textContent=S.sound?'声音':'静音'; this.dataset.on=S.sound?'1':'0';
     toast(S.sound?'火声开着。':'静音了，火还在烧。');
   });
 
