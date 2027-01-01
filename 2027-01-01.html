@@ -48,7 +48,7 @@
   .hud strong{font-family:"Courier New",monospace;font-size:15px;font-weight:400;color:var(--ink)}
 
   .stage{
-    position:relative;width:100%;max-width:52dvh;margin:0 auto;aspect-ratio:1/1;
+    position:relative;width:100%;max-width:clamp(240px, calc(100dvh - 430px), 520px);margin:0 auto;aspect-ratio:1/1;
     background:#020507;border:1px solid #17242a;overflow:hidden;
     touch-action:none;
   }
