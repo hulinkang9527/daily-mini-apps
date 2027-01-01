@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>回声迷宫 · 全黑，靠喊一声看路</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23050a0c'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23fff0a8'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%2357e6d2' stroke-width='2' opacity='.8'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%2357e6d2' stroke-width='2' opacity='.35'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#05090c;
+    --ink:#d9e6e8;
+    --dim:#5c7076;
+    --echo:#57e6d2;
+    --warm:#fff0a8;
+    --line:#1b262b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    display:flex;justify-content:center;
+    min-height:100dvh;
+    padding:14px 14px calc(14px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+  }
+  .wrap{width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding-top:4px}
+  .brand{font-family:"Courier New",ui-monospace,monospace;font-size:10px;letter-spacing:.22em;color:var(--echo);opacity:.75}
+  h1{
+    margin:4px 0 0;font-size:26px;line-height:1.15;letter-spacing:.08em;font-weight:600;
+    color:#eef7f7;
+  }
+  h1 b{color:var(--warm);font-weight:600}
+  .mute{
+    min-width:64px;min-height:44px;padding:0 12px;
+    background:transparent;border:1px solid #2c3d43;color:var(--dim);
+    font-family:inherit;font-size:13px;letter-spacing:.1em;border-radius:2px;cursor:pointer;
+  }
+  .mute:active{background:#0d1518}
+  .hud{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);
+  }
+  .hud div{background:#070e11;padding:7px 6px;text-align:center}
+  .hud span{display:block;font-family:"Courier New",monospace;font-size:9px;letter-spacing:.16em;color:var(--dim);margin-bottom:3px}
+  .hud strong{font-family:"Courier New",monospace;font-size:15px;font-weight:400;color:var(--ink)}
+
+  .stage{
+    position:relative;width:100%;max-width:52dvh;margin:0 auto;aspect-ratio:1/1;
+    background:#020507;border:1px solid #17242a;overflow:hidden;
+    touch-action:none;
+  }
+  canvas{display:block;width:100%;height:100%}
+  .scan{
+    position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px);
+    mix-blend-mode:screen;
+  }
+  .tip{
+    margin:0;padding:2px 2px 0;
+    font-size:11px;line-height:1.6;color:#8fa4a8;
+  }
+  .tip b{color:var(--warm);font-weight:400}
+  .overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:14px;padding:22px;text-align:center;background:rgba(2,5,7,.965);z-index:5;
+  }
+  .overlay.hide{display:none}
+  .overlay.full{
+    position:fixed;inset:0;z-index:40;justify-content:center;overflow:auto;
+    padding:calc(26px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom));
+    background:rgba(2,5,7,.995);gap:12px;
+  }
+  .overlay.full h2{font-size:24px;margin-top:2px}
+  .overlay h2{margin:0;font-size:22px;letter-spacing:.1em;color:var(--warm);font-weight:600}
+  .overlay p{margin:0;font-size:13px;line-height:1.7;color:#93a7ab;max-width:340px}
+  .overlay .mono{font-family:"Courier New",monospace;font-size:11px;letter-spacing:.12em;color:var(--echo);opacity:.8}
+  .btn{
+    width:100%;max-width:320px;min-height:54px;border:1px solid var(--echo);
+    background:#081416;color:var(--echo);font-family:inherit;font-size:16px;letter-spacing:.14em;
+    cursor:pointer;border-radius:2px;
+  }
+  .btn:active{background:#0f2a2b}
+  .btn.ghost{border-color:#2b3d43;color:#8ba0a4;background:transparent;min-height:48px;font-size:14px}
+
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,58px);gap:8px;margin-top:2px}
+  .pad button{
+    min-height:58px;border:1px solid #26383e;background:#070d10;color:#bcd0d3;
+    font-size:20px;border-radius:2px;cursor:pointer;font-family:inherit;
+  }
+  .pad button:active{background:#102023;border-color:var(--echo);color:var(--echo)}
+  .pad .up{grid-column:2;grid-row:1}
+  .pad .left{grid-column:1;grid-row:2}
+  .pad .down{grid-column:2;grid-row:2}
+  .pad .right{grid-column:3;grid-row:2}
+
+  .call{
+    min-height:58px;width:100%;border:0;border-radius:2px;cursor:pointer;
+    background:var(--warm);color:#1a1405;font-family:inherit;font-size:17px;letter-spacing:.2em;
+    box-shadow:0 0 0 1px #fff0a880,0 0 26px #fff0a833;
+  }
+  .call:active{background:#ffd95e}
+  .foot{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;
+    font-family:"Courier New",monospace;font-size:10px;letter-spacing:.12em;color:#415257;
+    padding-bottom:4px;
+  }
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,20px);
+    background:#0c1619;border:1px solid #2b4147;color:#cfe2e4;font-size:13px;
+    padding:11px 16px;border-radius:2px;opacity:0;pointer-events:none;transition:.25s;z-index:30;max-width:88vw;text-align:center;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:340px;margin:2px 0}
+  .result-stats div{text-align:center}
+  .result-stats i{display:block;font-style:normal;font-family:"Courier New",monospace;font-size:9px;letter-spacing:.16em;color:#5c7076}
+  .result-stats b{font-family:"Courier New",monospace;font-size:20px;font-weight:400;color:var(--ink)}
+  .rank{font-size:15px;color:var(--echo);letter-spacing:.14em;cursor:pointer;padding:8px 10px}
+  .hidden{font-size:12px;line-height:1.7;color:#c9a86a;max-width:320px;display:none}
+  .hidden.on{display:block}
+  @media (max-width:380px){
+    h1{font-size:22px}
+    .pad{grid-template-rows:repeat(2,52px)}
+    .pad button{min-height:52px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">ECHO MAZE / NO LIGHT</div>
+      <h1>回声<b>迷宫</b></h1>
+    </div>
+    <button class="mute" id="muteEl" type="button">声音</button>
+  </header>
+
+  <div class="hud">
+    <div><span>关卡</span><strong id="hLv">1/3</strong></div>
+    <div><span>回声</span><strong id="hEcho">0</strong></div>
+    <div><span>步数</span><strong id="hStep">0</strong></div>
+    <div><span>用时</span><strong id="hTime">0.0"</strong></div>
+  </div>
+
+  <div class="stage" id="stage">
+    <canvas id="cv"></canvas>
+    <div class="scan"></div>
+    <div class="overlay" id="ovStart">
+      <div class="mono">SIGNAL LOST · 视力已停用</div>
+      <h2>摸黑走到出口</h2>
+      <p>屏幕里什么都看不见。<br>每喊一声，声波会扫亮它撞到的墙——记住路，别靠眼睛。</p>
+      <button class="btn" id="startBtn" type="button">进 入 黑 暗</button>
+      <button class="btn ghost" id="howBtn" type="button">玩法说明</button>
+    </div>
+    <div class="overlay hide" id="ovLevel">
+      <div class="mono" id="lvTag">LEVEL 1</div>
+      <h2 id="lvTitle">窄巷</h2>
+      <p id="lvDesc"></p>
+      <button class="btn" id="lvBtn" type="button">开 始</button>
+    </div>
+    <div class="overlay full hide" id="ovEnd">
+      <div class="mono">EXIT FOUND</div>
+      <h2>你摸到了光</h2>
+      <div class="result-stats">
+        <div><i>回声</i><b id="rEcho">0</b></div>
+        <div><i>步数</i><b id="rStep">0</b></div>
+        <div><i>用时</i><b id="rTime">0</b></div>
+      </div>
+      <div class="rank" id="rankEl">—</div>
+      <p id="rankNote"></p>
+      <div class="hidden" id="hiddenEl"></div>
+      <button class="btn" id="copyBtn" type="button">复制战绩去群里喊</button>
+      <button class="btn ghost" id="againBtn" type="button">再来一局</button>
+    </div>
+  </div>
+  <p class="tip" id="tip">这里全黑。点一下画面（或按「喊一声」）让声音撞墙，墙才会亮 <b>一下</b>。</p>
+
+  <div class="pad">
+    <button class="up" data-dir="up" type="button" aria-label="向上">↑</button>
+    <button class="left" data-dir="left" type="button" aria-label="向左">←</button>
+    <button class="down" data-dir="down" type="button" aria-label="向下">↓</button>
+    <button class="right" data-dir="right" type="button" aria-label="向右">→</button>
+  </div>
+  <button class="call" id="echoBtn" type="button">喊 一 声（照墙）</button>
+
+  <div class="foot">
+    <span>2027-01-01 · ECHO MAZE</span>
+    <span id="soundState">SOUND ON</span>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var cv = document.getElementById('cv');
+  var ctx = cv.getContext('2d');
+  var stage = document.getElementById('stage');
+  var $ = function(id){ return document.getElementById(id); };
+  var hLv=$('hLv'), hEcho=$('hEcho'), hStep=$('hStep'), hTime=$('hTime');
+  var tipEl=$('tip'), toastEl=$('toast');
+  var ovStart=$('ovStart'), ovLevel=$('ovLevel'), ovEnd=$('ovEnd');
+
+  var LEVELS = [
+    {n:9, name:'窄巷', desc:'九格见方。先摸清四壁，再决定往哪走。'},
+    {n:11, name:'下水道', desc:'十一格。这回岔路会骗人，记住你喊过的地方。'},
+    {n:13, name:'老城基', desc:'十三格，全黑最深的一层。出口在东侧尽头。'}
+  ];
+
+  var S = {
+    level:0, N:9, phase:'idle', // idle|ready|play|end
+    px:0, py:0, exit:{x:0,y:0},
+    echoes:0, steps:0, t0:0, elapsed:0,
+    totalEcho:0, totalStep:0, totalTime:0,
+    sound:true, finished:false
+  };
+
+  var maze = {v:[], h:[], n:0};
+  var reveal = {};       // segKey -> expire timestamp
+  var pulses = [];
+  var rafId = 0, lastT = 0;
+  var cssW = 300, cssH = 300, cell = 30;
+  var offX = 0, offY = 0;
+
+  /* ---------- audio ---------- */
+  var actx = null;
+  function audio(){
+    if(!S.sound) return null;
+    if(!actx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      try{ actx = new AC(); }catch(e){ return null; }
+    }
+    if(actx.state === 'suspended'){ actx.resume(); }
+    return actx;
+  }
+  function ping(freq, dur, type, gain){
+    var a = audio(); if(!a) return;
+    try{
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, a.currentTime);
+      o.frequency.exponentialRampToValueAtTime(Math.max(60, freq*0.42), a.currentTime + dur);
+      g.gain.setValueAtTime(0.0001, a.currentTime);
+      g.gain.exponentialRampToValueAtTime(gain || 0.12, a.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+      o.connect(g); g.connect(a.destination);
+      o.start(); o.stop(a.currentTime + dur + 0.02);
+    }catch(e){}
+  }
+  function stepSound(){ ping(96, 0.07, 'square', 0.05); }
+  function winSound(){ ping(680, 0.18, 'sine', 0.1); setTimeout(function(){ ping(1020, 0.3, 'sine', 0.1); }, 150); }
+
+  /* ---------- maze build ---------- */
+  function buildMaze(n){
+    var v = [], h = [], i, j;
+    for(i=0;i<=n;i++){ v[i]=[]; for(j=0;j<n;j++) v[i][j]=true; }
+    for(i=0;i<n;i++){ h[i]=[]; for(j=0;j<=n;j++) h[i][j]=true; }
+    var vis = [], stack = [{x:0,y:0}];
+    for(i=0;i<n;i++){ vis[i]=[]; for(j=0;j<n;j++) vis[i][j]=false; }
+    vis[0][0] = true;
+    while(stack.length){
+      var cur = stack[stack.length-1];
+      var nb = [];
+      if(cur.x>0 && !vis[cur.x-1][cur.y]) nb.push({x:cur.x-1,y:cur.y,dir:'l'});
+      if(cur.x<n-1 && !vis[cur.x+1][cur.y]) nb.push({x:cur.x+1,y:cur.y,dir:'r'});
+      if(cur.y>0 && !vis[cur.x][cur.y-1]) nb.push({x:cur.x,y:cur.y-1,dir:'u'});
+      if(cur.y<n-1 && !vis[cur.x][cur.y+1]) nb.push({x:cur.x,y:cur.y+1,dir:'d'});
+      if(!nb.length){ stack.pop(); continue; }
+      var pick = nb[Math.floor(Math.random()*nb.length)];
+      if(pick.dir==='l'){ v[cur.x][cur.y] = false; }
+      else if(pick.dir==='r'){ v[cur.x+1][cur.y] = false; }
+      else if(pick.dir==='u'){ h[cur.x][cur.y] = false; }
+      else { h[cur.x][cur.y+1] = false; }
+      vis[pick.x][pick.y] = true;
+      stack.push({x:pick.x,y:pick.y});
+    }
+    return {v:v, h:h, n:n};
+  }
+
+  function bfsPath(m){
+    var n = m.n, seen = {}, q = [[0,0]], prev = {}, key;
+    seen['0,0'] = 1;
+    while(q.length){
+      var c = q.shift();
+      if(c[0]===n-1 && c[1]===n-1) break;
+      var dirs = [];
+      if(!m.v[c[0]][c[1]]) dirs.push([-1,0]);
+      if(!m.v[c[0]+1][c[1]]) dirs.push([1,0]);
+      if(!m.h[c[0]][c[1]]) dirs.push([0,-1]);
+      if(!m.h[c[0]][c[1]+1]) dirs.push([0,1]);
+      for(var k=0;k<dirs.length;k++){
+        var nx = c[0]+dirs[k][0], ny = c[1]+dirs[k][1];
+        key = nx+','+ny;
+        if(seen[key]) continue;
+        seen[key] = 1; prev[key] = c;
+        q.push([nx,ny]);
+      }
+    }
+    var path = [], cur = [n-1,n-1];
+    while(cur){
+      path.unshift(cur);
+      cur = prev[cur[0]+','+cur[1]];
+    }
+    return path;
+  }
+
+  /* ---------- geometry ---------- */
+  function layout(){
+    var r = stage.getBoundingClientRect();
+    cssW = Math.max(200, r.width); cssH = Math.max(200, r.height);
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(cssW*dpr); cv.height = Math.round(cssH*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    var n = maze.n || 9;
+    var pad = 10;
+    cell = Math.floor((Math.min(cssW,cssH) - pad*2) / n);
+    offX = (cssW - cell*n)/2;
+    offY = (cssH - cell*n)/2;
+  }
+  function segList(){
+    var out = [], n = maze.n, i, j;
+    for(i=0;i<=n;i++) for(j=0;j<n;j++) if(maze.v[i][j]){
+      out.push({k:'v'+i+','+j, x1:offX+i*cell, y1:offY+j*cell, x2:offX+i*cell, y2:offY+(j+1)*cell});
+    }
+    for(i=0;i<n;i++) for(j=0;j<=n;j++) if(maze.h[i][j]){
+      out.push({k:'h'+i+','+j, x1:offX+i*cell, y1:offY+j*cell, x2:offX+(i+1)*cell, y2:offY+j*cell});
+    }
+    return out;
+  }
+  function cx(x){ return offX + (x+0.5)*cell; }
+  function cy(y){ return offY + (y+0.5)*cell; }
+  function distPtSeg(px,py,x1,y1,x2,y2){
+    var dx = x2-x1, dy = y2-y1, l2 = dx*dx+dy*dy, t = 0;
+    if(l2 > 0){ t = ((px-x1)*dx + (py-y1)*dy)/l2; t = Math.max(0, Math.min(1, t)); }
+    var qx = x1+t*dx, qy = y1+t*dy;
+    return Math.hypot(px-qx, py-qy);
+  }
+
+  /* ---------- echo ---------- */
+  function echo(){
+    if(S.phase !== 'play') return;
+    S.echoes++; S.totalEcho++;
+    pulses.push({x:cx(S.px), y:cy(S.py), r:0, max: cell*4.4, born: performance.now()});
+    ping(420, 0.34, 'sine', 0.11);
+    hEcho.textContent = S.echoes;
+    if(tipEl.dataset.step !== '2'){
+      tipEl.dataset.step = '2';
+      tipEl.innerHTML = '墙只亮 <b>几秒</b>。发光的地方刚被声音碰到，记住它，走过去。';
+    }
+  }
+
+  /* ---------- movement ---------- */
+  function move(dir){
+    if(S.phase !== 'play') return;
+    var x = S.px, y = S.py;
+    if(dir==='left'  && !maze.v[x][y]) x--;
+    else if(dir==='right' && !maze.v[x+1][y]) x++;
+    else if(dir==='up'    && !maze.h[x][y]) y--;
+    else if(dir==='down'  && !maze.h[x][y+1]) y++;
+    if(x===S.px && y===S.py){
+      // 撞墙：轻微回响反馈
+      ping(140, 0.06, 'square', 0.03);
+      return;
+    }
+    S.px = x; S.py = y; S.steps++; S.totalStep++;
+    hStep.textContent = S.steps;
+    stepSound();
+    if(S.px === S.exit.x && S.py === S.exit.y) finishLevel();
+  }
+
+  /* ---------- level lifecycle ---------- */
+  function startLevel(idx, note){
+    S.level = idx;
+    var cfg = LEVELS[idx];
+    S.N = cfg.n;
+    maze = buildMaze(cfg.n);
+    S.px = 0; S.py = 0;
+    S.exit = {x: cfg.n-1, y: cfg.n-1};
+    S.echoes = 0; S.steps = 0;
+    reveal = {}; pulses = [];
+    S.phase = 'ready';
+    layout();
+    hLv.textContent = (idx+1)+'/3';
+    hEcho.textContent = '0'; hStep.textContent = '0'; hTime.textContent = '0.0"';
+    tipEl.dataset.step = '1';
+    tipEl.innerHTML = '这里全黑。点一下画面（或按「喊一声」）让声音撞墙，墙才会亮 <b>一下</b>。';
+    $('lvTag').textContent = 'LEVEL '+(idx+1)+' / 3';
+    $('lvTitle').textContent = cfg.name;
+    $('lvDesc').textContent = cfg.desc + (note ? ' ' + note : '');
+    $('lvBtn').textContent = '开 始';
+    $('lvBtn').onclick = beginPlay;
+    ovStart.classList.add('hide');
+    ovEnd.classList.add('hide');
+    ovLevel.classList.remove('hide');
+    draw();
+  }
+
+  function beginPlay(){
+    ovLevel.classList.add('hide');
+    S.phase = 'play';
+    S.t0 = performance.now();
+    lastT = S.t0;
+    draw();
+  }
+
+  function finishLevel(){
+    S.phase = 'ready';
+    winSound();
+    var done = S.elapsed, e = S.echoes, st = S.steps;
+    S.totalTime += done;
+    if(S.level < LEVELS.length-1){
+      setTimeout(function(){
+        startLevel(S.level+1, '上一关：'+e+' 声回声 / '+st+' 步 / '+done.toFixed(1)+' 秒。');
+      }, 520);
+    } else {
+      endGame();
+    }
+  }
+
+  function rankOf(e, s){
+    var ratio = s ? e/s : 9;
+    if(ratio <= 0.34 && e <= 10) return {t:'耳朵型选手', n:'你几乎没喊，墙像是自己让开的。'};
+    if(ratio <= 0.55) return {t:'低声探路者', n:'省着喊，靠记忆走——这才是这游戏的正确姿势。'};
+    if(ratio <= 0.9) return {t:'正常人类', n:'喊得比走得勤一点，但都摸出来了。'};
+    if(ratio <= 1.6) return {t:'人形声呐', n:'一路喊过去，路是喊出来的。'};
+    return {t:'嗓子很贵', n:'回声比步数还多。下次先在心里画个图。'};
+  }
+
+  function endGame(){
+    S.phase = 'end';
+    reveal = {}; pulses = [];
+    S.elapsed = (performance.now() - S.t0)/1000;
+    S.totalTime += S.elapsed;
+    var r = rankOf(S.totalEcho, S.totalStep);
+    $('rEcho').textContent = S.totalEcho;
+    $('rStep').textContent = S.totalStep;
+    $('rTime').textContent = S.totalTime.toFixed(0)+'s';
+    $('rankEl').textContent = '「'+r.t+'」';
+    $('rankNote').textContent = r.n;
+    $('hiddenEl').textContent = '彩蛋：这三层迷宫每次开局都是新画的。设计它的人第一次试玩，在第二层原地喊了十七声，然后往反方向走了四步。';
+    $('hiddenEl').classList.remove('on');
+    S.finished = true;
+    ovEnd.classList.remove('hide');
+    draw();
+  }
+
+  /* ---------- render ---------- */
+  function draw(){
+    var now = performance.now();
+    var rr = stage.getBoundingClientRect();
+    if(Math.abs(rr.width-cssW) > 2 || Math.abs(rr.height-cssH) > 2){ layout(); }
+    ctx.clearRect(0,0,cssW,cssH);
+    // 背景网格噪点感
+    ctx.fillStyle = '#020507';
+    ctx.fillRect(0,0,cssW,cssH);
+
+    var segs = segList();
+
+    // 推进脉冲 + 更新揭示
+    for(var p=pulses.length-1;p>=0;p--){
+      var pu = pulses[p];
+      var age = (now - pu.born)/1000;
+      pu.r = age * cell * 6.2;
+      if(pu.r > pu.max || age > 1.9){ pulses.splice(p,1); continue; }
+    }
+    for(var i=0;i<segs.length;i++){
+      var sg = segs[i];
+      for(var j=0;j<pulses.length;j++){
+        var p2 = pulses[j];
+        var d = distPtSeg(p2.x, p2.y, sg.x1, sg.y1, sg.x2, sg.y2);
+        if(d <= p2.r){
+          var exp = now + 3400;
+          if(!reveal[sg.k] || reveal[sg.k] < exp) reveal[sg.k] = exp;
+        }
+      }
+    }
+
+    // 画墙
+    ctx.lineCap = 'butt';
+    for(i=0;i<segs.length;i++){
+      var s2 = segs[i];
+      var left = reveal[s2.k] ? reveal[s2.k]-now : 0;
+      if(left <= 0){
+        // 极暗的轮廓，让空间不完全虚无
+        ctx.strokeStyle = 'rgba(64,96,102,0.055)';
+        ctx.lineWidth = 1;
+      } else {
+        var a = Math.min(1, left/3400);
+        ctx.strokeStyle = 'rgba(87,230,210,'+(0.10 + a*0.78).toFixed(3)+')';
+        ctx.lineWidth = 1.6 + a*1.6;
+      }
+      ctx.beginPath(); ctx.moveTo(s2.x1,s2.y1); ctx.lineTo(s2.x2,s2.y2); ctx.stroke();
+    }
+
+    // 脉冲环
+    for(j=0;j<pulses.length;j++){
+      var p3 = pulses[j];
+      var al = Math.max(0, 1 - p3.r/p3.max);
+      ctx.strokeStyle = 'rgba(255,240,168,'+(al*0.55).toFixed(3)+')';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(p3.x,p3.y,p3.r,0,Math.PI*2); ctx.stroke();
+    }
+
+    // 出口（被照到才现形）
+    var ex = cx(S.exit.x), ey = cy(S.exit.y);
+    var exLeft = reveal['h'+(S.exit.x)+','+(S.exit.y+1)] || reveal['v'+(S.exit.x+1)+','+S.exit.y] || 0;
+    if(exLeft > now){
+      var pa = Math.min(1,(exLeft-now)/3400);
+      ctx.fillStyle = 'rgba(255,240,168,'+(0.25+pa*0.6).toFixed(3)+')';
+      ctx.beginPath(); ctx.arc(ex,ey,cell*0.26,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,240,168,'+(pa*0.9).toFixed(3)+')';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(ex,ey,cell*0.42+ (1-pa)*cell*0.2,0,Math.PI*2); ctx.stroke();
+      ctx.font = '9px "Courier New",monospace';
+      ctx.fillStyle = 'rgba(255,240,168,'+(pa*0.85).toFixed(3)+')';
+      ctx.textAlign = 'center';
+      ctx.fillText('EXIT', ex, ey - cell*0.62);
+    }
+
+    // 玩家
+    var px = cx(S.px), py = cy(S.py);
+    var g = ctx.createRadialGradient(px,py,0,px,py,cell*1.1);
+    g.addColorStop(0,'rgba(255,255,255,0.55)');
+    g.addColorStop(0.35,'rgba(190,240,255,0.18)');
+    g.addColorStop(1,'rgba(120,200,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(px,py,cell*1.1,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(px,py,Math.max(2.4,cell*0.14),0,Math.PI*2); ctx.fill();
+
+    // 计时
+    if(S.phase === 'play'){
+      var el = (now - S.t0)/1000;
+      S.elapsed = el;
+      hTime.textContent = el.toFixed(1)+'"';
+    }
+  }
+
+  function loop(t){
+    if(!lastT) lastT = t;
+    lastT = t;
+    draw();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  /* ---------- input ---------- */
+  document.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k==='ArrowUp'||k==='w'||k==='W'){ move('up'); e.preventDefault(); }
+    else if(k==='ArrowDown'||k==='s'||k==='S'){ move('down'); e.preventDefault(); }
+    else if(k==='ArrowLeft'||k==='a'||k==='A'){ move('left'); e.preventDefault(); }
+    else if(k==='ArrowRight'||k==='d'||k==='D'){ move('right'); e.preventDefault(); }
+    else if(k===' '){ echo(); e.preventDefault(); }
+  });
+
+  var padBtns = document.querySelectorAll('.pad button');
+  for(var b=0;b<padBtns.length;b++){
+    padBtns[b].addEventListener('click', function(){ move(this.dataset.dir); });
+  }
+  $('echoBtn').addEventListener('click', function(){ echo(); });
+
+  // 点击画面 = 喊一声；滑动 = 走一步
+  var tsx=0, tsy=0, tst=0, moved=false;
+  cv.addEventListener('pointerdown', function(e){ tsx=e.clientX; tsy=e.clientY; tst=Date.now(); moved=false; });
+  cv.addEventListener('pointerup', function(e){
+    var dx = e.clientX-tsx, dy = e.clientY-tsy;
+    if(Math.hypot(dx,dy) > 26){
+      if(Math.abs(dx) > Math.abs(dy)) move(dx>0?'right':'left');
+      else move(dy>0?'down':'up');
+      moved = true;
+    } else if(Date.now()-tst < 420){
+      echo();
+    }
+  });
+
+  $('muteEl').addEventListener('click', function(){
+    S.sound = !S.sound;
+    this.textContent = S.sound ? '声音' : '静音';
+    $('soundState').textContent = S.sound ? 'SOUND ON' : 'SOUND OFF';
+    if(S.sound) ping(520,0.1,'sine',0.08);
+  });
+
+  $('startBtn').addEventListener('click', function(){ startLevel(0); });
+  $('lvBtn').addEventListener('click', function(){ beginPlay(); });
+  $('howBtn').addEventListener('click', function(){
+    toast('点画面=喊一声照墙 · 滑动/方向键/下方按键=走一步 · 出口在右下角');
+  });
+  $('copyBtn').addEventListener('click', function(){
+    var txt = '我在《回声迷宫》全黑里摸出来了：'+S.totalEcho+' 声回声、'+S.totalStep+' 步、'+S.totalTime.toFixed(0)+' 秒，称号「'+$('rankEl').textContent.replace(/[「」]/g,'')+'」。你敢闭眼试试吗？';
+    var done = function(){ toast('战绩已复制，去群里喊一声'); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt, done); });
+    } else fallbackCopy(txt, done);
+  });
+  $('againBtn').addEventListener('click', function(){
+    S.totalEcho = 0; S.totalStep = 0; S.totalTime = 0;
+    ovEnd.classList.add('hide');
+    startLevel(0);
+  });
+  // 彩蛋：连点称号 5 次
+  var rankTaps = 0, rankT = 0;
+  $('rankEl').addEventListener('click', function(){
+    var now = Date.now();
+    if(now - rankT > 1600) rankTaps = 0;
+    rankT += 1; rankTaps++; rankT = now;
+    if(rankTaps >= 5){ $('hiddenEl').classList.add('on'); rankTaps = 0; ping(880,0.2,'sine',0.08); }
+  });
+
+  function fallbackCopy(txt, cb){
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); cb();
+  }
+
+  var toastT = 0;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ toastEl.classList.remove('on'); }, 2400);
+  }
+
+  window.addEventListener('resize', function(){ layout(); draw(); });
+  if(window.ResizeObserver){ try{ new ResizeObserver(function(){ layout(); }).observe(stage); }catch(e){} }
+
+  /* ---------- boot ---------- */
+  maze = buildMaze(9);
+  layout();
+  draw();
+  rafId = requestAnimationFrame(loop);
+
+  window.__em = {
+    S:S, move:move, echo:echo, startLevel:startLevel, beginPlay:beginPlay,
+    endGame:endGame, rankOf:rankOf, bfs:function(){ return bfsPath(maze); },
+    maze:function(){ return maze; }, pulses:function(){ return pulses; },
+    reveal:function(){ return reveal; },
+    dbg:function(){ return {w:cssW,h:cssH,cell:cell,ox:offX,oy:offY,n:maze.n,phase:S.phase}; }
+  };
+})();
+</script>
+</body>
+</html>
