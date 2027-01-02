@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>吸色笔 · 从一张照片里偷一套配色</title>
+<style>
+  :root{
+    --paper:#f2eee2;
+    --paper2:#e8e2d2;
+    --ink:#1a1713;
+    --hair:#b7ae9b;
+    --cyan:#0093b5;
+    --mag:#d6006e;
+    --yel:#e9b800;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-text-size-adjust:100%;
+    padding:10px 12px calc(16px + env(safe-area-inset-bottom));
+    background-image:radial-gradient(rgba(26,23,19,.055) 1px,transparent 1px);
+    background-size:4px 4px;
+  }
+  .wrap{max-width:980px;margin:0 auto}
+
+  /* ---------- 打样单抬头 ---------- */
+  .head{
+    border:2px solid var(--ink);
+    background:var(--paper);
+    padding:6px 10px 6px;
+    display:grid;
+    grid-template-columns:1fr auto;
+    grid-template-areas:"title no" "sub sub";
+    gap:2px 8px;
+    position:relative;
+  }
+  .head h1{
+    grid-area:title;margin:0;
+    font-family:"Songti SC","Source Han Serif SC",Georgia,serif;
+    font-weight:700;font-size:24px;letter-spacing:.1em;line-height:1.05;
+  }
+  .head .sub{grid-area:sub;font-size:11px;letter-spacing:.05em;color:#4a443a;margin-top:1px}
+  #noBtn{
+    grid-area:no;align-self:start;
+    display:flex;align-items:center;gap:6px;
+    min-height:44px;min-width:44px;padding:0 8px;
+    border:1px solid var(--hair);background:var(--paper2);color:var(--ink);
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:11px;letter-spacing:.04em;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #noBtn b{font-weight:700;font-size:12.5px}
+  .cmyk{display:flex;gap:3px}
+  .cmyk i{width:8px;height:8px;display:block;border:1px solid rgba(0,0,0,.25)}
+  .cmyk i:nth-child(1){background:#00a0c6}
+  .cmyk i:nth-child(2){background:#e5007d}
+  .cmyk i:nth-child(3){background:#ffd400}
+  .cmyk i:nth-child(4){background:#111}
+
+  .body{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+  @media(min-width:780px){
+    .body{grid-template-columns:1.08fr .92fr;align-items:start;gap:18px}
+  }
+
+  /* ---------- 图片 ---------- */
+  .picwrap{
+    position:relative;border:2px solid var(--ink);background:#0d0d10;
+    aspect-ratio:4/3;overflow:hidden;line-height:0;
+    touch-action:manipulation;
+  }
+  #pic{width:100%;height:100%;display:block;cursor:crosshair}
+  .srcTag{
+    position:absolute;left:0;bottom:0;
+    background:var(--ink);color:var(--paper);
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:10.5px;letter-spacing:.06em;padding:5px 8px;line-height:1.3;
+  }
+  .lens{
+    position:absolute;width:80px;
+    border:2px solid var(--paper);outline:1px solid var(--ink);
+    background:#111;line-height:0;pointer-events:none;
+    box-shadow:0 6px 18px rgba(0,0,0,.35);
+  }
+  .lens canvas{width:76px;height:76px;display:block}
+  .lens span{
+    display:block;background:var(--paper);color:var(--ink);line-height:1;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:10px;padding:4px 3px;text-align:center;letter-spacing:.02em;
+  }
+  .lens.hidden{display:none}
+  .cross{
+    position:absolute;width:18px;height:18px;pointer-events:none;
+    transform:translate(-50%,-50%);display:none;
+  }
+  .cross::before,.cross::after{
+    content:"";position:absolute;background:#fff;mix-blend-mode:difference;
+  }
+  .cross::before{left:0;top:8px;width:18px;height:2px}
+  .cross::after{left:8px;top:0;width:2px;height:18px}
+  .cross.on{display:block}
+
+  /* ---------- 按钮 ---------- */
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+  .btn{
+    min-height:44px;padding:0 12px;
+    font-size:14px;font-family:inherit;font-weight:600;letter-spacing:.04em;
+    border:2px solid var(--ink);background:var(--paper);color:var(--ink);
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:transform .06s ease,background .12s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.solid{background:var(--ink);color:var(--paper)}
+  .btn.ghost{background:transparent}
+
+  /* ---------- 色卡 ---------- */
+  .palcol{min-width:0}
+  .palhead{
+    display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+    border-bottom:1px solid var(--ink);padding-bottom:4px;margin-bottom:6px;
+    font-size:12.5px;font-weight:700;letter-spacing:.05em;
+  }
+  .palhead span:last-child{font-weight:400;font-size:10.5px;color:#5a5347;letter-spacing:.04em}
+  .pal{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+  @media(min-width:560px){.pal{grid-template-columns:repeat(3,1fr)}}
+  .sw{
+    display:block;width:100%;padding:0;text-align:left;
+    border:1px solid var(--ink);background:var(--paper);color:var(--ink);
+    font-family:inherit;cursor:pointer;overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+    min-height:88px;
+  }
+  .sw .chip{display:block;height:32px;border-bottom:1px solid var(--ink)}
+  .sw .meta{display:block;padding:2px 5px 3px}
+  .sw .hex{
+    display:block;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:11.5px;font-weight:700;letter-spacing:.02em;line-height:1.1;
+  }
+  .sw .nm{
+    display:block;font-family:"Songti SC","Source Han Serif SC",Georgia,serif;
+    font-size:11px;line-height:1.2;margin-top:1px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .sw .code{
+    display:block;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:8.5px;color:#6b6355;letter-spacing:.04em;margin-top:1px;
+  }
+  .sw.picked{outline:2px solid var(--mag);outline-offset:-3px}
+  .sw.secret{outline:2px dashed var(--mag);outline-offset:-3px}
+
+  .tip{
+    margin:6px 0 0;font-size:10.5px;line-height:1.45;color:#4f4738;
+    border-top:1px solid var(--hair);padding-top:8px;
+  }
+  .steps{display:none}
+  @media(min-width:780px){
+    .steps{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+      margin:26px 0 0;padding:0;list-style:none;
+      border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);
+    }
+    .steps li{
+      padding:12px 14px 13px;font-size:12px;line-height:1.7;color:#4f4738;
+      border-left:1px solid var(--hair);
+    }
+    .steps li:first-child{border-left:0}
+    .steps b{
+      display:block;font-family:"Songti SC",Georgia,serif;
+      font-size:17px;color:var(--ink);margin-bottom:3px;letter-spacing:.1em;
+    }
+  }
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));
+    transform:translate(-50%,20px);
+    max-width:82vw;
+    background:var(--ink);color:var(--paper);
+    font-size:13px;line-height:1.5;padding:11px 16px;
+    opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
+    z-index:60;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  @media(min-width:780px){
+    body{padding:22px}
+    .head h1{font-size:32px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <h1>吸色笔</h1>
+    <button id="noBtn" type="button" aria-label="打样单编号">
+      <span class="cmyk"><i></i><i></i><i></i><i></i></span>
+      <b id="noTxt">No.0102</b>
+    </button>
+    <div class="sub">从一张照片里偷一套配色 · 吸完能带走</div>
+  </header>
+
+  <div class="body">
+    <section>
+      <div class="picwrap" id="picWrap">
+        <canvas id="pic" width="720" height="540"></canvas>
+        <div class="srcTag" id="srcTag">样片 · 便利店夜</div>
+        <div class="cross" id="cross"></div>
+        <div class="lens hidden" id="lens">
+          <canvas id="lensCv" width="100" height="100"></canvas>
+          <span id="lensHex">#000000</span>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="pickFile" type="button">换张照片</button>
+        <button class="btn" id="nextSample" type="button">换张样片</button>
+      </div>
+      <input type="file" id="fileIn" accept="image/*" hidden>
+    </section>
+
+    <section class="palcol">
+      <div class="palhead"><span>抽出来的六色</span><span id="palNote">点哪个复制哪个</span></div>
+      <div class="pal" id="pal"></div>
+      <div class="row">
+        <button class="btn ghost" id="copyCss" type="button">复制 CSS 变量</button>
+        <button class="btn solid" id="saveCard" type="button">导出打样卡</button>
+      </div>
+    </section>
+  </div>
+
+  <p class="tip">点画面吸一色 · 连点编号 5 下，老师傅会开口</p>
+
+  <ol class="steps">
+    <li><b>壹</b>换张照片，或先拿样片练手</li>
+    <li><b>贰</b>点画面任意一格，颜色就归你了</li>
+    <li><b>叁</b>复制色值贴进设计稿，或导出打样卡发人</li>
+  </ol>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var PIC = document.getElementById('pic');
+  var pctx = PIC.getContext('2d', {willReadFrequently:true});
+  var WRAP = document.getElementById('picWrap');
+  var LENS = document.getElementById('lens');
+  var LC = document.getElementById('lensCv');
+  var lctx = LC.getContext('2d', {willReadFrequently:true});
+  var LENSHEX = document.getElementById('lensHex');
+  var CROSS = document.getElementById('cross');
+  var SRC = document.getElementById('srcTag');
+  var PAL = document.getElementById('pal');
+  var NOTE = document.getElementById('palNote');
+  var TOAST = document.getElementById('toast');
+  var NO = document.getElementById('noTxt');
+
+  var IW = 720, IH = 540;
+  var sampleIdx = 0;
+  var pal = [];            // {rgb:[r,g,b], name, n, manual}
+  var secret = null;       // 彩蛋色
+  var eggTaps = 0, eggTimer = 0;
+  var toastTimer = 0;
+
+  var SAMPLES = [
+    {key:'便利店夜', draw: drawStore},
+    {key:'旧墙一角', draw: drawWall},
+    {key:'海边黄昏', draw: drawSea},
+    {key:'地铁站台', draw: drawMetro}
+  ];
+
+  /* ================= 工具 ================= */
+  function rnd(seed){
+    var s = seed >>> 0;
+    return function(){ s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function hex(r,g,b){ return '#' + (r<16?'0':'') + r.toString(16) + (g<16?'0':'') + g.toString(16) + (b<16?'0':'') + b.toString(16); }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  }
+  function bin(id){
+    id = id ? id.replace(/-/g,'') : '';
+    return 'No.' + id.slice(4,8);
+  }
+
+  /* ================= 样片绘制 ================= */
+  function grain(n, alpha, seed){
+    var r = rnd(seed || 7);
+    for (var i=0;i<n;i++){
+      var x = r()*IW, y = r()*IH, s = r()*2 + 0.6;
+      var v = Math.floor(r()*255);
+      pctx.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',' + alpha + ')';
+      pctx.fillRect(x, y, s, s);
+    }
+  }
+
+  function drawStore(){
+    var r = rnd(11);
+    pctx.fillStyle = '#121722'; pctx.fillRect(0,0,IW,IH);
+    // 玻璃门后的亮
+    pctx.fillStyle = '#dfe7ec'; pctx.fillRect(48,58,352,286);
+    pctx.fillStyle = '#f2a24a'; pctx.fillRect(64,120,320,22);
+    pctx.fillStyle = '#e2453c'; pctx.fillRect(64,168,320,20);
+    pctx.fillStyle = '#8fb3c9'; pctx.fillRect(64,214,320,22);
+    pctx.fillStyle = '#cfd9df'; pctx.fillRect(64,262,320,18);
+    // 门框竖线
+    pctx.fillStyle = '#0d1119';
+    pctx.fillRect(196,58,10,286);
+    // 右侧冰柜
+    pctx.fillStyle = '#1d2b34'; pctx.fillRect(430,60,236,330);
+    pctx.fillStyle = '#eef4f7'; pctx.fillRect(448,76,60,298);
+    pctx.fillStyle = '#cfe2e9'; pctx.fillRect(452,80,52,290);
+    pctx.fillStyle = '#eef4f7'; pctx.fillRect(528,76,52,298);
+    pctx.fillStyle = '#b9d3db'; pctx.fillRect(532,80,44,290);
+    // 价签
+    pctx.fillStyle = '#d43732';
+    for (var i=0;i<7;i++){ pctx.fillRect(80 + i*44, 300 + (i%2)*8, 30, 18); }
+    // 地面
+    pctx.fillStyle = '#232c36'; pctx.fillRect(0,344,IW,196);
+    pctx.fillStyle = 'rgba(238,244,247,.16)'; pctx.fillRect(452,344,48,150);
+    pctx.fillStyle = 'rgba(242,162,74,.14)'; pctx.fillRect(80,344,320,110);
+    // 吊灯
+    pctx.fillStyle = '#f6f2dc'; pctx.fillRect(150,26,180,10);
+    pctx.fillStyle = 'rgba(246,242,220,.22)'; pctx.fillRect(120,36,240,16);
+    // 噪点
+    grain(5200, .07, 3);
+    // 车灯反光
+    pctx.fillStyle = 'rgba(214,0,110,.16)'; pctx.fillRect(600,410,90,26);
+    pctx.fillStyle = 'rgba(255,255,255,.10)';
+    for (var k=0;k<26;k++){ pctx.fillRect(r()*IW, 350 + r()*180, 2, 2); }
+  }
+
+  function drawWall(){
+    pctx.fillStyle = '#dad0ba'; pctx.fillRect(0,0,IW,IH);
+    // 下层旧漆
+    pctx.fillStyle = '#cec2a8'; pctx.fillRect(0,300,IW,240);
+    pctx.fillStyle = '#c2b49a';
+    pctx.beginPath();
+    pctx.moveTo(0,0); pctx.lineTo(300,0); pctx.lineTo(330,90); pctx.lineTo(250,150);
+    pctx.lineTo(300,232); pctx.lineTo(180,260); pctx.lineTo(0,230); pctx.closePath(); pctx.fill();
+    // 青苔
+    pctx.fillStyle = '#6f7f52';
+    pctx.beginPath(); pctx.ellipse(560,340,120,70,-0.3,0,Math.PI*2); pctx.fill();
+    pctx.fillStyle = 'rgba(111,127,82,.55)';
+    pctx.beginPath(); pctx.ellipse(640,270,60,44,0.4,0,Math.PI*2); pctx.fill();
+    // 锈
+    pctx.fillStyle = '#a4653b';
+    pctx.fillRect(430,0,26,300);
+    pctx.fillStyle = 'rgba(164,101,59,.45)';
+    pctx.fillRect(456,120,14,220);
+    // 裂缝
+    pctx.strokeStyle = 'rgba(70,58,42,.55)'; pctx.lineWidth = 2;
+    pctx.beginPath(); pctx.moveTo(120,0); pctx.lineTo(150,120); pctx.lineTo(126,240); pctx.lineTo(170,340); pctx.stroke();
+    pctx.beginPath(); pctx.moveTo(600,300); pctx.lineTo(570,380); pctx.lineTo(604,470); pctx.stroke();
+    // 落灰划痕
+    pctx.strokeStyle = 'rgba(255,255,255,.25)'; pctx.lineWidth = 1;
+    for (var i=0;i<16;i++){ pctx.beginPath(); var x=i*46+8; pctx.moveTo(x,470); pctx.lineTo(x+26,492); pctx.stroke(); }
+    grain(4200, .08, 5);
+  }
+
+  function drawSea(){
+    var bands = [['#ffb26b',0,96],['#ff8a5c',96,180],['#ef6f72',180,250],['#b95a86',250,306],['#5c4a80',306,344]];
+    for (var i=0;i<bands.length;i++){ pctx.fillStyle = bands[i][0]; pctx.fillRect(0,bands[i][1],IW,bands[i][2]-bands[i][1]); }
+    // 太阳
+    pctx.fillStyle = '#ffe6b0';
+    pctx.beginPath(); pctx.arc(480,296,44,0,Math.PI*2); pctx.fill();
+    pctx.fillStyle = 'rgba(255,230,176,.35)';
+    pctx.beginPath(); pctx.arc(480,296,78,0,Math.PI*2); pctx.fill();
+    // 海
+    pctx.fillStyle = '#17505b'; pctx.fillRect(0,344,IW,196);
+    pctx.fillStyle = '#1f6a78'; pctx.fillRect(0,344,IW,60);
+    pctx.fillStyle = '#2a7a86'; pctx.fillRect(0,404,IW,34);
+    pctx.fillStyle = 'rgba(255,230,176,.55)';
+    for (var j=0;j<9;j++){ pctx.fillRect(430 + (j%3)*18, 352 + j*18, 100 - j*8, 3); }
+    pctx.fillStyle = 'rgba(207,230,228,.5)';
+    for (var m=0;m<7;m++){ pctx.fillRect(m*110, 470 + (m%3)*14, 62, 2); }
+    // 云
+    pctx.fillStyle = 'rgba(255,225,200,.28)';
+    pctx.fillRect(40,120,220,16); pctx.fillRect(120,96,150,12);
+    grain(3600, .055, 9);
+  }
+
+  function drawMetro(){
+    pctx.fillStyle = '#cfd3d6'; pctx.fillRect(0,0,IW,IH);
+    // 瓷砖
+    pctx.fillStyle = '#c3c8cb';
+    for (var y=0;y<300;y+=60){ for (var x=0;x<IW;x+=60){ if(((x/60)+(y/60))%2===0) pctx.fillRect(x,y,58,58); } }
+    // 顶部深色带
+    pctx.fillStyle = '#3c4247'; pctx.fillRect(0,0,IW,54);
+    // 黄色警戒线
+    pctx.fillStyle = '#e8b83a'; pctx.fillRect(0,336,IW,34);
+    pctx.fillStyle = '#c99524'; pctx.fillRect(0,366,IW,4);
+    // 站牌
+    pctx.fillStyle = '#1f7a4d'; pctx.fillRect(60,110,300,90);
+    pctx.fillStyle = '#f4f2e6'; pctx.fillRect(86,146,250,12);
+    pctx.fillStyle = '#f4f2e6'; pctx.fillRect(86,168,150,8);
+    // 线路红点
+    pctx.fillStyle = '#c2353a';
+    pctx.beginPath(); pctx.arc(430,150,26,0,Math.PI*2); pctx.fill();
+    // 地面/轨
+    pctx.fillStyle = '#4a4f55'; pctx.fillRect(0,370,IW,170);
+    pctx.fillStyle = '#24282c'; pctx.fillRect(0,470,IW,70);
+    pctx.fillStyle = '#8d949a'; pctx.fillRect(0,464,IW,6);
+    // 指示灯柱
+    pctx.fillStyle = '#e7ecef'; pctx.fillRect(590,196,14,174);
+    pctx.fillStyle = '#ffd400'; pctx.fillRect(586,196,22,10);
+    grain(3800, .07, 13);
+  }
+
+  /* ================= 抽色 ================= */
+  function hueOf(c){
+    var r=c[0]/255,g=c[1]/255,b=c[2]/255;
+    var mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn, h=0;
+    if(d<1e-6) return 0;
+    if(mx===r) h=((g-b)/d)%6;
+    else if(mx===g) h=(b-r)/d+2;
+    else h=(r-g)/d+4;
+    h*=60; if(h<0) h+=360;
+    return h;
+  }
+  function hslOf(rgb){
+    var r=rgb[0]/255,g=rgb[1]/255,b=rgb[2]/255;
+    var mx=Math.max(r,g,b), mn=Math.min(r,g,b);
+    var l=(mx+mn)/2, s=0, h=hueOf(rgb);
+    if(mx!==mn){ s = l>0.5 ? (mx-mn)/(2-mx-mn) : (mx-mn)/(mx+mn); }
+    return {h:h, s:s, l:l};
+  }
+  var HUE_NAMES = [
+    [0,  ['西瓜瓤','警报灯','哑光口红','年货价签']],
+    [16, ['关东煮','沙县辣油','橘子汽水','搬家纸箱']],
+    [40, ['旧课本','路灯灯泡','蜂蜜罐','汽水盖']],
+    [64, ['嫩芽','超市抹布','未熟柠檬','腌黄瓜']],
+    [92, ['下水道青','老式黑板','薄荷冰','绿豆汤']],
+    [150,['泳池瓷砖','旧体温计','雨棚塑料','消毒水']],
+    [188,['工装裤','凌晨四点','牛仔裤洗','地铁座椅']],
+    [222,['夜晚校服','靛蓝染缸','洗衣机灯','旧邮筒']],
+    [258,['芋泥','退色印花','外婆毛线','紫药水']],
+    [292,['樱花橡皮','草莓奶','暖气片粉','粉色塑料袋']],
+    [334,['西瓜瓤','警报灯','哑光口红','年货价签']]
+  ];
+  // 近中性色的专用名（低饱和时用，避免“米色叫路灯灯泡”这种别扭）
+  var NEUTRAL = [
+    [[0.90,['打印纸白','过曝白','奶盖白','刚刷的墙']],
+     [0.66,['旧信封','米浆','粗麻布','隔夜豆浆']],
+     [0.40,['水泥灰','快递纸箱','阴天灰','烟灰缸']],
+     [0.20,['锅底色','沥青灰','黑咖啡','旧轮胎']],
+     [0.00,['停电黑','墨黑','深井','三更黑']]],
+    [[0.90,['打印纸','白衬衫','豆腐白','冬日窗']],
+     [0.66,['素色被单','糯米纸','灰白瓷砖','隔夜米饭']],
+     [0.40,['水泥地','旧报纸','雾霾天','石阶']],
+     [0.20,['炭黑','旧沥青','深灰西装','夜路']],
+     [0.00,['熄灯黑','打印墨','深空','关了机']]]
+  ];
+
+  function seedOf(rgb){
+    return (rgb[0] * 0.13 + rgb[1] * 0.27 + rgb[2] * 0.19);
+  }
+  function bucketNames(rgb){
+    var x = hslOf(rgb), h = x.h;
+    var arr = HUE_NAMES[0][1];
+    for (var i=0;i<HUE_NAMES.length-1;i++){
+      if (h >= HUE_NAMES[i][0] && h < HUE_NAMES[i+1][0]) { arr = HUE_NAMES[i][1]; break; }
+    }
+    return arr;
+  }
+  function neutralNames(rgb){
+    var x = hslOf(rgb), l = x.l;
+    var fam = NEUTRAL[Math.floor(seedOf(rgb)) % 2];
+    for (var i=0;i<fam.length;i++){
+      if (l >= fam[i][0]) return fam[i][1];
+    }
+    return fam[fam.length-1][1];
+  }
+  // 一个颜色给 4 个候选名，配色时挑没被用过的，避免一张单子上重名
+  function chroma(rgb){
+    var mx = Math.max(rgb[0], rgb[1], rgb[2]), mn = Math.min(rgb[0], rgb[1], rgb[2]);
+    return mx - mn;
+  }
+  function nameCandidates(rgb){
+    var x = hslOf(rgb);
+    var pool = (chroma(rgb) < 46) ? neutralNames(rgb) : bucketNames(rgb);
+    var k = Math.abs(Math.round(seedOf(rgb))) % pool.length;
+    var out = [];
+    for (var i=0;i<pool.length;i++) out.push(pool[(i + k) % pool.length]);
+    if (chroma(rgb) >= 46 && x.l > 0.76) out = out.map(function(n){ return n + ' · 浅'; });
+    else if (chroma(rgb) >= 46 && x.l < 0.24) out = out.map(function(n){ return n + ' · 深'; });
+    return out;
+  }
+  function nameOf(rgb){ return nameCandidates(rgb)[0]; }
+
+  var lastPts = [];
+  function extractPal(){
+    var w = 76, h = 57;
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var x = c.getContext('2d', {willReadFrequently:true});
+    x.drawImage(PIC, 0, 0, w, h);
+    var d = x.getImageData(0, 0, w, h).data;
+    var pts = [];
+    for (var i=0;i<d.length;i+=4){
+      if (d[i+3] < 250) continue;
+      pts.push([d[i], d[i+1], d[i+2]]);
+    }
+    if (!pts.length) return [[200,200,200]];
+    lastPts = pts;
+
+    var k = 8;
+    var ordered = pts.map(function(p){ return {p:p, h:hueOf(p)}; }).sort(function(a,b){ return a.h - b.h; });
+    var cent = [];
+    for (var j=0;j<k;j++){
+      var src = ordered[Math.floor((j + 0.5) * ordered.length / k)] || ordered[0];
+      cent.push([src.p[0], src.p[1], src.p[2]]);
+    }
+    var asg = new Array(pts.length).fill(0);
+    for (var it=0; it<11; it++){
+      var sum = [];
+      for (var q=0;q<k;q++) sum.push([0,0,0,0]);
+      for (var p2=0;p2<pts.length;p2++){
+        var best = 0, bd = Infinity;
+        for (var c2=0;c2<k;c2++){
+          var dx = pts[p2][0]-cent[c2][0], dy = pts[p2][1]-cent[c2][1], dz = pts[p2][2]-cent[c2][2];
+          var dd = dx*dx*0.32 + dy*dy*0.56 + dz*dz*0.12;
+          if (dd < bd){ bd = dd; best = c2; }
+        }
+        asg[p2] = best;
+        sum[best][0] += pts[p2][0]; sum[best][1] += pts[p2][1]; sum[best][2] += pts[p2][2]; sum[best][3]++;
+      }
+      for (var c3=0;c3<k;c3++){
+        if (sum[c3][3]) cent[c3] = [sum[c3][0]/sum[c3][3], sum[c3][1]/sum[c3][3], sum[c3][2]/sum[c3][3]];
+      }
+    }
+    var cnt = new Array(k).fill(0);
+    for (var a2=0;a2<asg.length;a2++) cnt[asg[a2]]++;
+
+    var list = cent.map(function(cc, j2){
+      var rgb0 = [Math.round(cc[0]), Math.round(cc[1]), Math.round(cc[2])];
+      var mx = Math.max(rgb0[0], rgb0[1], rgb0[2]), mn = Math.min(rgb0[0], rgb0[1], rgb0[2]);
+      return {rgb: rgb0, n: cnt[j2], score: cnt[j2] * (1 + (mx - mn) / 130)};
+    }).filter(function(o){ return o.n > 0; })
+      .sort(function(a3,b3){ return b3.score - a3.score; });
+
+    var out = [];
+    for (var li=0; li<list.length; li++){
+      var dup = false;
+      for (var oi=0; oi<out.length; oi++){
+        var dd2 = Math.abs(out[oi][0]-list[li].rgb[0]) + Math.abs(out[oi][1]-list[li].rgb[1]) + Math.abs(out[oi][2]-list[li].rgb[2]);
+        if (dd2 < 62){ dup = true; break; }
+      }
+      if (!dup) out.push(list[li].rgb);
+    }
+    return out.slice(0, 8);
+  }
+
+  function fillTo(cols, n){
+    var guard = 0;
+    while (cols.length < n && guard < 40){
+      guard++;
+      var best = null, bestD = -1;
+      for (var p=0;p<lastPts.length;p++){
+        var md = Infinity;
+        for (var c=0;c<cols.length;c++){
+          var d = Math.abs(cols[c][0]-lastPts[p][0]) + Math.abs(cols[c][1]-lastPts[p][1]) + Math.abs(cols[c][2]-lastPts[p][2]);
+          if (d < md) md = d;
+        }
+        if (md > bestD){ bestD = md; best = lastPts[p]; }
+      }
+      if (!best) break;
+      cols.push([best[0], best[1], best[2]]);
+    }
+    return cols;
+  }
+  function dedupe(cols, th){
+    var out = [];
+    for (var i=0;i<cols.length;i++){
+      var dup = false;
+      for (var j=0;j<out.length;j++){
+        if (Math.abs(out[j][0]-cols[i][0]) + Math.abs(out[j][1]-cols[i][1]) + Math.abs(out[j][2]-cols[i][2]) < th){ dup = true; break; }
+      }
+      if (!dup) out.push(cols[i]);
+    }
+    return out;
+  }
+
+  /* ================= 状态 / 渲染 ================= */
+  function rebuild(manual){
+    var cols = extractPal();
+    if (manual){
+      cols = dedupe([manual].concat(cols), 48);
+    }
+    cols = fillTo(cols.slice(0, 6), 6);
+    var used = {};
+    pal = cols.map(function(rgb, i){
+      var cands = nameCandidates(rgb), nm = cands[0];
+      for (var c=0;c<cands.length;c++){ if (!used[cands[c]]){ nm = cands[c]; break; } }
+      used[nm] = 1;
+      return {rgb: rgb, name: nm, manual: !!(manual && i === 0)};
+    });
+    secret = null;
+    render();
+    NOTE.textContent = manual ? '第一块是手吸的' : '点哪个复制哪个';
+  }
+
+  function codeOf(rgb){
+    return 'P-' + pad3(Math.abs(rgb[0]*7 + rgb[1]*13 + rgb[2]*3) % 900 + 100);
+  }
+  function pad3(n){ return n < 100 ? ('0'+n) : String(n); }
+
+  function render(){
+    var html = '';
+    for (var i=0;i<pal.length;i++){
+      var c = pal[i], hx = hex(c.rgb[0], c.rgb[1], c.rgb[2]);
+      html += '<button class="sw' + (c.manual ? ' picked' : '') + '" data-i="' + i + '" type="button">'
+           +  '<span class="chip" style="background:' + hx + '"></span>'
+           +  '<span class="meta"><span class="hex">' + hx.toUpperCase() + '</span>'
+           +  '<span class="nm">' + esc(c.name) + '</span>'
+           +  '<span class="code">' + codeOf(c.rgb) + (c.manual ? ' · 手吸' : '') + '</span></span>'
+           + '</button>';
+    }
+    if (secret){
+      var sh = hex(secret[0], secret[1], secret[2]);
+      html += '<button class="sw secret" data-i="99" type="button">'
+           +  '<span class="chip" style="background:' + sh + '"></span>'
+           +  '<span class="meta"><span class="hex">' + sh.toUpperCase() + '</span>'
+           +  '<span class="nm">' + esc(secretName()) + '</span>'
+           +  '<span class="code">老师傅私藏</span></span></button>';
+    }
+    PAL.innerHTML = html;
+  }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function secretName(){ return '私藏 · 反色'; }
+
+  /* ================= 点击色卡复制 ================= */
+  PAL.addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('.sw') : null;
+    if (!btn) return;
+    var i = parseInt(btn.getAttribute('data-i'), 10);
+    var c = (i === 99 && secret) ? {rgb: secret} : pal[i];
+    if (!c) return;
+    var hx = hex(c.rgb[0], c.rgb[1], c.rgb[2]).toUpperCase();
+    copyText(hx).then(function(ok){
+      toast(ok ? ('已复制 ' + hx + (c.name ? ' · ' + c.name : '')) : (hx + ' 复制被浏览器拦了，长按色号手动选吧'));
+    });
+  });
+
+  function copyText(t){
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(t).then(function(){ return true; }, function(){ return legacyCopy(t); });
+    }
+    return Promise.resolve(legacyCopy(t));
+  }
+  function legacyCopy(t){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      ta.setAttribute('readonly','readonly');
+      ta.style.position = 'fixed'; ta.style.top = '-100px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, t.length);
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(err){ return false; }
+  }
+
+  function toast(msg){
+    TOAST.textContent = msg;
+    TOAST.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ TOAST.classList.remove('show'); }, 1900);
+  }
+
+  /* ================= 吸色交互 ================= */
+  function ptToCanvas(clientX, clientY){
+    var r = PIC.getBoundingClientRect();
+    var x = (clientX - r.left) / r.width * IW;
+    var y = (clientY - r.top) / r.height * IH;
+    return {x: Math.max(0, Math.min(IW-1, x)), y: Math.max(0, Math.min(IH-1, y))};
+  }
+  function readPixel(x, y){
+    try{
+      var d = pctx.getImageData(Math.floor(x), Math.floor(y), 1, 1).data;
+      return [d[0], d[1], d[2]];
+    }catch(err){ return null; }
+  }
+  function showLens(x, y, hx){
+    var rect = WRAP.getBoundingClientRect();
+    var cRect = PIC.getBoundingClientRect();
+    var sx = (x / IW) * cRect.width;
+    var sy = (y / IH) * cRect.height;
+    lctx.imageSmoothingEnabled = false;
+    lctx.clearRect(0,0,100,100);
+    var zoom = 5, size = 100 / zoom;
+    lctx.drawImage(PIC, Math.max(0, x - size/2), Math.max(0, y - size/2), size, size, 0, 0, 100, 100);
+    LENSHEX.textContent = hx.toUpperCase();
+    var lx = sx + 14, ly = sy - 102;
+    if (lx + 80 > rect.width) lx = sx - 96;
+    if (lx < 0) lx = 4;
+    if (ly < 4) ly = sy + 16;
+    if (ly + 102 > rect.height) ly = rect.height - 104;
+    LENS.style.left = Math.max(2, lx) + 'px';
+    LENS.style.top = Math.max(2, ly) + 'px';
+    LENS.classList.remove('hidden');
+    CROSS.style.left = sx + 'px';
+    CROSS.style.top = sy + 'px';
+    CROSS.classList.add('on');
+  }
+
+  var downOnPic = false;
+  WRAP.addEventListener('pointerdown', function(e){
+    downOnPic = true;
+    var p = ptToCanvas(e.clientX, e.clientY);
+    var rgb = readPixel(p.x, p.y);
+    if (!rgb) return;
+    showLens(p.x, p.y, hex(rgb[0], rgb[1], rgb[2]));
+    rebuild(rgb);
+    var hx = hex(rgb[0], rgb[1], rgb[2]);
+    toast('吸到了 ' + hx.toUpperCase() + ' · ' + nameOf(rgb));
+  });
+  WRAP.addEventListener('pointermove', function(e){
+    if (e.pointerType !== 'mouse') return;
+    var p = ptToCanvas(e.clientX, e.clientY);
+    var rgb = readPixel(p.x, p.y);
+    if (!rgb) return;
+    showLens(p.x, p.y, hex(rgb[0], rgb[1], rgb[2]));
+  });
+  document.addEventListener('pointerdown', function(e){
+    if (!WRAP.contains(e.target)) { /* 保留镜头，方便对照 */ }
+  });
+
+  /* ================= 样片 / 文件 ================= */
+  function loadSample(i){
+    sampleIdx = (i + SAMPLES.length) % SAMPLES.length;
+    var s = SAMPLES[sampleIdx];
+    pctx.clearRect(0,0,IW,IH);
+    s.draw();
+    SRC.textContent = '样片 · ' + s.key;
+    LENS.classList.add('hidden');
+    CROSS.classList.remove('on');
+    rebuild(null);
+  }
+
+  document.getElementById('nextSample').addEventListener('click', function(){
+    loadSample(sampleIdx + 1);
+    toast('换了一张样片：' + SAMPLES[sampleIdx].key);
+  });
+
+  var FILEIN = document.getElementById('fileIn');
+  document.getElementById('pickFile').addEventListener('click', function(){ FILEIN.click(); });
+  FILEIN.addEventListener('change', function(){
+    var f = FILEIN.files && FILEIN.files[0];
+    if (!f) return;
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function(){
+      var ir = img.width / img.height, cr = IW / IH;
+      var dw, dh, dx, dy;
+      if (ir > cr){ dh = IH; dw = IH * ir; dx = (IW - dw) / 2; dy = 0; }
+      else { dw = IW; dh = IW / ir; dx = 0; dy = (IH - dh) / 2; }
+      pctx.fillStyle = '#0d0d10'; pctx.fillRect(0,0,IW,IH);
+      pctx.drawImage(img, dx, dy, dw, dh);
+      SRC.textContent = '你的照片 · ' + (f.name.length > 16 ? f.name.slice(0,15) + '…' : f.name);
+      LENS.classList.add('hidden');
+      CROSS.classList.remove('on');
+      rebuild(null);
+      URL.revokeObjectURL(url);
+      toast('偷完了，六色都在右边');
+    };
+    img.onerror = function(){
+      URL.revokeObjectURL(url);
+      toast('这张读不出来，换一张试试');
+    };
+    img.src = url;
+    FILEIN.value = '';
+  });
+
+  /* ================= 复制 CSS ================= */
+  document.getElementById('copyCss').addEventListener('click', function(){
+    var all = pal.slice();
+    if (secret) all = all.concat([{rgb: secret, name: secretName(), manual: false}]);
+    var lines = [':root{', '  /* 吸色笔 ' + todayStr() + ' · 来源 ' + SRC.textContent + ' */'];
+    for (var i=0;i<all.length;i++){
+      var hx = hex(all[i].rgb[0], all[i].rgb[1], all[i].rgb[2]);
+      lines.push('  --c' + (i+1) + ': ' + hx + '; /* ' + all[i].name + ' */');
+    }
+    lines.push('}');
+    var txt = lines.join('\n');
+    copyText(txt).then(function(ok){
+      toast(ok ? 'CSS 变量已复制，粘进样式表就能用' : '复制被拦了，可以导出打样卡代替');
+    });
+  });
+
+  /* ================= 导出打样卡 ================= */
+  document.getElementById('saveCard').addEventListener('click', function(){
+    var W = 1080, H = 1350;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.fillStyle = '#f2eee2'; g.fillRect(0,0,W,H);
+    g.strokeStyle = '#1a1713'; g.lineWidth = 4; g.strokeRect(28,28,W-56,H-56);
+    g.lineWidth = 1; g.strokeRect(44,44,W-88,H-88);
+
+    g.fillStyle = '#1a1713';
+    g.font = '700 66px "Songti SC","Source Han Serif SC",Georgia,serif';
+    g.fillText('吸色笔', 72, 146);
+    g.font = '400 22px ui-monospace,Menlo,monospace';
+    g.fillText('COLOR THIEF / 打样单', 74, 182);
+
+    g.font = '400 20px "Songti SC",Georgia,serif';
+    g.fillStyle = '#4f4738';
+    g.fillText('来源 ' + SRC.textContent, 74, 216);
+    g.fillText('日期 ' + todayStr(), 74, 244);
+
+    // 编号 + cmyk
+    var idTxt = NO.textContent;
+    g.font = '700 26px ui-monospace,Menlo,monospace';
+    g.fillStyle = '#1a1713';
+    g.fillText(idTxt, W-74-g.measureText(idTxt).width, 150);
+    var marks = ['#00a0c6','#e5007d','#ffd400','#111111'];
+    for (var m=0;m<4;m++){ g.fillStyle = marks[m]; g.fillRect(W-74-4*14+m*14, 168, 10, 10); }
+
+    // 缩略图
+    try{
+      var tr = {w:180,h:135};
+      g.save(); g.strokeStyle='#1a1713'; g.lineWidth=2;
+      g.drawImage(PIC, W-74-tr.w, 196, tr.w, tr.h);
+      g.strokeRect(W-74-tr.w, 196, tr.w, tr.h);
+      g.restore();
+    }catch(e){}
+
+    // 色块
+    var cols = pal.slice();
+    if (secret) cols = cols.concat([{rgb: secret, name: secretName(), manual: false}]);
+    var n = cols.length;
+    var perRow = n > 6 ? 4 : 3;
+    var rows = Math.ceil(n / perRow);
+    var startY = 358, gapX = 20, gapY = 18, bottom = H - 140;
+    var cellW = (W - 148 - gapX * (perRow - 1)) / perRow;
+    var blockH = Math.floor(((bottom - startY) - gapY * (rows - 1) - rows * 88) / rows);
+    blockH = Math.max(150, Math.min(blockH, 340));
+    var cellH = blockH + 88;
+
+    for (var i=0;i<n;i++){
+      var col = cols[i];
+      var rowIdx = Math.floor(i / perRow);
+      var inRow = Math.min(perRow, n - rowIdx * perRow);
+      var rowOffset = (perRow - inRow) * (cellW + gapX) / 2;
+      var cx = 74 + rowOffset + (i % perRow) * (cellW + gapX);
+      var cy = startY + rowIdx * (cellH + gapY);
+      var hx = hex(col.rgb[0], col.rgb[1], col.rgb[2]);
+      g.fillStyle = hx;
+      g.fillRect(cx, cy, cellW, blockH);
+      g.strokeStyle = '#1a1713'; g.lineWidth = 2; g.strokeRect(cx, cy, cellW, blockH);
+      if (i === 0 && col.manual){
+        g.fillStyle = 'rgba(214,0,110,.92)';
+        g.fillRect(cx, cy, 78, 26);
+        g.fillStyle = '#fff';
+        g.font = '700 16px "Songti SC",serif';
+        g.fillText('手吸', cx+10, cy+19);
+      }
+      g.fillStyle = '#1a1713';
+      g.font = '700 27px ui-monospace,Menlo,monospace';
+      g.fillText(hx.toUpperCase(), cx, cy + blockH + 34);
+      g.font = '400 21px "Songti SC","Source Han Serif SC",serif';
+      g.fillStyle = '#3d362b';
+      var nm = col.name;
+      while (g.measureText(nm).width > cellW && nm.length > 3){ nm = nm.slice(0, nm.length - 2); }
+      g.fillText(nm, cx, cy + blockH + 62);
+      g.font = '400 15px ui-monospace,Menlo,monospace';
+      g.fillStyle = '#7b7263';
+      g.fillText(codeOf(col.rgb), cx, cy + blockH + 82);
+    }
+
+    // 页脚
+    g.strokeStyle = '#1a1713'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(74, H-118); g.lineTo(W-74, H-118); g.stroke();
+    g.fillStyle = '#3d362b';
+    g.font = '400 21px "Songti SC",serif';
+    g.fillText('这张单子上的颜色，都是从同一张画面里抽出来的。', 74, H-84);
+    g.font = '400 17px ui-monospace,Menlo,monospace';
+    g.fillStyle = '#7b7263';
+    g.fillText('daily-mini-apps / 吸色笔 · ' + n + ' 色', 74, H-56);
+
+    if (secret){
+      g.save();
+      g.translate(W-152, 286);
+      g.rotate(-0.2);
+      g.strokeStyle = 'rgba(214,0,110,.88)';
+      g.lineWidth = 4;
+      g.strokeRect(-82, -30, 164, 60);
+      g.fillStyle = 'rgba(214,0,110,.88)';
+      g.font = '700 26px "Songti SC",serif';
+      g.fillText('老师傅看过', -72, 9);
+      g.restore();
+    }
+
+    var name = '吸色笔-打样卡-' + todayStr() + '.png';
+    try{
+      c.toBlob(function(b){
+        if (!b){ toast('这张卡没画出来，刷新再试'); return; }
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(b);
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); document.body.removeChild(a); }, 1200);
+        toast('打样卡已存下 · ' + cols.length + ' 色');
+      }, 'image/png');
+    }catch(err){
+      toast('浏览器不让存图，长按截图也行');
+    }
+  });
+
+  /* ================= 彩蛋：连点编号 ================= */
+  document.getElementById('noBtn').addEventListener('click', function(){
+    eggTaps++;
+    clearTimeout(eggTimer);
+    eggTimer = setTimeout(function(){ eggTaps = 0; }, 2600);
+    if (eggTaps >= 5){
+      eggTaps = 0;
+      if (secret){ toast('私藏色就那一块，多不了'); return; }
+      var base = pal[0] ? pal[0].rgb : [180,180,180];
+      secret = [
+        Math.max(0, Math.min(255, Math.round(255 - base[0] * 0.86))),
+        Math.max(0, Math.min(255, Math.round(255 - base[1] * 0.9))),
+        Math.max(0, Math.min(255, Math.round(220 - base[2] * 0.7)))
+      ];
+      render();
+      toast('多给你一块老师傅私藏色，这色本来留给老板的，别说是从我这拿的');
+    }
+  });
+
+  /* ================= 初始化 ================= */
+  function init(){
+    NO.textContent = bin(todayStr());
+    loadSample(0);
+  }
+
+  // 调试钩子（不影响正常使用）
+  window.__thief = {
+    pal: function(){ return pal; },
+    secret: function(){ return secret; },
+    sample: function(){ return SAMPLES[sampleIdx].key; },
+    hint: function(){ return eggTaps; },
+    load: loadSample,
+    egg: function(){ for (var i=0;i<5;i++){ document.getElementById('noBtn').click(); } }
+  };
+
+  init();
+})();
+</script>
+</body>
+</html>
